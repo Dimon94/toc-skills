@@ -26,13 +26,16 @@ Open it with `open` on macOS, `xdg-open` on Linux, or `start` on Windows.
 - facts used
 - assumptions used
 - unresolved reservations
+- learning notes when the user asks for training or theory takeaways
 - next grilling question
 
 ## Style
 
 Use Tailwind CDN and Mermaid CDN. Keep the page static and self-contained except for those CDNs. Mark gaps visibly; do not hide missing facts.
 
-Match the user's working language for human-facing text. Keep stable IDs such as `UDE001` and `ASM001`; explain their prefix in the page language. If more than three jargon terms appear, add a compact glossary section instead of repeating long explanations.
+Match the user's working language for human-facing text. Keep stable IDs such as `UDE001` and `ASM001`; explain their prefix and English full form in the page language. If more than three jargon terms appear, add a compact glossary section instead of repeating long explanations.
+
+If the user asks to learn from the case, add a short bottom section that maps this case to TOC theory. Keep it practical: 3-5 learning points, each tied to an object on the page, and do not turn it into a general TOC textbook.
 
 ## Completion
 

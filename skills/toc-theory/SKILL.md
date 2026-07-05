@@ -44,27 +44,31 @@ Use this skill as the suite's theory source. Keep case-specific facts out of it.
 
 ## Display Glossary
 
-Use the user's working language for human-facing output. Keep ID prefixes stable across languages so case files remain searchable.
+Use the user's working language for human-facing output. Keep ID prefixes stable across languages so case files remain searchable. When a term is abbreviated, show the full English form before the local-language explanation.
 
-| Term | English display | Chinese display |
-| --- | --- | --- |
-| TOC | Theory of Constraints, the discipline for finding what limits the system goal. | 约束理论, 用来找限制系统目标的真正约束。 |
-| TP | Thinking Processes, TOC tools for what to change, what to change to, and how to cause the change. | 思维流程, TOC 里用来回答改变什么、改成什么、如何改变的一组工具。 |
-| CRT | Current Reality Tree, a map of why current problems coexist. | 当前现实树, 解释多个当前问题为什么同时存在。 |
-| cloud / EC / CRD | Conflict cloud, a shared goal, two needs, and conflicting actions. | 冲突云, 把二选一冲突拆成共同目标、两侧需要和互斥行动。 |
-| UDE | Undesirable Effect, a current negative effect relative to the goal. | 不良效应, 相对系统目标的当前负面现象。 |
-| DE | Desired Effect, a positive result expected after a validated change. | 期望效应, 改变成功后应出现的正向结果。 |
-| PUDE | Possible Undesirable Effect, a new negative effect a change may create. | 可能不良效应, 方案可能引发的新负面结果。 |
-| CSTR | Candidate constraint, an unproven limiter of the system goal. | 候选约束, 还没证实但可能限制系统目标的卡点。 |
-| ASM | Assumption, the hidden claim that makes an arrow plausible. | 假设, 让一条因果或必要箭头成立的隐藏判断。 |
-| R / reservation | Reservation, a legitimate challenge to an entity, arrow, or assumption. | 保留意见, 对实体、箭头或假设的合法质疑。 |
-| injection | Injection, a new action or state that breaks old conflict logic. | 注入方案, 让旧冲突或负面因果链不再成立的新行动。 |
-| sufficiency logic | Sufficiency logic, "if X, then Y." | 充分逻辑, 如果 X 那么 Y。 |
-| necessity logic | Necessity logic, "to achieve A, we must have B." | 必要逻辑, 为了 A 必须 B。 |
-| challenged | Challenged; an important reservation remains open. | 已被挑战, 有重要保留意见未关闭。 |
-| draft | Draft; plausible but not reviewed. | 草稿, 合理但还没审查。 |
-| reviewed | Reviewed; checked against reservations. | 已审查, 已经过保留意见检查。 |
-| blocked | Blocked; missing information prevents the next judgment. | 阻塞, 缺少继续判断所需信息。 |
+| Term | English full form | English display | Chinese display |
+| --- | --- | --- | --- |
+| TOC | Theory of Constraints | Discipline for finding what limits the system goal. | 约束理论, 用来找限制系统目标的真正约束。 |
+| TP | Thinking Processes | TOC tools for what to change, what to change to, and how to cause the change. | 思维流程, TOC 里用来回答改变什么、改成什么、如何改变的一组工具。 |
+| CRT | Current Reality Tree | Map of why current problems coexist. | 当前现实树, 解释多个当前问题为什么同时存在。 |
+| EC / CRD / cloud | Evaporating Cloud / Conflict Resolution Diagram | Shared goal, two needs, and conflicting actions. | 冲突云, 把二选一冲突拆成共同目标、两侧需要和互斥行动。 |
+| UDE | Undesirable Effect | Current negative effect relative to the goal. | 不良效应, 相对系统目标的当前负面现象。 |
+| DE | Desired Effect | Positive result expected after a validated change. | 期望效应, 改变成功后应出现的正向结果。 |
+| PUDE | Possible Undesirable Effect | New negative effect a change may create. | 可能不良效应, 方案可能引发的新负面结果。 |
+| CSTR | Candidate Constraint | Unproven limiter of the system goal. | 候选约束, 还没证实但可能限制系统目标的卡点。 |
+| ASM | Assumption | Hidden claim that makes an arrow plausible. | 假设, 让一条因果或必要箭头成立的隐藏判断。 |
+| R | Reservation | Legitimate challenge to an entity, arrow, or assumption. | 保留意见, 对实体、箭头或假设的合法质疑。 |
+| F | Fact | Observable or checkable case fact. | 事实, 可观察或可核查的信息。 |
+| L | Logic | Causal or necessity logic edge. | 逻辑边, 连接事实、影响和约束的因果或必要关系。 |
+| DGM | Diagram | Stored diagram view or diagram source. | 图表, 当前推理的图形化表达。 |
+| D' | D-prime | The action that conflicts with D in a cloud. | D 的对立行动, 冲突云里和 D 互斥的选择。 |
+| injection | Injection | New action or state that breaks old conflict logic. | 注入方案, 让旧冲突或负面因果链不再成立的新行动。 |
+| sufficiency logic | Sufficiency Logic | "If X, then Y." | 充分逻辑, 如果 X 那么 Y。 |
+| necessity logic | Necessity Logic | "To achieve A, we must have B." | 必要逻辑, 为了 A 必须 B。 |
+| challenged | Challenged | An important reservation remains open. | 已被挑战, 有重要保留意见未关闭。 |
+| draft | Draft | Plausible but not reviewed. | 草稿, 合理但还没审查。 |
+| reviewed | Reviewed | Checked against reservations. | 已审查, 已经过保留意见检查。 |
+| blocked | Blocked | Missing information prevents the next judgment. | 阻塞, 缺少继续判断所需信息。 |
 
 ## Roadmap
 
