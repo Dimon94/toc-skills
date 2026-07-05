@@ -1,0 +1,23 @@
+{
+  "name": "d-toc-kit",
+  "version": "0.1.0",
+  "description": "TOC Thinking Processes skill suite for AI agents.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Dimon94/d-toc-kit"
+  },
+  "keywords": [
+    "toc",
+    "theory-of-constraints",
+    "thinking-processes",
+    "ai-agent",
+    "agent-skills",
+    "decision-making"
+  ],
+  "scripts": {
+    "test": "node scripts/validate-skills.mjs"
+  },
+  "packageManager": "npm@10.9.4"
+}

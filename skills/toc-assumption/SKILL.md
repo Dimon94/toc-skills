@@ -1,0 +1,39 @@
+---
+name: toc-assumption
+description: Extract, challenge, test, and update TOC assumptions behind causal, necessity, and sufficiency logic. Use whenever CRT, cloud, reservation, injection, NBR, FRT, or S&T work needs to name what makes an arrow plausible.
+---
+
+# TOC Assumption
+
+Assumptions are first-class. No TOC arrow is complete without the assumption that makes it plausible.
+
+## Process
+
+1. Read the relevant logic edge, cloud edge, or diagram.
+2. Name the assumption in one sentence.
+3. Mark whether it is user-confirmed, source-supported, inferred, or untested.
+4. Add a status: `untested`, `supported`, `challenged`, or `invalidated`.
+5. Add the smallest useful test or evidence check.
+6. Store or update the assumption through `toc-case-state`.
+
+## Rules
+
+- Do not silently promote inferred assumptions into facts.
+- If an injection is proposed, require `breaks_assumption: ASMxxx`.
+- If an assumption is invalidated, list the logic edges and diagrams affected.
+- Prefer one sharp assumption over a paragraph of explanation.
+
+## Output Shape
+
+```md
+## ASM001: Short assumption
+
+Status: untested
+Supports: L001
+Source quotes: QTE001
+Test: smallest useful check
+```
+
+## Completion
+
+The assumption pass is complete when every active edge has at least one assumption or is marked blocked with the missing assumption question.

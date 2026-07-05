@@ -1,0 +1,134 @@
+import fs from "node:fs";
+import path from "node:path";
+
+const root = process.cwd();
+const expectedSkills = [
+  "toc-assumption",
+  "toc-case-state",
+  "toc-cloud",
+  "toc-constraint",
+  "toc-crt",
+  "toc-diagram",
+  "toc-intake",
+  "toc-map",
+  "toc-reservation",
+  "toc-theory",
+  "toc-thinking",
+];
+const humanEntrySkills = new Set(["toc-thinking", "toc-map"]);
+const requiredDocs = [
+  "docs/research-toc-thinking-processes.md",
+  "docs/toc-skill-suite-design.md",
+  "docs/toc-suite/ROADMAP.md",
+];
+const localUserPath = ["/Users", "dimon"].join("/");
+const sourceProjectPath = [["003", "AI"].join(""), ["ai", "learn"].join("-")].join("/");
+const oldRepoName = ["constraint", "clarity"].join("-");
+const oldDisplayName = ["Constraint", "Clarity"].join(" ");
+const forbiddenPatterns = [
+  new RegExp(localUserPath),
+  new RegExp(sourceProjectPath),
+  new RegExp(oldRepoName, "i"),
+  new RegExp(oldDisplayName),
+];
+
+const errors = [];
+
+function readText(file) {
+  return fs.readFileSync(file, "utf8");
+}
+
+function parseFrontmatter(text, file) {
+  const match = text.match(/^---\n([\s\S]*?)\n---\n/);
+  if (!match) {
+    errors.push(`${file}: missing YAML frontmatter`);
+    return {};
+  }
+
+  const result = {};
+  for (const line of match[1].split("\n")) {
+    const separator = line.indexOf(":");
+    if (separator === -1) continue;
+    const key = line.slice(0, separator).trim();
+    let value = line.slice(separator + 1).trim();
+    if (value === "true") value = true;
+    if (value === "false") value = false;
+    result[key] = value;
+  }
+  return result;
+}
+
+function assertEqualArray(actual, expected, label) {
+  const actualText = actual.join("\n");
+  const expectedText = expected.join("\n");
+  if (actualText !== expectedText) {
+    errors.push(`${label} mismatch\nexpected:\n${expectedText}\nactual:\n${actualText}`);
+  }
+}
+
+const skillsDir = path.join(root, "skills");
+const actualSkills = fs
+  .readdirSync(skillsDir, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name)
+  .sort();
+
+assertEqualArray(actualSkills, expectedSkills, "skills directory");
+
+for (const skill of expectedSkills) {
+  const file = path.join(skillsDir, skill, "SKILL.md");
+  if (!fs.existsSync(file)) {
+    errors.push(`${file}: missing SKILL.md`);
+    continue;
+  }
+
+  const text = readText(file);
+  const frontmatter = parseFrontmatter(text, file);
+
+  if (frontmatter.name !== skill) {
+    errors.push(`${file}: frontmatter name must be ${skill}`);
+  }
+  if (!frontmatter.description || frontmatter.description.length < 40) {
+    errors.push(`${file}: description is missing or too short`);
+  }
+  if (humanEntrySkills.has(skill)) {
+    if (frontmatter["disable-model-invocation"] !== true) {
+      errors.push(`${file}: human entry skills must set disable-model-invocation: true`);
+    }
+  } else if (frontmatter["disable-model-invocation"] === true) {
+    errors.push(`${file}: model-invoked skill should not disable model invocation`);
+  }
+  if (!text.includes(`# ${skill.split("-").map((part) => part.toUpperCase() === "TOC" ? part.toUpperCase() : part[0].toUpperCase() + part.slice(1)).join(" ")}`) && !text.includes("# TOC ")) {
+    errors.push(`${file}: expected a TOC heading`);
+  }
+}
+
+for (const doc of requiredDocs) {
+  if (!fs.existsSync(path.join(root, doc))) {
+    errors.push(`${doc}: missing required document`);
+  }
+}
+
+for (const relativeFile of fs.readdirSync(root, { recursive: true, withFileTypes: true })) {
+  if (!relativeFile.isFile()) continue;
+  const fullPath = path.join(relativeFile.parentPath ?? relativeFile.path, relativeFile.name);
+  if (fullPath.includes(`${path.sep}.git${path.sep}`) || fullPath.includes(`${path.sep}node_modules${path.sep}`)) {
+    continue;
+  }
+  if (path.relative(root, fullPath) === "scripts/validate-skills.mjs") {
+    continue;
+  }
+  const text = readText(fullPath);
+  for (const pattern of forbiddenPatterns) {
+    if (pattern.test(text)) {
+      errors.push(`${path.relative(root, fullPath)}: contains forbidden local/project reference ${pattern}`);
+    }
+  }
+}
+
+if (errors.length > 0) {
+  console.error(errors.join("\n"));
+  process.exit(1);
+}
+
+console.log(`Validated ${expectedSkills.length} TOC skills and ${requiredDocs.length} docs.`);

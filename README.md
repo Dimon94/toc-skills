@@ -1,0 +1,123 @@
+# D-TOC Kit
+
+TOC Thinking Processes skills for AI agents.
+
+D-TOC Kit helps an agent ask better questions, store the current truth of a case, map causality, surface hidden assumptions, draw conflict clouds, and keep iterating toward the real constraint.
+
+It is intentionally small and composable. The suite is not a giant TOC textbook in one prompt. Each skill owns one job, and the human-facing skills orchestrate the chain.
+
+## Install
+
+Manual install for Codex-style skill folders:
+
+```bash
+git clone https://github.com/Dimon94/d-toc-kit.git
+mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills"
+cp -R d-toc-kit/skills/toc-* "${CODEX_HOME:-$HOME/.codex}/skills/"
+```
+
+If your skill installer supports GitHub skill repos, install from:
+
+```bash
+npx skills@latest add Dimon94/d-toc-kit
+```
+
+## Use
+
+Start a case:
+
+```text
+/toc-thinking
+```
+
+Draw the current map:
+
+```text
+/toc-map
+```
+
+The main loop is:
+
+1. collect project details through one-question-at-a-time grilling
+2. store facts, assumptions, effects, conflicts, and decisions in local Markdown case files
+3. analyze the Current Reality Tree, candidate constraints, hidden assumptions, and conflict clouds
+4. render the current CRT / causal chain / cloud as temporary HTML
+5. ask the next highest-leverage question
+
+## Skills
+
+### Human entry points
+
+- `toc-thinking` - starts or continues a TOC case and orchestrates the full reasoning loop.
+- `toc-map` - renders the current case as an HTML map without doing a full new analysis.
+
+### Model-invoked tools
+
+- `toc-theory` - TOC / TP theory router and vocabulary source.
+- `toc-case-state` - Markdown-first local truth source for the case.
+- `toc-intake` - classifies raw material into facts, UDEs, judgments, assumptions, and conflicts.
+- `toc-crt` - builds a Current Reality Tree skeleton.
+- `toc-constraint` - tests whether a candidate constraint really limits the system goal.
+- `toc-cloud` - builds an Evaporating Cloud / Conflict Resolution Diagram.
+- `toc-assumption` - extracts and challenges assumptions behind arrows and conflicts.
+- `toc-reservation` - applies Categories of Legitimate Reservation to weak logic.
+- `toc-diagram` - renders human-readable HTML diagrams from stored case state.
+
+## Case Truth
+
+Case truth is local and Markdown-first. The default shape is:
+
+```text
+.toc-cases/<case-id>/
+  CASE.md
+  FACTS.md
+  EFFECTS.md
+  ASSUMPTIONS.md
+  LOGIC.md
+  CLOUDS.md
+  DECISIONS.md
+  QUESTIONS.md
+  DIAGRAMS.md
+```
+
+These files optimize for AI retrieval first. Human-facing diagrams are generated views, not the source of truth.
+
+## Current Scope
+
+V1 focuses on the first TOC question: **What to change?**
+
+Included:
+
+- detail grilling
+- current reality analysis
+- Current Reality Tree skeletons
+- assumption tracking
+- candidate constraint testing
+- conflict cloud drafting
+- reservation-based review
+- temporary HTML diagrams
+
+Planned later:
+
+- Future Reality Tree
+- Negative Branch Reservations
+- Prerequisite Tree
+- Transition Tree
+- Strategy and Tactic Tree
+- Drum-Buffer-Rope
+- Critical Chain Project Management
+- Throughput Accounting
+
+See [docs/toc-suite/ROADMAP.md](docs/toc-suite/ROADMAP.md).
+
+## Validate
+
+```bash
+npm test
+```
+
+The validator checks that the repo contains only the expected TOC skills, that frontmatter names match directory names, that human entry skills are marked user-invoked, and that required TOC docs are present.
+
+## License
+
+MIT

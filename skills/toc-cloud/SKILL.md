@@ -1,0 +1,31 @@
+---
+name: toc-cloud
+description: Build an Evaporating Cloud / Conflict Resolution Diagram for a TOC case. Use when a local or core conflict needs A/B/C/D/D' structure, hidden assumptions, and possible injections that break named assumptions.
+---
+
+# TOC Cloud
+
+Build a cloud only when there is a real conflict between actions or wants.
+
+## Required Fields
+
+- A: common goal
+- B: need required for A
+- C: need required for A
+- D: action or want required for B
+- D': conflicting action or want required for C
+- assumptions behind A-B, A-C, B-D, C-D', and D-D'
+
+## Process
+
+1. Read facts, UDEs, actions, judgments, and assumptions.
+2. Identify D and D' first; if they are not mutually conflicting, do not force a cloud.
+3. Infer B and C as needs, not actions.
+4. Name A as the shared goal both sides protect.
+5. Run `toc-assumption` on each necessity edge.
+6. Propose an injection only if it invalidates a named assumption.
+7. Store the cloud in `DIAGRAMS.md` and any new assumptions through `toc-case-state`.
+
+## Completion
+
+Cloud work is complete when A/B/C/D/D' are present, every edge has an assumption or a blocking question, and any injection names the assumption it breaks.
