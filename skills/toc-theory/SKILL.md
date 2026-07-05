@@ -1,6 +1,6 @@
 ---
 name: toc-theory
-description: TOC theory router. Use when a skill needs the three questions, tool selection, process gates, terms, or the later-tool roadmap.
+description: TOC theory router. Use when a skill needs the three questions, tool selection, logic mode, process gates, terms, or the later-tool roadmap.
 ---
 
 # TOC Theory
@@ -21,18 +21,22 @@ Use this skill as the suite's theory source. Keep case-specific facts out of it.
 - `toc-cloud`: Evaporating Cloud / Conflict Resolution Diagram for conflict and assumptions.
 - `toc-injection`: candidate injection records that break named assumptions.
 - `toc-assumption`: first-class assumptions behind every arrow.
-- `toc-reservation`: CLR-style challenges.
+- `toc-reservation`: three-layer CLR challenges.
 - `toc-diagram`: temporary HTML views.
 
 ## Process Gates
 
 - Do not jump from vague complaint to injection.
 - A UDE must be observable or tied to an observable fact.
-- Every causal, necessity, or sufficiency edge needs an assumption.
+- Every necessity or sufficiency edge needs an assumption.
+- Classify the edge mode first: clouds use necessity logic; future prerequisite trees use necessity logic; other TOC diagrams use sufficiency logic.
+- Run reservations in order: clarity, existence, then sufficiency. Layer 3 sufficiency checks are useless before the first two layers pass.
 - A cloud's B/C are needs; D/D' are conflicting actions or wants.
 - An injection is only a candidate when it breaks a named assumption, names expected effects, and asks one negative-branch question.
 - Do not call a candidate injection a solution until effect and negative-branch checks are done.
 - CRT output is a skeleton until reviewed or challenged.
+
+For the full logic check ladder, use `docs/toc-suite/LOGIC_CHECKS.md`.
 
 ## Key Terms
 
@@ -43,6 +47,7 @@ Use this skill as the suite's theory source. Keep case-specific facts out of it.
 - Constraint: what limits the system from achieving more of its goal; do not use it as a synonym for any problem.
 - Necessity logic: "to achieve A, we must have B."
 - Sufficiency logic: "if X, then Y"; use AND when multiple inputs are jointly sufficient.
+- CLR: Categories of Legitimate Reservation; first clarity, then existence, then sufficiency.
 
 ## Human Display Rules
 
@@ -54,6 +59,7 @@ Use these explanations before or instead of jargon when the reader may not know 
 - Assumption: the hidden "because" that makes an arrow believable.
 - Reservation: the reason we cannot trust the current conclusion yet.
 - Injection: a candidate change that breaks a named assumption; it is not a solution until later checks pass.
+- Logic mode: whether an arrow is necessity or sufficiency, which controls the wording and reservation questions.
 
 Always show the local status with the term. A `CSTRxxx` ID can move from candidate to supported or current, but the display must say which state it is in now.
 
@@ -74,8 +80,9 @@ Use the user's working language for human-facing output. Keep ID prefixes stable
 | ASM | Assumption | Hidden claim that makes an arrow plausible. | 假设, 让一条因果或必要箭头成立的隐藏判断。 |
 | INJ / injection | Injection | Candidate change that breaks a named assumption. | 候选注入方案, 打破某个已命名假设的改变点。 |
 | R | Reservation | Legitimate challenge to an entity, arrow, or assumption. | 保留意见, 对实体、箭头或假设的合法质疑。 |
+| CLR | Categories of Legitimate Reservation | Logic checks run in order: clarity, existence, then sufficiency. | 合法保留意见分类, 按清晰性、存在性、充分性顺序检查。 |
 | F | Fact | Observable or checkable case fact. | 事实, 可观察或可核查的信息。 |
-| L | Logic | Causal or necessity logic edge. | 逻辑边, 连接事实、影响和约束的因果或必要关系。 |
+| L | Logic | Necessity or sufficiency logic edge. | 逻辑边, 连接事实、影响和约束的必要或充分关系。 |
 | DGM | Diagram | Stored diagram view or diagram source. | 图表, 当前推理的图形化表达。 |
 | D' | D-prime | The action that conflicts with D in a cloud. | D 的对立行动, 冲突云里和 D 互斥的选择。 |
 | sufficiency logic | Sufficiency Logic | "If X, then Y." | 充分逻辑, 如果 X 那么 Y。 |

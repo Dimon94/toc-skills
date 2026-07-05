@@ -20,6 +20,7 @@ const humanEntrySkills = new Set(["toc-thinking", "toc-map"]);
 const requiredDocs = [
   "docs/research-toc-thinking-processes.md",
   "docs/toc-skill-suite-design.md",
+  "docs/toc-suite/LOGIC_CHECKS.md",
   "docs/toc-suite/ROADMAP.md",
 ];
 const requiredSkillPhrases = {
@@ -32,7 +33,8 @@ const requiredSkillPhrases = {
   "toc-map": ["Current Focus", "current vs historical"],
   "toc-case-state": ["Current Focus", "superseded", "DECISIONS/"],
   "toc-thinking": ["plain-language current read", "answer_needed"],
-  "toc-theory": ["Human Display Rules", "the current point most limiting progress"],
+  "toc-theory": ["Human Display Rules", "the current point most limiting progress", "logic mode"],
+  "toc-reservation": ["Layer 1", "Layer 2", "Layer 3"],
 };
 const localUserPath = ["/Users", "dimon"].join("/");
 const sourceProjectPath = [["003", "AI"].join(""), ["ai", "learn"].join("-")].join("/");

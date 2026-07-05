@@ -1,30 +1,47 @@
 ---
 name: toc-reservation
-description: TOC reservation review. Use when a diagram or argument needs CLR challenges before relying on its entities, arrows, or assumptions.
+description: TOC reservation review. Use when a diagram or argument needs three-layer CLR challenges before relying on its entities, arrows, or assumptions.
 ---
 
 # TOC Reservation
 
 Use reservations to make draft reasoning safer. Do not use them as generic objections.
 
-## Categories
+## Logic Mode
 
-- unclear entity
+Read `toc-theory` and `docs/toc-suite/LOGIC_CHECKS.md` when the edge mode or check order is unclear. Clouds are necessity logic; CRT-style causal chains are sufficiency logic.
+
+## Check Ladder
+
+Layer 1, clarity:
+
+- entity clarity
+- causal clarity
+
+Layer 2, existence:
+
 - entity existence
 - causal existence
+
+Layer 3, sufficiency. Use only after Layers 1 and 2 are clear enough:
+
+- other cause
 - cause insufficiency
-- additional cause
-- predicted effect
-- cause-effect reversal
-- tautology
+- cause-effect direction
+- predicted effect existence
+
+For necessity edges, do not ask sufficiency questions. Use `necessity challenge`: is the stated need really required for the goal?
 
 ## Process
 
 1. Read the active diagram, logic edges, facts, and assumptions.
-2. Challenge the weakest entity or arrow first.
-3. Record the reservation against a target ID.
-4. If the reservation can be resolved from stored facts, update the target.
-5. If not, return one grilling question.
+2. Classify the target as necessity or sufficiency logic.
+3. Check Layer 1 first. If the entity or relation is unclear, record that reservation and stop.
+4. Check Layer 2 next. If existence is unsupported, record that reservation and stop.
+5. Check Layer 3 only for sufficiency logic.
+6. Record the reservation against one target ID.
+7. If the reservation can be resolved from stored facts, update the target.
+8. If not, return one grilling question.
 
 ## Output Shape
 
@@ -32,6 +49,8 @@ Use reservations to make draft reasoning safer. Do not use them as generic objec
 ## R001: Short reservation
 
 Target: L001
+Logic kind: sufficiency
+Layer: sufficiency
 Type: cause insufficiency
 Status: open
 Question: what would make F001 enough to cause UDE001?
@@ -39,4 +58,4 @@ Question: what would make F001 enough to cause UDE001?
 
 ## Completion
 
-The reservation pass is complete when each active diagram has at least one reviewed weak point or a statement that no useful reservation was found at this stage.
+The reservation pass is complete when each active diagram has at least one reviewed weak point or a statement that no useful reservation was found at this stage, and no Layer 3 reservation is used before clarity and existence have been checked.
