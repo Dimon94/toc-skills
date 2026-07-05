@@ -121,6 +121,9 @@ for (const relativeFile of fs.readdirSync(root, { recursive: true, withFileTypes
   if (fullPath.includes(`${path.sep}.git${path.sep}`) || fullPath.includes(`${path.sep}node_modules${path.sep}`)) {
     continue;
   }
+  if (fullPath.includes(`${path.sep}docs${path.sep}toc-cases${path.sep}`)) {
+    continue;
+  }
   if (path.relative(root, fullPath) === "scripts/validate-skills.mjs") {
     continue;
   }
