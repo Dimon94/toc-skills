@@ -9,13 +9,15 @@ Generate human views from case truth. Do not own analysis.
 
 ## Output Location
 
-Write HTML to:
+Write final HTML inside the case directory:
 
 ```text
-$TMPDIR/toc-map-<case-id>-<timestamp>.html
+docs/toc-cases/<case-id>/views/current.html
+docs/toc-cases/<case-id>/views/archive/<YYYYMMDD-HHMMSS>-<diagram-id>.html
 ```
 
 Open it with `open` on macOS, `xdg-open` on Linux, or `start` on Windows.
+If the case directory does not exist, use `toc-case-state`; do not finish with an unpersisted final view.
 
 ## Page Contents
 
@@ -30,6 +32,7 @@ Every page must answer these in the user's working language:
 - What exactly should the user answer next?
 
 Include the case title, current TOC question, diagram type, diagram status, Mermaid diagram, candidate injections if present, and learning notes only when the user asks for training or theory takeaways.
+Include the current view path and any historical view links used for context.
 
 ## Style
 
@@ -49,4 +52,4 @@ Show candidate injections as candidates, not validated solutions. Include the `A
 
 ## Completion
 
-Diagram rendering is complete when the HTML file exists, opens successfully, the page includes evidence facts, key assumptions, open reservations, a plain-language current read, one next question, and the case state records the diagram ID and status without storing the HTML as source truth.
+Diagram rendering is complete when the persistent HTML files exist, the current view opens successfully, the page includes evidence facts, key assumptions, open reservations, a plain-language current read, one next question, and the case state records the diagram ID, status, current view path, archived view path, and generated timestamp without storing the HTML as source truth.

@@ -43,7 +43,7 @@ npx skills@latest add Dimon94/d-toc-kit
 3. 分析现状树、候选约束、隐藏假设和冲突云
 4. 按清晰性、存在性、充分性顺序审查逻辑
 5. 当某个假设可被打破时，记录候选注入方案
-6. 生成临时 HTML 图表给人看
+6. 生成可持久追溯的 HTML 视图给人看
 7. 只提出下一步最关键的一个问题
 
 ## Skill 组成
@@ -64,7 +64,31 @@ npx skills@latest add Dimon94/d-toc-kit
 - `toc-injection` - 记录打破已命名假设的候选注入方案。
 - `toc-assumption` - 提取和挑战因果边、必要边、冲突边背后的假设。
 - `toc-reservation` - 用 Categories of Legitimate Reservation 审查弱逻辑。
-- `toc-diagram` - 从真相源生成 HTML 图表。
+- `toc-diagram` - 从真相源生成持久 HTML 视图。
+
+## 案例真相源
+
+案例以本地 Markdown 为单一真相源。默认结构：
+
+```text
+docs/toc-cases/<case-id>/
+  INDEX.md
+  QUOTES.md
+  FACTS.md
+  EFFECTS.md
+  ASSUMPTIONS.md
+  LOGIC.md
+  INJECTIONS.md
+  DIAGRAMS.md
+  QUESTIONS.md
+  DECISIONS/
+  NOTES.md
+  views/
+    current.html
+    archive/
+```
+
+`INDEX.md` 和 `DIAGRAMS.md` 组成案例总图索引：当前全貌、活跃图、下一步问题、历史图链接都写在这里。`views/` 里的 HTML 是持久、可打开、可溯源的视图，但不是事实来源。归档视图默认只给人追溯，AI 常规读序不主动读取。
 
 ## 当前范围
 

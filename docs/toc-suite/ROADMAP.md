@@ -1,6 +1,6 @@
 # TOC Suite Roadmap
 
-V1 focuses on TOC / TP clear thinking: intake, case-state storage, Current Reality Tree skeletons, candidate constraint tests, assumptions, conflict clouds, candidate injections, reservations, and HTML diagrams.
+V1 focuses on TOC / TP clear thinking: intake, case-state storage, Current Reality Tree skeletons, candidate constraint tests, assumptions, conflict clouds, candidate injections, reservations, and persistent HTML views.
 
 ## Current TP Bridge
 

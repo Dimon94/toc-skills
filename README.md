@@ -43,7 +43,7 @@ The main loop is:
 3. analyze the Current Reality Tree, candidate constraints, hidden assumptions, and conflict clouds
 4. review logic in order: clarity, existence, then sufficiency
 5. record a candidate injection when it breaks a named assumption
-6. render the current CRT / causal chain / cloud as temporary HTML
+6. render the current CRT / causal chain / cloud as a persistent HTML view
 7. ask the next highest-leverage question
 
 ## Skills
@@ -64,7 +64,7 @@ The main loop is:
 - `toc-injection` - records candidate injections that break named assumptions.
 - `toc-assumption` - extracts and challenges assumptions behind arrows and conflicts.
 - `toc-reservation` - applies Categories of Legitimate Reservation to weak logic.
-- `toc-diagram` - renders human-readable HTML diagrams from stored case state.
+- `toc-diagram` - renders persistent human-readable HTML views from stored case state.
 
 ## Case Truth
 
@@ -83,9 +83,12 @@ docs/toc-cases/<case-id>/
   QUESTIONS.md
   DECISIONS/
   NOTES.md
+  views/
+    current.html
+    archive/
 ```
 
-These files optimize for AI retrieval first. Human-facing diagrams are generated views, not the source of truth.
+These files optimize for AI retrieval first. `INDEX.md` and `DIAGRAMS.md` act as the case atlas: the current whole-case map, active diagram, next question, and historical diagram links live there. Human-facing HTML under `views/` is persistent and linkable, but it is still a generated view, not the source of truth. Archived views are provenance for humans and are not part of the default AI read order.
 
 ## Current Scope
 
@@ -102,7 +105,7 @@ Included:
 - conflict cloud drafting
 - candidate injection records
 - reservation-based review
-- temporary HTML diagrams
+- persistent HTML views
 
 Planned later:
 

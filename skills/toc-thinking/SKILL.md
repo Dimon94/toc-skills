@@ -21,7 +21,7 @@ Run the TOC case loop. This is the human entry point; keep theory and tool detai
 9. Run `toc-cloud` when a local or candidate core conflict is visible.
 10. Run `toc-reservation` to mark weak entities, arrows, and assumptions; apply clarity and existence before sufficiency.
 11. Run `toc-injection` when a cloud assumption is ready for `what-to-change-to`.
-12. Run `toc-diagram` when a useful stage view exists.
+12. Run `toc-diagram` when a useful stage view exists and update the case atlas.
 13. End with one `Next Question`.
 
 ## Grilling Format
@@ -44,7 +44,7 @@ Each turn reports only:
 - plain-language current read
 - current phase and diagram status
 - candidate injection status, if one was created
-- HTML path if a diagram was generated
+- persistent HTML path if a diagram was generated
 - what the diagram is for and what it does not prove
 - one `Next Question`
 
@@ -52,4 +52,4 @@ Do not present a draft root cause as final. If the current phase is `what-to-cha
 
 ## Completion
 
-The turn is complete when new material is stored, a CRT skeleton or blocker is named, a conflict cloud candidate or blocker is named, edge mode is clear for active arrows, any ready candidate injection has a validation question, the current read is understandable without TOC knowledge, and exactly one next question with `answer_needed` is emitted.
+The turn is complete when new material is stored, a CRT skeleton or blocker is named, a conflict cloud candidate or blocker is named, edge mode is clear for active arrows, any ready candidate injection has a validation question, the case atlas has the current view path or a blocker, the current read is understandable without TOC knowledge, and exactly one next question with `answer_needed` is emitted.

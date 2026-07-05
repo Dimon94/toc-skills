@@ -22,7 +22,7 @@ Use this skill as the suite's theory source. Keep case-specific facts out of it.
 - `toc-injection`: candidate injection records that break named assumptions.
 - `toc-assumption`: first-class assumptions behind every arrow.
 - `toc-reservation`: three-layer CLR challenges.
-- `toc-diagram`: temporary HTML views.
+- `toc-diagram`: persistent HTML views.
 
 ## Process Gates
 
@@ -60,6 +60,7 @@ Use these explanations before or instead of jargon when the reader may not know 
 - Reservation: the reason we cannot trust the current conclusion yet.
 - Injection: a candidate change that breaks a named assumption; it is not a solution until later checks pass.
 - Logic mode: whether an arrow is necessity or sufficiency, which controls the wording and reservation questions.
+- Case atlas: the current whole-case index in `INDEX.md` and `DIAGRAMS.md`; HTML views are generated from it.
 
 Always show the local status with the term. A `CSTRxxx` ID can move from candidate to supported or current, but the display must say which state it is in now.
 
