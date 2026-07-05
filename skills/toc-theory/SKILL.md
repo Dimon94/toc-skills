@@ -10,7 +10,7 @@ Use this skill as the suite's theory source. Keep case-specific facts out of it.
 ## Three Questions
 
 - `what-to-change`: find UDEs, current causality, core problem, core conflict, or candidate constraint.
-- `what-to-change-to`: find injections and validate expected effects. V1 records this as later unless a cloud yields a candidate injection.
+- `what-to-change-to`: find candidate injections and prepare effect validation. V1 records candidate injections; FRT/NBR validation is later.
 - `how-to-cause-the-change`: plan obstacles, IOs, and actions. V1 records this as later.
 
 ## V1 Tools
@@ -19,6 +19,7 @@ Use this skill as the suite's theory source. Keep case-specific facts out of it.
 - `toc-crt`: Current Reality Tree skeleton for current causality.
 - `toc-constraint`: test whether a candidate constraint limits the system goal.
 - `toc-cloud`: Evaporating Cloud / Conflict Resolution Diagram for conflict and assumptions.
+- `toc-injection`: candidate injection records that break named assumptions.
 - `toc-assumption`: first-class assumptions behind every arrow.
 - `toc-reservation`: CLR-style challenges.
 - `toc-diagram`: temporary HTML views.
@@ -29,7 +30,8 @@ Use this skill as the suite's theory source. Keep case-specific facts out of it.
 - A UDE must be observable or tied to an observable fact.
 - Every causal, necessity, or sufficiency edge needs an assumption.
 - A cloud's B/C are needs; D/D' are conflicting actions or wants.
-- An injection is only valid when it breaks a named assumption.
+- An injection is only a candidate when it breaks a named assumption, names expected effects, and asks one negative-branch question.
+- Do not call a candidate injection a solution until effect and negative-branch checks are done.
 - CRT output is a skeleton until reviewed or challenged.
 
 ## Key Terms
@@ -57,12 +59,12 @@ Use the user's working language for human-facing output. Keep ID prefixes stable
 | PUDE | Possible Undesirable Effect | New negative effect a change may create. | 可能不良效应, 方案可能引发的新负面结果。 |
 | CSTR | Candidate Constraint | Unproven limiter of the system goal. | 候选约束, 还没证实但可能限制系统目标的卡点。 |
 | ASM | Assumption | Hidden claim that makes an arrow plausible. | 假设, 让一条因果或必要箭头成立的隐藏判断。 |
+| INJ / injection | Injection | Candidate change that breaks a named assumption. | 候选注入方案, 打破某个已命名假设的改变点。 |
 | R | Reservation | Legitimate challenge to an entity, arrow, or assumption. | 保留意见, 对实体、箭头或假设的合法质疑。 |
 | F | Fact | Observable or checkable case fact. | 事实, 可观察或可核查的信息。 |
 | L | Logic | Causal or necessity logic edge. | 逻辑边, 连接事实、影响和约束的因果或必要关系。 |
 | DGM | Diagram | Stored diagram view or diagram source. | 图表, 当前推理的图形化表达。 |
 | D' | D-prime | The action that conflicts with D in a cloud. | D 的对立行动, 冲突云里和 D 互斥的选择。 |
-| injection | Injection | New action or state that breaks old conflict logic. | 注入方案, 让旧冲突或负面因果链不再成立的新行动。 |
 | sufficiency logic | Sufficiency Logic | "If X, then Y." | 充分逻辑, 如果 X 那么 Y。 |
 | necessity logic | Necessity Logic | "To achieve A, we must have B." | 必要逻辑, 为了 A 必须 B。 |
 | challenged | Challenged | An important reservation remains open. | 已被挑战, 有重要保留意见未关闭。 |

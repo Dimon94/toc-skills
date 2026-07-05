@@ -2,7 +2,7 @@
 
 TOC Thinking Processes skills for AI agents.
 
-D-TOC Kit helps an agent ask better questions, store the current truth of a case, map causality, surface hidden assumptions, draw conflict clouds, and keep iterating toward the real constraint.
+D-TOC Kit helps an agent ask better questions, store the current truth of a case, map causality, surface hidden assumptions, draw conflict clouds, and turn a broken assumption into a candidate injection.
 
 It is intentionally small and composable. The suite is not a giant TOC textbook in one prompt. Each skill owns one job, and the human-facing skills orchestrate the chain.
 
@@ -41,8 +41,9 @@ The main loop is:
 1. collect project details through one-question-at-a-time grilling
 2. store facts, assumptions, effects, conflicts, and decisions in local Markdown case files
 3. analyze the Current Reality Tree, candidate constraints, hidden assumptions, and conflict clouds
-4. render the current CRT / causal chain / cloud as temporary HTML
-5. ask the next highest-leverage question
+4. record a candidate injection when it breaks a named assumption
+5. render the current CRT / causal chain / cloud as temporary HTML
+6. ask the next highest-leverage question
 
 ## Skills
 
@@ -59,6 +60,7 @@ The main loop is:
 - `toc-crt` - builds a Current Reality Tree skeleton.
 - `toc-constraint` - tests whether a candidate constraint really limits the system goal.
 - `toc-cloud` - builds an Evaporating Cloud / Conflict Resolution Diagram.
+- `toc-injection` - records candidate injections that break named assumptions.
 - `toc-assumption` - extracts and challenges assumptions behind arrows and conflicts.
 - `toc-reservation` - applies Categories of Legitimate Reservation to weak logic.
 - `toc-diagram` - renders human-readable HTML diagrams from stored case state.
@@ -75,6 +77,7 @@ docs/toc-cases/<case-id>/
   EFFECTS.md
   ASSUMPTIONS.md
   LOGIC.md
+  INJECTIONS.md
   DIAGRAMS.md
   QUESTIONS.md
   DECISIONS/
@@ -85,7 +88,7 @@ These files optimize for AI retrieval first. Human-facing diagrams are generated
 
 ## Current Scope
 
-V1 focuses on the first TOC question: **What to change?**
+V1 focuses on **What to change?** and the first safe step into **What to change to?**
 
 Included:
 
@@ -95,6 +98,7 @@ Included:
 - assumption tracking
 - candidate constraint testing
 - conflict cloud drafting
+- candidate injection records
 - reservation-based review
 - temporary HTML diagrams
 

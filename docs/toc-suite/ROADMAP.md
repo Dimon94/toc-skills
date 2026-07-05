@@ -1,13 +1,19 @@
 # TOC Suite Roadmap
 
-V1 focuses on TOC / TP clear thinking: intake, case-state storage, Current Reality Tree skeletons, candidate constraint tests, assumptions, conflict clouds, reservations, and HTML diagrams.
+V1 focuses on TOC / TP clear thinking: intake, case-state storage, Current Reality Tree skeletons, candidate constraint tests, assumptions, conflict clouds, candidate injections, reservations, and HTML diagrams.
+
+## Current TP Bridge
+
+| Skill | Adds | Depends On |
+| --- | --- | --- |
+| `toc-injection` | Candidate injections that break named assumptions without claiming validation. | `toc-cloud`, `toc-assumption`, `toc-reservation` |
 
 ## Later TP Skills
 
 | Skill | Adds | Depends On |
 | --- | --- | --- |
-| `toc-frt` | Future Reality Tree for validating injections against DEs. | `toc-cloud`, `toc-assumption` |
-| `toc-nbr` | Negative Branch Reservation as the solution gate. | `toc-frt`, `toc-assumption` |
+| `toc-frt` | Future Reality Tree for validating injections against DEs. | `toc-injection`, `toc-assumption` |
+| `toc-nbr` | Negative Branch Reservation as the solution gate. | `toc-frt`, `toc-injection`, `toc-assumption` |
 | `toc-prt` | Obstacles and Intermediate Objectives. | validated injections |
 | `toc-transition` | Action sequence from current state to IOs. | `toc-prt` |
 | `toc-strategy-tree` | Strategy and Tactic Tree for cross-level change. | multiple linked TP analyses |

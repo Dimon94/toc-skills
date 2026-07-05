@@ -2,7 +2,7 @@
 
 面向 AI Agent 的 TOC Thinking Processes skill 套件。
 
-D-TOC Kit 用来帮助 Agent 持续拷问项目细节、沉淀当前真相、分析因果链路、识别隐藏假设、绘制冲突图，并逐步逼近真正限制系统目标的约束。
+D-TOC Kit 用来帮助 Agent 持续拷问项目细节、沉淀当前真相、分析因果链路、识别隐藏假设、绘制冲突图，并把被打破的假设转成候选注入方案。
 
 命名里保留 `D-` 作为品牌前缀，保留 `TOC` 作为传播和搜索关键词，`Kit` 表达这是一个可以组合使用的套件。
 
@@ -41,8 +41,9 @@ npx skills@latest add Dimon94/d-toc-kit
 1. 通过一问一答拷问项目细节
 2. 把事实、假设、影响、冲突、决策沉淀到本地 Markdown 真相源
 3. 分析现状树、候选约束、隐藏假设和冲突云
-4. 生成临时 HTML 图表给人看
-5. 只提出下一步最关键的一个问题
+4. 当某个假设可被打破时，记录候选注入方案
+5. 生成临时 HTML 图表给人看
+6. 只提出下一步最关键的一个问题
 
 ## Skill 组成
 
@@ -59,13 +60,14 @@ npx skills@latest add Dimon94/d-toc-kit
 - `toc-crt` - 构建 Current Reality Tree 骨架。
 - `toc-constraint` - 判断候选约束是否真的限制系统目标。
 - `toc-cloud` - 构建 Evaporating Cloud / Conflict Resolution Diagram。
+- `toc-injection` - 记录打破已命名假设的候选注入方案。
 - `toc-assumption` - 提取和挑战因果边、必要边、冲突边背后的假设。
 - `toc-reservation` - 用 Categories of Legitimate Reservation 审查弱逻辑。
 - `toc-diagram` - 从真相源生成 HTML 图表。
 
 ## 当前范围
 
-V1 聚焦 TOC 的第一个问题：**What to change?**
+V1 聚焦 **What to change?**，并提供进入 **What to change to?** 的第一个安全入口：候选注入方案。
 
 后续会逐步扩展到 FRT、NBR、PRT、TT、S&T Tree、DBR、CCPM 和 Throughput Accounting。
 

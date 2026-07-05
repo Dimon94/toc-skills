@@ -19,6 +19,7 @@ docs/toc-cases/<case-id>/
   EFFECTS.md
   ASSUMPTIONS.md
   LOGIC.md
+  INJECTIONS.md
   DIAGRAMS.md
   QUESTIONS.md
   DECISIONS/
@@ -37,7 +38,7 @@ Create files lazily when first needed.
 ## Write Rules
 
 - Store user words in `QUOTES.md` before deriving anything.
-- Use stable IDs: `QTE001`, `F001`, `UDE001`, `ASM001`, `L001`, `DGM001`, `Q001`.
+- Use stable IDs: `QTE001`, `F001`, `UDE001`, `ASM001`, `L001`, `INJ001`, `DGM001`, `Q001`.
 - Keep records short and searchable.
 - Update cross-references both ways when practical.
 - Do not rewrite old decisions; add a new decision if the case changes direction.
@@ -66,6 +67,20 @@ Source quotes: QTE001
 Used by: UDE001, L001
 
 One short factual statement.
+```
+
+Injection:
+
+```md
+## INJ001: Short candidate injection
+
+Status: candidate
+Breaks assumption: ASM001
+From cloud: DGM001
+Expected effects: one or more DE statements or IDs
+Feared negative branch: what new UDE could this create?
+Feasibility: owner, first action, or evidence path
+Next validation question: smallest check before calling this a solution
 ```
 
 Decision records live in `DECISIONS/0001-short-slug.md` and follow ADR style: title, one short paragraph, rejected alternatives only when useful, source quotes, affected IDs.

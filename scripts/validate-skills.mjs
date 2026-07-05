@@ -9,6 +9,7 @@ const expectedSkills = [
   "toc-constraint",
   "toc-crt",
   "toc-diagram",
+  "toc-injection",
   "toc-intake",
   "toc-map",
   "toc-reservation",

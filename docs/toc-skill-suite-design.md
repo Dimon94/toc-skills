@@ -3,7 +3,7 @@
 Status: draft
 Date: 2026-07-05
 
-This design freezes the first usable shape of a Codex skill suite for TOC / TP clear thinking. The suite helps a user and agent collect project details, persist the case truth, build current-causality diagrams, expose assumptions and conflicts, and keep the next question small.
+This design freezes the first usable shape of a Codex skill suite for TOC / TP clear thinking. The suite helps a user and agent collect project details, persist the case truth, build current-causality diagrams, expose assumptions and conflicts, record candidate injections, and keep the next question small.
 
 Primary source calibration lives in [research-toc-thinking-processes.md](./research-toc-thinking-processes.md).
 
@@ -13,12 +13,13 @@ Primary source calibration lives in [research-toc-thinking-processes.md](./resea
 - Preserve a local truth source that AI can retrieve quickly across sessions.
 - Use one-question-at-a-time grilling for uncertain project details.
 - Produce human-readable HTML diagrams from the AI-first truth source.
-- Keep first version focused on clear thinking, constraint identification, current reality, assumptions, and conflict analysis.
+- Keep first version focused on clear thinking, constraint identification, current reality, assumptions, conflict analysis, and candidate injections.
 
 ## Non-Goals For V1
 
 - DBR, CCPM, Throughput Accounting, and other TOC business applications.
 - Full Future Reality Tree / Negative Branch / Prerequisite Tree / Transition Tree execution flow.
+- Treating a candidate injection as a validated solution.
 - Treating a draft root cause as final.
 - A database as the source of truth.
 
@@ -57,6 +58,7 @@ Model-invoked skills are the callable methods behind the suite. They keep model-
 | `toc-crt` | Build a Current Reality Tree skeleton from facts and UDEs. |
 | `toc-constraint` | Test whether a candidate constraint really limits the system goal. |
 | `toc-cloud` | Build an Evaporating Cloud / Conflict Resolution Diagram candidate. |
+| `toc-injection` | Record candidate injections that break named assumptions. |
 | `toc-diagram` | Render case diagrams as temporary HTML pages. |
 
 ## V1 Flow
@@ -73,8 +75,9 @@ Model-invoked skills are the callable methods behind the suite. They keep model-
 8. Run `toc-constraint` when the system goal and flow path are known enough to test a candidate constraint.
 9. Run `toc-cloud` when there is a local or candidate core conflict.
 10. Run `toc-reservation` to mark weak entities, arrows, and assumptions.
-11. Run `toc-diagram` when a useful stage view exists.
-12. End with exactly one `Next Question`.
+11. Run `toc-injection` when a cloud assumption is ready to test a candidate change.
+12. Run `toc-diagram` when a useful stage view exists.
+13. End with exactly one `Next Question`.
 
 Completion criterion for each turn:
 
@@ -83,6 +86,7 @@ Completion criterion for each turn:
 - Current diagram state is either updated or explicitly blocked.
 - A CRT skeleton is generated when enough material exists; otherwise the missing input is named.
 - A conflict cloud candidate is generated when enough material exists; otherwise the missing input is named.
+- A candidate injection is recorded only when it breaks a named assumption and has one negative-branch question.
 - Exactly one next question is emitted.
 
 ## Grilling Rule
@@ -116,6 +120,7 @@ docs/toc-cases/<case-id>/
   EFFECTS.md
   ASSUMPTIONS.md
   LOGIC.md
+  INJECTIONS.md
   DIAGRAMS.md
   QUESTIONS.md
   DECISIONS/
@@ -232,6 +237,22 @@ Kinds:
 - `necessity`
 - `sufficiency`
 
+### INJECTIONS.md
+
+Candidate injections are proposed changes, not validated solutions.
+
+```md
+## INJ001: Continue the run while logging non-blocking bugs
+
+Status: candidate
+Breaks assumption: ASM001
+From cloud: DGM001
+Expected effects: the team learns whether the whole system can complete
+Feared negative branch: non-blocking bugs may hide a real release blocker
+Feasibility: owner can tag blockers before continuing the run
+Next validation question: which bugs truly block the next full run?
+```
+
 ### DIAGRAMS.md
 
 Diagram structures and Mermaid source. HTML is regenerated into `$TMPDIR`.
@@ -298,6 +319,7 @@ Each page includes:
 - facts used
 - assumptions used
 - unresolved reservations
+- candidate injections
 - next grilling question
 
 HTML files are views, not source of truth.
@@ -398,7 +420,20 @@ Required fields:
 - D: action / want
 - D': conflicting action / want
 - assumptions for each necessity edge
-- candidate injection, only if it breaks a named assumption
+- handoff to `toc-injection` when a candidate change breaks a named assumption
+
+### `toc-injection`
+
+Records the first safe step into What to change to. It owns candidate injections and prevents premature solution claims.
+
+Required fields:
+
+- candidate injection
+- breaks assumption
+- expected effects
+- feared negative branch question
+- feasibility
+- next validation question
 
 ### `toc-assumption`
 
@@ -434,7 +469,7 @@ Next skills after V1 stabilizes:
 
 | Skill | Adds |
 | --- | --- |
-| `toc-frt` | Future Reality Tree for validating injections against DEs. |
+| `toc-frt` | Future Reality Tree for validating candidate injections against DEs. |
 | `toc-nbr` | Negative Branch Reservation as the solution gate. |
 | `toc-prt` | Obstacles and Intermediate Objectives. |
 | `toc-transition` | Action sequence from current state to IOs. |
