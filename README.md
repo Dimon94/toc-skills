@@ -68,16 +68,17 @@ The main loop is:
 Case truth is local and Markdown-first. The default shape is:
 
 ```text
-.toc-cases/<case-id>/
-  CASE.md
+docs/toc-cases/<case-id>/
+  INDEX.md
+  QUOTES.md
   FACTS.md
   EFFECTS.md
   ASSUMPTIONS.md
   LOGIC.md
-  CLOUDS.md
-  DECISIONS.md
-  QUESTIONS.md
   DIAGRAMS.md
+  QUESTIONS.md
+  DECISIONS/
+  NOTES.md
 ```
 
 These files optimize for AI retrieval first. Human-facing diagrams are generated views, not the source of truth.

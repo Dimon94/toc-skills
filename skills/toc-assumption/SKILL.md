@@ -1,6 +1,6 @@
 ---
 name: toc-assumption
-description: Extract, challenge, test, and update TOC assumptions behind causal, necessity, and sufficiency logic. Use whenever CRT, cloud, reservation, injection, NBR, FRT, or S&T work needs to name what makes an arrow plausible.
+description: TOC assumption pass. Use when an arrow, cloud edge, injection, or reservation needs the claim that makes it plausible.
 ---
 
 # TOC Assumption

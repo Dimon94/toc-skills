@@ -1,6 +1,6 @@
 ---
 name: toc-cloud
-description: Build an Evaporating Cloud / Conflict Resolution Diagram for a TOC case. Use when a local or core conflict needs A/B/C/D/D' structure, hidden assumptions, and possible injections that break named assumptions.
+description: TOC cloud. Use when a conflict needs A/B/C/D/D' structure, edge assumptions, or an injection that breaks one.
 ---
 
 # TOC Cloud

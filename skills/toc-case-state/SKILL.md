@@ -1,6 +1,6 @@
 ---
 name: toc-case-state
-description: Read and update a Markdown-first TOC case truth source. Use when any TOC skill needs to create, locate, retrieve, or persist quotes, facts, effects, assumptions, logic, diagrams, questions, notes, or case decision records.
+description: TOC case truth. Use when a skill must create, locate, read, or persist case records and stable IDs.
 ---
 
 # TOC Case State

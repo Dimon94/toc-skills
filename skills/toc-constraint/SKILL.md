@@ -1,6 +1,6 @@
 ---
 name: toc-constraint
-description: Test whether a candidate TOC constraint really limits the system goal. Use when a TOC case mentions a bottleneck, root cause, limiting factor, flow path, system goal, or asks what the actual constraint is.
+description: TOC constraint test. Use when a case names a bottleneck, limiting factor, system goal, flow path, or actual constraint.
 ---
 
 # TOC Constraint

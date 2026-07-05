@@ -1,6 +1,6 @@
 ---
 name: toc-thinking
-description: Start or continue a TOC / Thinking Processes case for a project, system, code decision, or work/life problem; orchestrates grilling, case-state storage, current reality analysis, assumptions, conflict clouds, diagrams, and one next question.
+description: Start or continue one TOC case loop.
 disable-model-invocation: true
 ---
 

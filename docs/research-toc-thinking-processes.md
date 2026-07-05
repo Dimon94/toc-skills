@@ -81,16 +81,6 @@ TOCICO workshop 还展示了扩展语境: Why change, 三问, using the right me
 - `decision`: 本轮选定、拒绝或推迟了什么, 为什么。
 - `next_step`: 下一轮只做一个最小动作, 例如补 UDE、挑战一条 assumption、画一条 branch、修剪一个 NBR。
 
-### 建议的 skill 分层
-
-先做少数几个 skill, 不要一次铺满全部工具:
-
-1. `toc-tp-diagnose`: What to change. 输入事实和 UDE, 输出 UDE list, candidate cloud 或 CRT skeleton。
-2. `toc-tp-cloud`: 冲突云专用。输入一个冲突故事, 输出 A/B/C/D/D', assumptions, injection candidates。
-3. `toc-tp-validate-solution`: What to change to. 输入 injection, 输出 FRT skeleton, NBR, trimming injections。
-4. `toc-tp-implement`: How to cause the change. 输入 finalized injections, 输出 obstacles, IOs, PRT / TT action path。
-5. `toc-tp-strategy`: 只有当变革跨层级或跨团队时再使用 S&T Tree, 输出 strategy-tactic pairs 和 assumptions。
-
 ### 过程门
 
 - 不允许从 vague complaint 直接跳到 injection。必须先写至少 3 个 UDE 或明确说明只有一个局部冲突。

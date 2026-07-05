@@ -1,6 +1,6 @@
 ---
 name: toc-theory
-description: TOC / Theory of Constraints Thinking Processes theory reference and router. Use when a TOC skill needs the three questions, tool selection, process gates, assumptions, UDE/DE, CRT, cloud, CLR, constraints, or the roadmap for later TP tools and business applications.
+description: TOC theory router. Use when a skill needs the three questions, tool selection, process gates, terms, or the later-tool roadmap.
 ---
 
 # TOC Theory

@@ -1,6 +1,6 @@
 ---
 name: toc-intake
-description: Classify raw project material for a TOC case into quotes, observable facts, UDEs, judgments, actions, possible assumptions, and possible conflicts. Use before CRT or cloud analysis, or when new user answers need structured storage.
+description: TOC intake. Use before CRT/cloud work, or when new material needs quotes, facts, UDEs, judgments, actions, assumptions, or conflicts.
 ---
 
 # TOC Intake

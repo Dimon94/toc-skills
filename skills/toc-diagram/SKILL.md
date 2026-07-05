@@ -1,6 +1,6 @@
 ---
 name: toc-diagram
-description: Render TOC case state into a temporary HTML diagram report using Mermaid and simple HTML. Use when a TOC skill needs a human-readable view of CRT, cloud, causal chain, reservations, assumptions, or a combined stage map.
+description: TOC diagram view. Use when case state needs a human-readable CRT, cloud, causal chain, reservation, assumption, or stage map.
 ---
 
 # TOC Diagram

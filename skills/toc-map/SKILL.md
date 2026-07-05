@@ -1,6 +1,6 @@
 ---
 name: toc-map
-description: Generate the current visual TOC map for a case from stored facts, effects, assumptions, logic, and diagrams; use when the user asks to draw, map, visualize, or inspect the current TOC/TP picture.
+description: Render the current TOC case as an HTML map.
 disable-model-invocation: true
 ---
 

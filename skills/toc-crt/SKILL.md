@@ -1,6 +1,6 @@
 ---
 name: toc-crt
-description: Build a Current Reality Tree skeleton from stored TOC facts and UDEs. Use when the case is in What to change and needs current causality, candidate root causes, core problems, or a draft explanation of why UDEs coexist.
+description: TOC CRT skeleton. Use when What to change needs current causality, candidate root causes, or why UDEs coexist.
 ---
 
 # TOC CRT

@@ -88,15 +88,21 @@ for (const skill of expectedSkills) {
   if (frontmatter.name !== skill) {
     errors.push(`${file}: frontmatter name must be ${skill}`);
   }
-  if (!frontmatter.description || frontmatter.description.length < 40) {
-    errors.push(`${file}: description is missing or too short`);
+  const hasDescription = typeof frontmatter.description === "string" && frontmatter.description.length > 0;
+  if (!hasDescription) {
+    errors.push(`${file}: description is missing`);
   }
   if (humanEntrySkills.has(skill)) {
     if (frontmatter["disable-model-invocation"] !== true) {
       errors.push(`${file}: human entry skills must set disable-model-invocation: true`);
     }
-  } else if (frontmatter["disable-model-invocation"] === true) {
-    errors.push(`${file}: model-invoked skill should not disable model invocation`);
+  } else {
+    if (hasDescription && frontmatter.description.length < 40) {
+      errors.push(`${file}: model-invoked description must include trigger context`);
+    }
+    if (frontmatter["disable-model-invocation"] === true) {
+      errors.push(`${file}: model-invoked skill should not disable model invocation`);
+    }
   }
   if (!text.includes(`# ${skill.split("-").map((part) => part.toUpperCase() === "TOC" ? part.toUpperCase() : part[0].toUpperCase() + part.slice(1)).join(" ")}`) && !text.includes("# TOC ")) {
     errors.push(`${file}: expected a TOC heading`);

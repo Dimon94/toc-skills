@@ -1,6 +1,6 @@
 ---
 name: toc-reservation
-description: Apply TOC Categories of Legitimate Reservation to challenge a case's entities, causal arrows, necessity arrows, sufficiency logic, and assumptions. Use when a TOC diagram or argument needs review before relying on it.
+description: TOC reservation review. Use when a diagram or argument needs CLR challenges before relying on its entities, arrows, or assumptions.
 ---
 
 # TOC Reservation
