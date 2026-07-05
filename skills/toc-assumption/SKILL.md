@@ -9,7 +9,7 @@ Assumptions are first-class. No TOC arrow is complete without the assumption tha
 
 ## Process
 
-1. Read the relevant logic edge, cloud edge, or diagram.
+1. Read the relevant logic edge, cloud edge, or diagram, including whether the edge is necessity or sufficiency logic.
 2. Name the assumption in one sentence.
 3. Mark whether it is user-confirmed, source-supported, inferred, or untested.
 4. Add a status: `untested`, `supported`, `challenged`, or `invalidated`.
@@ -30,6 +30,7 @@ Assumptions are first-class. No TOC arrow is complete without the assumption tha
 
 Status: untested
 Supports: L001
+Logic kind: sufficiency
 Source quotes: QTE001
 Test: smallest useful check
 ```

@@ -87,6 +87,21 @@ Feasibility: owner, first action, or evidence path
 Next validation question: smallest check before calling this a solution
 ```
 
+Logic:
+
+```md
+## L001: Short logic edge
+
+Kind: sufficiency
+From: F001
+To: UDE001
+Assumptions: ASM001
+Reservations: R001
+Status: draft
+
+If F001, then UDE001.
+```
+
 Decision records live in `DECISIONS/0001-short-slug.md` and follow ADR style: title, one short paragraph, rejected alternatives only when useful, source quotes, affected IDs.
 
 ## Completion

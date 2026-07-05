@@ -24,6 +24,7 @@ Every page must answer these in the user's working language:
 - What is the current read?
 - Why does the case point there?
 - Which evidence facts support it?
+- Which arrows are necessity logic and which are sufficiency logic?
 - Which key assumptions make the arrows plausible?
 - Why this is not final: open reservations, missing facts, or challenged status.
 - What exactly should the user answer next?
@@ -39,6 +40,8 @@ Start with a plain-language current read before the diagram. Explain how to read
 Match the user's working language for human-facing text. Keep stable IDs such as `UDE001` and `ASM001`; explain their prefix and English full form in the page language. If more than three jargon terms appear, add a compact glossary section instead of repeating long explanations.
 
 Show the status next to every main conclusion: `draft`, `challenged`, `supported`, `blocked`, or `candidate`. A challenged or draft diagram must visibly name what prevents a final conclusion.
+
+Use necessity wording for clouds: "in order to A, we must have B." Use sufficiency wording for CRT-style causal chains: "if X, then Y." Do not mix the two on the same arrow.
 
 If the user asks to learn from the case, add a short bottom section that maps this case to TOC theory. Keep it practical: 3-5 learning points, each tied to an object on the page, and do not turn it into a general TOC textbook.
 

@@ -5,7 +5,7 @@ description: TOC cloud. Use when a conflict needs A/B/C/D/D' structure, edge ass
 
 # TOC Cloud
 
-Build a cloud only when there is a real conflict between actions or wants.
+Build a cloud only when there is a real conflict between actions or wants. A cloud is necessity logic, not sufficiency logic.
 
 ## Required Fields
 
@@ -22,10 +22,12 @@ Build a cloud only when there is a real conflict between actions or wants.
 2. Identify D and D' first; if they are not mutually conflicting, do not force a cloud.
 3. Infer B and C as needs, not actions.
 4. Name A as the shared goal both sides protect.
-5. Run `toc-assumption` on each necessity edge.
-6. If an injection emerges, pass it to `toc-injection`; it must invalidate a named assumption.
-7. Store the cloud in `DIAGRAMS.md` and any new assumptions through `toc-case-state`.
+5. Write edges as "in order to A, we must have B"; do not use `if X then Y` wording.
+6. Run `toc-assumption` on each necessity edge.
+7. Run `toc-reservation` for clarity and existence before relying on the conflict.
+8. If an injection emerges, pass it to `toc-injection`; it must invalidate a named assumption.
+9. Store the cloud in `DIAGRAMS.md` and any new assumptions through `toc-case-state`.
 
 ## Completion
 
-Cloud work is complete when A/B/C/D/D' are present, every edge has an assumption or a blocking question, and any candidate injection is handed to `toc-injection`.
+Cloud work is complete when A/B/C/D/D' are present, every edge is marked as necessity logic, every edge has an assumption or a blocking question, and any candidate injection is handed to `toc-injection`.

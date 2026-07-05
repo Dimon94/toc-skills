@@ -21,7 +21,7 @@ Build a Current Reality Tree skeleton. Do not claim final root cause.
 3. Link facts, intermediate effects, and UDEs with `if X then Y` logic.
 4. Use AND connectors when multiple inputs are jointly sufficient.
 5. Run `toc-assumption` for every edge.
-6. Run `toc-reservation` on the weakest edges.
+6. Run `toc-reservation` on the weakest edges: clarity, existence, then sufficiency.
 7. Store logic and diagram state through `toc-case-state`.
 
 ## Status
@@ -32,4 +32,4 @@ Build a Current Reality Tree skeleton. Do not claim final root cause.
 
 ## Completion
 
-CRT work is complete when a `DGMxxx` CRT skeleton exists, every active edge references assumptions, and the next missing fact or assumption is expressed as one grilling question.
+CRT work is complete when a `DGMxxx` CRT skeleton exists, every active edge is marked as sufficiency logic, every active edge references assumptions, and the next missing fact or assumption is expressed as one grilling question.

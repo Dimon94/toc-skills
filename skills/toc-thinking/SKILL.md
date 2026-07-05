@@ -16,10 +16,10 @@ Run the TOC case loop. This is the human entry point; keep theory and tool detai
 4. Save user answers through `toc-case-state` before analyzing them.
 5. Run `toc-intake` on new material.
 6. Run `toc-crt` when there are enough facts and UDEs to draft current causality.
-7. Run `toc-assumption` on every causal or necessity edge.
+7. Run `toc-assumption` on every necessity or sufficiency edge.
 8. Run `toc-constraint` when the system goal and flow path are known enough to test a candidate constraint.
 9. Run `toc-cloud` when a local or candidate core conflict is visible.
-10. Run `toc-reservation` to mark weak entities, arrows, and assumptions.
+10. Run `toc-reservation` to mark weak entities, arrows, and assumptions; apply clarity and existence before sufficiency.
 11. Run `toc-injection` when a cloud assumption is ready for `what-to-change-to`.
 12. Run `toc-diagram` when a useful stage view exists.
 13. End with one `Next Question`.
@@ -52,4 +52,4 @@ Do not present a draft root cause as final. If the current phase is `what-to-cha
 
 ## Completion
 
-The turn is complete when new material is stored, a CRT skeleton or blocker is named, a conflict cloud candidate or blocker is named, any ready candidate injection has a validation question, the current read is understandable without TOC knowledge, and exactly one next question with `answer_needed` is emitted.
+The turn is complete when new material is stored, a CRT skeleton or blocker is named, a conflict cloud candidate or blocker is named, edge mode is clear for active arrows, any ready candidate injection has a validation question, the current read is understandable without TOC knowledge, and exactly one next question with `answer_needed` is emitted.

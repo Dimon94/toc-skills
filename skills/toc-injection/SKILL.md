@@ -17,7 +17,7 @@ Turn one selected conflict assumption into one candidate injection. An injection
 ## Process
 
 1. Read the active cloud, assumptions, reservations, and candidate constraint.
-2. Pick one assumption that, if invalidated, would dissolve D versus D' or a major current-causality link.
+2. Pick one assumption that has passed clarity and existence checks and, if invalidated, would dissolve D versus D' or a major current-causality link.
 3. Name the smallest real-world change that could invalidate it.
 4. Record why the change is feasible now: owner, first action, or evidence path.
 5. List expected effects and one feared negative branch question.
@@ -26,6 +26,7 @@ Turn one selected conflict assumption into one candidate injection. An injection
 ## Rules
 
 - Require `breaks_assumption: ASMxxx`; otherwise return one validation question instead of an injection.
+- Treat expected effects as predicted-effect checks, not proof that the injection is a solution.
 - Keep `Status: candidate` until expected effects and the negative branch question have both been checked.
 - Prefer one sharp injection over a bundle of advice.
 - Do not build FRT, NBR, PRT, or Transition Tree here.
