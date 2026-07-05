@@ -14,7 +14,7 @@ V1 focuses on TOC / TP clear thinking: intake, case-state storage, Current Reali
 | --- | --- | --- |
 | `toc-frt` | Future Reality Tree for validating injections against DEs. | `toc-injection`, `toc-assumption` |
 | `toc-nbr` | Negative Branch Reservation as the solution gate. | `toc-frt`, `toc-injection`, `toc-assumption` |
-| `toc-prt` | Obstacles and Intermediate Objectives. | validated injections |
+| `toc-prt` | Obstacles and Intermediate Objectives using necessity logic. | validated injections |
 | `toc-transition` | Action sequence from current state to IOs. | `toc-prt` |
 | `toc-strategy-tree` | Strategy and Tactic Tree for cross-level change. | multiple linked TP analyses |
 | `toc-measure` | Why change, success measures, and repeat review. | `toc-theory`, `toc-case-state` |

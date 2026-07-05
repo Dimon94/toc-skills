@@ -5,7 +5,7 @@ Date: 2026-07-05
 
 This design freezes the first usable shape of a Codex skill suite for TOC / TP clear thinking. The suite helps a user and agent collect project details, persist the case truth, build current-causality diagrams, expose assumptions and conflicts, record candidate injections, and keep the next question small.
 
-Primary source calibration lives in [research-toc-thinking-processes.md](./research-toc-thinking-processes.md).
+Primary source calibration lives in [research-toc-thinking-processes.md](./research-toc-thinking-processes.md). Logic mode and reservation ordering live in [toc-suite/LOGIC_CHECKS.md](./toc-suite/LOGIC_CHECKS.md).
 
 ## Goals
 
@@ -54,7 +54,7 @@ Model-invoked skills are the callable methods behind the suite. They keep model-
 | `toc-case-state` | Read and update the case truth source. |
 | `toc-intake` | Classify raw material into quotes, facts, UDEs, judgments, and actions. |
 | `toc-assumption` | Extract, challenge, test, and update assumptions behind logic arrows. |
-| `toc-reservation` | Apply Categories of Legitimate Reservation to entities, arrows, and assumptions. |
+| `toc-reservation` | Apply three-layer Categories of Legitimate Reservation to entities, arrows, and assumptions. |
 | `toc-crt` | Build a Current Reality Tree skeleton from facts and UDEs. |
 | `toc-constraint` | Test whether a candidate constraint really limits the system goal. |
 | `toc-cloud` | Build an Evaporating Cloud / Conflict Resolution Diagram candidate. |
@@ -71,10 +71,10 @@ Model-invoked skills are the callable methods behind the suite. They keep model-
 4. Save the user answer as a quote, then update facts, UDEs, assumptions, decisions, or questions.
 5. Run `toc-intake` to classify new material.
 6. Run `toc-crt` when enough UDEs/facts exist to draft current causality.
-7. Run `toc-assumption` on every causal or necessity edge.
+7. Run `toc-assumption` on every necessity or sufficiency edge.
 8. Run `toc-constraint` when the system goal and flow path are known enough to test a candidate constraint.
 9. Run `toc-cloud` when there is a local or candidate core conflict.
-10. Run `toc-reservation` to mark weak entities, arrows, and assumptions.
+10. Run `toc-reservation` to mark weak entities, arrows, and assumptions. Use the CLR order: clarity, existence, then sufficiency.
 11. Run `toc-injection` when a cloud assumption is ready to test a candidate change.
 12. Run `toc-diagram` when a useful stage view exists.
 13. End with exactly one `Next Question`.
@@ -216,7 +216,7 @@ Allowed status:
 
 ### LOGIC.md
 
-Causal, necessity, and sufficiency logic.
+Necessity and sufficiency logic. Cause-effect claims are stored as sufficiency logic. Clouds use necessity logic; future prerequisite trees use necessity logic; other TOC diagrams use sufficiency logic.
 
 ```md
 ## L001: Fixing every local bug before continuing delays full-run learning
@@ -233,7 +233,6 @@ If every local bug blocks the full run, then the team learns late whether the wh
 
 Kinds:
 
-- `cause-effect`
 - `necessity`
 - `sufficiency`
 
@@ -348,7 +347,7 @@ V1 covers:
 - CRT
 - EC / CRD
 - UDE / DE / PUDE
-- cause-effect, necessity, sufficiency
+- logic mode: necessity vs sufficiency
 - assumption
 - injection as later-stage concept
 - CLR / reservations
@@ -448,16 +447,13 @@ It answers:
 
 ### `toc-reservation`
 
-Challenges weak logic with CLR-style reservations:
+Challenges weak logic with three-layer CLR reservations:
 
-- unclear entity
-- entity existence
-- causal existence
-- cause insufficiency
-- additional cause
-- predicted effect
-- cause-effect reversal
-- tautology
+- Layer 1 clarity: entity clarity, causal clarity
+- Layer 2 existence: entity existence, causal existence
+- Layer 3 sufficiency: other cause, cause insufficiency, cause-effect direction, predicted effect existence
+
+Layer 3 checks are only useful after Layers 1 and 2 are clear enough.
 
 ### `toc-diagram`
 
@@ -471,7 +467,7 @@ Next skills after V1 stabilizes:
 | --- | --- |
 | `toc-frt` | Future Reality Tree for validating candidate injections against DEs. |
 | `toc-nbr` | Negative Branch Reservation as the solution gate. |
-| `toc-prt` | Obstacles and Intermediate Objectives. |
+| `toc-prt` | Obstacles and Intermediate Objectives using necessity logic. |
 | `toc-transition` | Action sequence from current state to IOs. |
 | `toc-strategy-tree` | Strategy and Tactic Tree for cross-level change. |
 | `toc-measure` | Why change, success measures, and repeat review. |

@@ -2,7 +2,7 @@
 
 TOC Thinking Processes skills for AI agents.
 
-D-TOC Kit helps an agent ask better questions, store the current truth of a case, map causality, surface hidden assumptions, draw conflict clouds, and turn a broken assumption into a candidate injection.
+D-TOC Kit helps an agent ask better questions, store the current truth of a case, map causality, distinguish necessity from sufficiency logic, surface hidden assumptions, draw conflict clouds, and turn a broken assumption into a candidate injection.
 
 It is intentionally small and composable. The suite is not a giant TOC textbook in one prompt. Each skill owns one job, and the human-facing skills orchestrate the chain.
 
@@ -41,9 +41,10 @@ The main loop is:
 1. collect project details through one-question-at-a-time grilling
 2. store facts, assumptions, effects, conflicts, and decisions in local Markdown case files
 3. analyze the Current Reality Tree, candidate constraints, hidden assumptions, and conflict clouds
-4. record a candidate injection when it breaks a named assumption
-5. render the current CRT / causal chain / cloud as temporary HTML
-6. ask the next highest-leverage question
+4. review logic in order: clarity, existence, then sufficiency
+5. record a candidate injection when it breaks a named assumption
+6. render the current CRT / causal chain / cloud as temporary HTML
+7. ask the next highest-leverage question
 
 ## Skills
 
@@ -96,6 +97,7 @@ Included:
 - current reality analysis
 - Current Reality Tree skeletons
 - assumption tracking
+- necessity vs sufficiency logic checks
 - candidate constraint testing
 - conflict cloud drafting
 - candidate injection records
