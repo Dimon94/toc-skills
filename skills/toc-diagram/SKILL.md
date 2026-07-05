@@ -9,15 +9,37 @@ Generate human views from case truth. Do not own analysis.
 
 ## Output Location
 
-Write final HTML inside the case directory:
+There are two output modes.
+
+Temporary thinking aids live outside the repo:
 
 ```text
-docs/toc-cases/<case-id>/views/current.html
-docs/toc-cases/<case-id>/views/archive/<YYYYMMDD-HHMMSS>-<diagram-id>.html
+$TMPDIR/d-toc-kit/<case-id>/thinking-aids/<diagram-id>.html
+```
+
+The settled current-state map lives inside the case directory:
+
+```text
+docs/toc-cases/<case-id>/views/current-state.html
+docs/toc-cases/<case-id>/views/archive/<cycle-id>-current-state.html
 ```
 
 Open it with `open` on macOS, `xdg-open` on Linux, or `start` on Windows.
-If the case directory does not exist, use `toc-case-state`; do not finish with an unpersisted final view.
+If the case directory does not exist, use `toc-case-state`.
+
+Do not store draft thinking-aid diagram files in the repo. Archive current-state maps only when cycle comparison or learning evidence makes the archive useful.
+
+## Readiness
+
+Generate `views/current-state.html` only when all are true:
+
+- the system goal is explicit
+- the current or candidate constraint is explicit
+- the main causality and key assumptions have been interrogated
+- open blockers are named
+- the next stage is to discuss how to resolve the constraint
+
+If readiness is blocked, generate only a temporary thinking aid when it helps the next question.
 
 ## Page Contents
 
@@ -32,7 +54,7 @@ Every page must answer these in the user's working language:
 - What exactly should the user answer next?
 
 Include the case title, current TOC question, diagram type, diagram status, Mermaid diagram, candidate injections if present, and learning notes only when the user asks for training or theory takeaways.
-Include the current view path and any historical view links used for context.
+For current-state maps, include `views/current-state.html`. For thinking aids, include the temp path and `not a conclusion`.
 
 ## Style
 
@@ -52,4 +74,4 @@ Show candidate injections as candidates, not validated solutions. Include the `A
 
 ## Completion
 
-Diagram rendering is complete when the persistent HTML files exist, the current view opens successfully, the page includes evidence facts, key assumptions, open reservations, a plain-language current read, one next question, and the case state records the diagram ID, status, current view path, archived view path, and generated timestamp without storing the HTML as source truth.
+Diagram rendering is complete when the HTML exists, opens successfully, includes evidence facts, key assumptions, open reservations, a plain-language current read, one next question, and `CASE.md` records only the relevant summary, blocker, temp path if any, or current-state path without storing HTML as source truth.

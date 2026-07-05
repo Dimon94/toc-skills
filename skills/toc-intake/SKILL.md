@@ -9,12 +9,13 @@ Turn raw material into case objects without over-analyzing it.
 
 ## Process
 
-1. Ensure raw user words or source snippets are stored as quotes through `toc-case-state`.
-2. Extract observable facts into `FACTS.md`.
-3. Extract UDEs into `EFFECTS.md`; a UDE must name why it hurts the system goal.
-4. Mark judgments separately when they are explanations, predictions, or evaluations.
-5. Mark actions separately when they are proposed or already taken.
-6. Mark possible assumptions and conflicts as candidates, not confirmed truth.
+1. Classify raw user words or source snippets before saving them.
+2. Store only reasoning-relevant short excerpts in `CASE.md` `Source Material`.
+3. Extract observable facts into `CASE.md` `Facts`.
+4. Extract UDEs into `CASE.md` `Logic Under Test`; a UDE must name why it hurts the system goal.
+5. Mark judgments separately when they are explanations, predictions, or evaluations.
+6. Mark actions separately when they are proposed or already taken.
+7. Mark possible assumptions and conflicts as candidates, not confirmed truth.
 
 ## Classification
 
@@ -27,8 +28,8 @@ Turn raw material into case objects without over-analyzing it.
 
 ## Output
 
-Return IDs grouped by class and list gaps. Do not ask multiple questions; pass the single most important gap back to `toc-thinking` for grilling.
+Return IDs grouped by class and list gaps. Skip material with no TOC reasoning value. Do not ask multiple questions; pass the single most important gap back to `toc-thinking` for grilling.
 
 ## Completion
 
-Intake is complete when every new claim is either stored as an object, rejected as duplicate, or listed as one explicit gap.
+Intake is complete when every reasoning-relevant claim is stored as an object, rejected as duplicate, or listed as one explicit gap, and no chat transcript material has been copied into `CASE.md`.

@@ -19,9 +19,14 @@ const expectedSkills = [
 const humanEntrySkills = new Set(["toc-thinking", "toc-map"]);
 const requiredDocs = [
   "docs/research-toc-thinking-processes.md",
+  "docs/research-toc-diagram-readiness-gates.md",
   "docs/toc-skill-suite-design.md",
   "docs/toc-suite/LOGIC_CHECKS.md",
   "docs/toc-suite/ROADMAP.md",
+  "docs/toc-suite/TEST_SCENARIOS.md",
+  "docs/adr/0001-current-state-map-and-html-views.md",
+  "docs/adr/0002-thinking-aid-diagrams-and-immediate-case-truth.md",
+  "docs/adr/0003-context-and-adr-shaped-case-truth.md",
 ];
 const requiredSkillPhrases = {
   "toc-diagram": [
@@ -29,12 +34,13 @@ const requiredSkillPhrases = {
     "key assumptions",
     "open reservations",
     "Why this is not final",
-    "views/current.html",
+    "views/current-state.html",
+    "$TMPDIR/d-toc-kit/<case-id>/thinking-aids/",
   ],
-  "toc-map": ["Current Focus", "current vs historical", "Persistent HTML"],
-  "toc-case-state": ["Current Focus", "superseded", "DECISIONS/", "views/archive/"],
-  "toc-thinking": ["plain-language current read", "answer_needed", "case atlas"],
-  "toc-theory": ["Human Display Rules", "the current point most limiting progress", "logic mode"],
+  "toc-map": ["views/current-state.html", "$TMPDIR/d-toc-kit/<case-id>/thinking-aids/", "readiness status"],
+  "toc-case-state": ["CASE.md", "DECISIONS/", "views/current-state.html", "chat record"],
+  "toc-thinking": ["plain-language current read", "answer_needed", "Current"],
+  "toc-theory": ["Human Display Rules", "the current point most limiting progress", "current-state map"],
   "toc-reservation": ["Layer 1", "Layer 2", "Layer 3"],
 };
 const localUserPath = ["/Users", "dimon"].join("/");
@@ -46,6 +52,31 @@ const forbiddenPatterns = [
   new RegExp(sourceProjectPath),
   new RegExp(oldRepoName, "i"),
   new RegExp(oldDisplayName),
+];
+const contractFiles = [
+  "README.md",
+  "README.zh-CN.md",
+  "CONTEXT.md",
+  "docs/toc-skill-suite-design.md",
+  "docs/research-toc-diagram-readiness-gates.md",
+  "docs/toc-suite/ROADMAP.md",
+  ...expectedSkills.map((skill) => `skills/${skill}/SKILL.md`),
+];
+const forbiddenOldCaseContract = [
+  "case atlas",
+  "Case Atlas",
+  "INDEX.md",
+  "QUOTES.md",
+  "FACTS.md",
+  "EFFECTS.md",
+  "ASSUMPTIONS.md",
+  "LOGIC.md",
+  "DIAGRAMS.md",
+  "QUESTIONS.md",
+  "NOTES.md",
+  "views/current.html",
+  "Current Focus",
+  "persistent HTML views",
 ];
 
 const errors = [];
@@ -133,6 +164,20 @@ for (const skill of expectedSkills) {
 for (const doc of requiredDocs) {
   if (!fs.existsSync(path.join(root, doc))) {
     errors.push(`${doc}: missing required document`);
+  }
+}
+
+for (const relativePath of contractFiles) {
+  const fullPath = path.join(root, relativePath);
+  if (!fs.existsSync(fullPath)) {
+    errors.push(`${relativePath}: missing contract file`);
+    continue;
+  }
+  const text = readText(fullPath);
+  for (const phrase of forbiddenOldCaseContract) {
+    if (text.includes(phrase)) {
+      errors.push(`${relativePath}: contains old case-truth contract phrase ${phrase}`);
+    }
   }
 }
 

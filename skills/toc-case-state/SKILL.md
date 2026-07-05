@@ -5,7 +5,7 @@ description: TOC case truth. Use when a skill must create, locate, read, or pers
 
 # TOC Case State
 
-Own the local case truth source. Markdown is canonical; generated YAML/JSON is optional and not authoritative. Generated HTML is persistent view output, not evidence.
+Own the local case truth source. Markdown is canonical. Generated HTML is a view, not evidence.
 
 ## Location
 
@@ -13,120 +13,134 @@ Cases live under:
 
 ```text
 docs/toc-cases/<case-id>/
-  INDEX.md
-  QUOTES.md
-  FACTS.md
-  EFFECTS.md
-  ASSUMPTIONS.md
-  LOGIC.md
-  INJECTIONS.md
-  DIAGRAMS.md
-  QUESTIONS.md
+  CASE.md
   DECISIONS/
-  NOTES.md
   views/
-    current.html
+    current-state.html
     archive/
+```
+
+Temporary thinking-aid diagrams live outside the repo:
+
+```text
+$TMPDIR/d-toc-kit/<case-id>/thinking-aids/
 ```
 
 Create files lazily when first needed.
 
 ## Read Order
 
-1. `INDEX.md`
-2. `QUESTIONS.md`
-3. The current focus files named by `INDEX.md`
-4. `DIAGRAMS.md` when the current view, historical diagrams, or atlas are relevant
-5. `DECISIONS/` only when prior choices explain current behavior
+1. `CASE.md` `Current`
+2. `CASE.md` `Logic Under Test` and `Open Questions`
+3. `CASE.md` `Facts` and `Source Material` only when the current logic needs evidence
+4. Relevant files in `DECISIONS/`
+5. `views/current-state.html` only when the user asks to inspect the settled current-state map
 
-Do not read `views/archive/` by default. Archived HTML is provenance for humans; open it only when the user asks to inspect a prior rendered report.
+Do not read temporary thinking-aid diagrams or `views/archive/` by default.
 
 ## Write Rules
 
-- Store user words in `QUOTES.md` before deriving anything.
+- Save only material that changes TOC case logic. Do not build a chat record or chronological journal.
+- Store reasoning-relevant user/source excerpts under `Source Material` before deriving facts, assumptions, or questions.
 - Use stable IDs: `QTE001`, `F001`, `UDE001`, `ASM001`, `L001`, `INJ001`, `DGM001`, `Q001`.
+- Keep stable IDs as anchors inside `CASE.md`; do not split files by object type.
 - Keep records short and searchable.
 - Update cross-references both ways when practical.
-- Do not rewrite old decisions; add a new decision if the case changes direction.
-- Keep `INDEX.md` focused. Add a `Current Focus` section with the current TOC question, current constraint or conflict, active diagram, current view, open reservation, and next question.
-- Treat `INDEX.md` plus `DIAGRAMS.md` as the case atlas. `INDEX.md` names the active whole-case read; `DIAGRAMS.md` stores diagram source, status, current view path, and historical view links.
-- Mark old constraints, diagrams, and reservations as `superseded` or `historical` when new material changes the focus. Do not leave every old object active.
-- When HTML is generated, record `views/current.html` and the dated `views/archive/` path on the diagram record. Do not derive facts from HTML.
-- Store user words in `QUOTES.md`. For files, memory, or other non-user sources, use `External source:` on the derived record or store a short source excerpt before deriving facts.
-- When the active constraint or TOC question changes, add a short decision record in `DECISIONS/` and link affected IDs.
+- `Facts` stores observable or checkable facts only. Put UDEs, causal claims, assumptions, constraints, clouds, and injections under `Logic Under Test`.
+- `Open Questions` is a reasoning queue. Each question must resolve a readiness blocker or change case logic.
+- `Thinking Aids` stores only summaries and temp paths for draft diagrams kept outside the repo.
+- `Current` stays short and uses this order: `TOC question`, `TP tool`, `Goal`, `Current read`, `Biggest blocker`, `Next question`, optional `Cycle`.
+- Decision files use ADR-style names like `0001-case-truth-storage.md`; the number is stable, and the topic owns the file.
+- When the same decision area changes, update the existing decision file instead of adding a time-based duplicate.
+- Generate `views/current-state.html` only when the system goal, current or candidate constraint, main causality, key assumptions, and handoff to solution discussion are clear.
+- Archive current-state maps only when cycle comparison or learning evidence makes the archive useful.
 
 ## Record Shapes
 
-Quote:
+`CASE.md`:
 
 ```md
-## QTE001: Short label
+# <Case>
 
-Source: user
-Date: YYYY-MM-DD
-Used by: F001, ASM001
+## Current
 
-> Original words or excerpt.
-```
+TOC question:
+TP tool:
+Goal:
+Current read:
+Biggest blocker:
+Next question:
+Cycle: optional
 
-Fact:
+## Source Material
 
-```md
-## F001: Short observable fact
+### QTE001: Short useful excerpt
+
+Source: user | file | external
+Supports: F001, ASM001, Q001
+
+> Short excerpt only.
+
+## Facts
+
+### F001: Short observable fact
 
 Status: observed
-Source quotes: QTE001
-Used by: UDE001, L001
+Source: QTE001
 
-One short factual statement.
-```
+## Logic Under Test
 
-Injection:
+### UDE001: Short undesirable effect
 
-```md
-## INJ001: Short candidate injection
+Status: draft
+Goal impact:
 
-Status: candidate
-Breaks assumption: ASM001
-From cloud: DGM001
-Expected effects: one or more DE statements or IDs
-Feared negative branch: what new UDE could this create?
-Feasibility: owner, first action, or evidence path
-Next validation question: smallest check before calling this a solution
-```
+### L001: Short logic edge
 
-Logic:
-
-```md
-## L001: Short logic edge
-
-Kind: sufficiency
-From: F001
-To: UDE001
+Kind: sufficiency | necessity
+From:
+To:
 Assumptions: ASM001
-Reservations: R001
-Status: draft
+Status: draft | challenged | supported
 
-If F001, then UDE001.
+### ASM001: Short assumption
+
+Status: untested | supported | challenged | invalidated
+Supports:
+Test:
+
+## Thinking Aids
+
+### DGM001: Short thinking-aid label
+
+Status: draft_partial
+Purpose: thinking_aid
+Temp path: $TMPDIR/d-toc-kit/<case-id>/thinking-aids/<file>.html
+Summary:
+Blocks full diagram:
+Next question: Q001
+
+## Open Questions
+
+### Q001: Short question
+
+Why this matters:
+Blocks:
+Recommended answer:
 ```
 
-Diagram:
+Decision files:
 
 ```md
-## DGM001: Short diagram label
+# <Decision Topic>
 
-Type: CRT
-Status: draft
-Uses: F001, UDE001, L001, ASM001
-Current view: views/current.html
-Archived view: views/archive/20260705-153000-DGM001.html
-Generated: 2026-07-05T15:30:00+08:00
-
-Mermaid source or summary.
+Current decision:
+Why:
+Applies when:
+Rejected:
+Affects:
 ```
-
-Decision records live in `DECISIONS/0001-short-slug.md` and follow ADR style: title, one short paragraph, rejected alternatives only when useful, source quotes, affected IDs.
 
 ## Completion
 
-A state update is complete when the original quote or external source is saved, derived objects have IDs, `INDEX.md` has an accurate `Current Focus`, generated views are linked from the active `DGMxxx` record, changed direction has a decision record, and no unanswered user detail is marked as fact.
+A state update is complete when useful source material is saved or explicitly skipped, derived objects have stable IDs, `Current` reflects the latest TOC/TP state, any decision-worthy change updates one `DECISIONS/` file, temporary diagrams are outside the repo, and no unanswered user detail is marked as fact.

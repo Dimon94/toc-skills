@@ -39,12 +39,13 @@ Draw the current map:
 The main loop is:
 
 1. collect project details through one-question-at-a-time grilling
-2. store facts, assumptions, effects, conflicts, and decisions in local Markdown case files
+2. store facts, assumptions, effects, conflicts, and decisions in one local `CASE.md`
 3. analyze the Current Reality Tree, candidate constraints, hidden assumptions, and conflict clouds
 4. review logic in order: clarity, existence, then sufficiency
 5. record a candidate injection when it breaks a named assumption
-6. render the current CRT / causal chain / cloud as a persistent HTML view
-7. ask the next highest-leverage question
+6. render temporary thinking aids outside the repo when they help the next question
+7. render `views/current-state.html` only when the current-state map is ready
+8. ask the next highest-leverage question
 
 ## Skills
 
@@ -64,7 +65,7 @@ The main loop is:
 - `toc-injection` - records candidate injections that break named assumptions.
 - `toc-assumption` - extracts and challenges assumptions behind arrows and conflicts.
 - `toc-reservation` - applies Categories of Legitimate Reservation to weak logic.
-- `toc-diagram` - renders persistent human-readable HTML views from stored case state.
+- `toc-diagram` - renders temporary thinking aids or the canonical current-state HTML map from stored case state.
 
 ## Case Truth
 
@@ -72,23 +73,16 @@ Case truth is local and Markdown-first. The default shape is:
 
 ```text
 docs/toc-cases/<case-id>/
-  INDEX.md
-  QUOTES.md
-  FACTS.md
-  EFFECTS.md
-  ASSUMPTIONS.md
-  LOGIC.md
-  INJECTIONS.md
-  DIAGRAMS.md
-  QUESTIONS.md
+  CASE.md
   DECISIONS/
-  NOTES.md
   views/
-    current.html
+    current-state.html
     archive/
 ```
 
-These files optimize for AI retrieval first. `INDEX.md` and `DIAGRAMS.md` act as the case atlas: the current whole-case map, active diagram, next question, and historical diagram links live there. Human-facing HTML under `views/` is persistent and linkable, but it is still a generated view, not the source of truth. Archived views are provenance for humans and are not part of the default AI read order.
+`CASE.md` is the fact and current-thinking file. It stores `Current`, `Source Material`, `Facts`, `Logic Under Test`, `Thinking Aids`, and `Open Questions`. It must not become a chat record or timeline journal. Decision files under `DECISIONS/` use ADR-style numbering and are updated by topic.
+
+Temporary thinking-aid diagrams live under `$TMPDIR/d-toc-kit/<case-id>/thinking-aids/`. The only repo HTML view is the canonical current-state map, `views/current-state.html`, generated after enough interrogation has clarified the goal, current or candidate constraint, main causality, key assumptions, and handoff to solution discussion.
 
 ## Current Scope
 
@@ -105,7 +99,8 @@ Included:
 - conflict cloud drafting
 - candidate injection records
 - reservation-based review
-- persistent HTML views
+- temporary thinking aids
+- canonical current-state HTML map
 
 Planned later:
 

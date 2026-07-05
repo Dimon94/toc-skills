@@ -14,7 +14,7 @@ Assumptions are first-class. No TOC arrow is complete without the assumption tha
 3. Mark whether it is user-confirmed, source-supported, inferred, or untested.
 4. Add a status: `untested`, `supported`, `challenged`, or `invalidated`.
 5. Add the smallest useful test or evidence check.
-6. Store or update the assumption through `toc-case-state`.
+6. Store or update the assumption in `CASE.md` `Logic Under Test` through `toc-case-state`.
 
 ## Rules
 
@@ -37,4 +37,4 @@ Test: smallest useful check
 
 ## Completion
 
-The assumption pass is complete when every active edge has at least one assumption or is marked blocked with the missing assumption question.
+The assumption pass is complete when every active edge has at least one assumption in `CASE.md` or is marked blocked with the missing assumption question.

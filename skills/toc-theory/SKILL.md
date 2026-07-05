@@ -22,11 +22,12 @@ Use this skill as the suite's theory source. Keep case-specific facts out of it.
 - `toc-injection`: candidate injection records that break named assumptions.
 - `toc-assumption`: first-class assumptions behind every arrow.
 - `toc-reservation`: three-layer CLR challenges.
-- `toc-diagram`: persistent HTML views.
+- `toc-diagram`: temporary thinking aids and gated `views/current-state.html`.
 
 ## Process Gates
 
 - Do not jump from vague complaint to injection.
+- Do not render a settled current-state map from subjective story alone.
 - A UDE must be observable or tied to an observable fact.
 - Every necessity or sufficiency edge needs an assumption.
 - Classify the edge mode first: clouds use necessity logic; future prerequisite trees use necessity logic; other TOC diagrams use sufficiency logic.
@@ -35,6 +36,8 @@ Use this skill as the suite's theory source. Keep case-specific facts out of it.
 - An injection is only a candidate when it breaks a named assumption, names expected effects, and asks one negative-branch question.
 - Do not call a candidate injection a solution until effect and negative-branch checks are done.
 - CRT output is a skeleton until reviewed or challenged.
+- Temporary thinking aids may be drawn to clarify the next question, but their files stay under `$TMPDIR/d-toc-kit/<case-id>/thinking-aids/`.
+- Generate `views/current-state.html` only when the goal, current or candidate constraint, main causality, key assumptions, and handoff to solution discussion are clear.
 
 For the full logic check ladder, use `docs/toc-suite/LOGIC_CHECKS.md`.
 
@@ -60,7 +63,9 @@ Use these explanations before or instead of jargon when the reader may not know 
 - Reservation: the reason we cannot trust the current conclusion yet.
 - Injection: a candidate change that breaks a named assumption; it is not a solution until later checks pass.
 - Logic mode: whether an arrow is necessity or sufficiency, which controls the wording and reservation questions.
-- Case atlas: the current whole-case index in `INDEX.md` and `DIAGRAMS.md`; HTML views are generated from it.
+- Case file: `CASE.md`, the compact fact and current-thinking source for one case.
+- Current-state map: `views/current-state.html`, the settled current reality view for the current improvement cycle.
+- Thinking aid: a temporary diagram used to clarify reasoning and the next question; it is not a conclusion.
 
 Always show the local status with the term. A `CSTRxxx` ID can move from candidate to supported or current, but the display must say which state it is in now.
 
@@ -85,6 +90,8 @@ Use the user's working language for human-facing output. Keep ID prefixes stable
 | F | Fact | Observable or checkable case fact. | 事实, 可观察或可核查的信息。 |
 | L | Logic | Necessity or sufficiency logic edge. | 逻辑边, 连接事实、影响和约束的必要或充分关系。 |
 | DGM | Diagram | Stored diagram view or diagram source. | 图表, 当前推理的图形化表达。 |
+| CASE | Case File | Single Markdown fact file for a TOC case. | 案例事实文件, 单个 Markdown 文件承载事实和当前推理。 |
+| Current State Map | Current State Map | Settled HTML map of the current reality for one improvement cycle. | 现状图, 当前改进轮次沉淀下来的单一 HTML 视图。 |
 | D' | D-prime | The action that conflicts with D in a cloud. | D 的对立行动, 冲突云里和 D 互斥的选择。 |
 | sufficiency logic | Sufficiency Logic | "If X, then Y." | 充分逻辑, 如果 X 那么 Y。 |
 | necessity logic | Necessity Logic | "To achieve A, we must have B." | 必要逻辑, 为了 A 必须 B。 |

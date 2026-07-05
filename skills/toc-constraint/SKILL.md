@@ -23,7 +23,7 @@ Do not call every problem a constraint. A constraint limits the system from achi
 4. Name the candidate constraint.
 5. Explain why it limits more of the goal, citing facts and assumptions.
 6. Compare competing candidates when present.
-7. Store the result through `toc-case-state`.
+7. Store the result in `CASE.md` `Logic Under Test` through `toc-case-state`.
 
 ## Status
 
@@ -34,4 +34,4 @@ Do not call every problem a constraint. A constraint limits the system from achi
 
 ## Completion
 
-Constraint work is complete when the candidate has a status, evidence, linked assumptions, and one next question if the system goal or flow path is missing.
+Constraint work is complete when the candidate has a status, evidence, linked assumptions, and one next question if the system goal, boundary, or flow path is missing.
