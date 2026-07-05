@@ -44,6 +44,19 @@ Use this skill as the suite's theory source. Keep case-specific facts out of it.
 - Necessity logic: "to achieve A, we must have B."
 - Sufficiency logic: "if X, then Y"; use AND when multiple inputs are jointly sufficient.
 
+## Human Display Rules
+
+Use these explanations before or instead of jargon when the reader may not know TOC:
+
+- Constraint: the current point most limiting progress toward the system goal.
+- Current Reality Tree: why several current problems are showing up together.
+- Conflict cloud: two reasonable choices that cannot both win with the current time, money, or rules.
+- Assumption: the hidden "because" that makes an arrow believable.
+- Reservation: the reason we cannot trust the current conclusion yet.
+- Injection: a candidate change that breaks a named assumption; it is not a solution until later checks pass.
+
+Always show the local status with the term. A `CSTRxxx` ID can move from candidate to supported or current, but the display must say which state it is in now.
+
 ## Display Glossary
 
 Use the user's working language for human-facing output. Keep ID prefixes stable across languages so case files remain searchable. When a term is abbreviated, show the full English form before the local-language explanation.

@@ -22,6 +22,18 @@ const requiredDocs = [
   "docs/toc-skill-suite-design.md",
   "docs/toc-suite/ROADMAP.md",
 ];
+const requiredSkillPhrases = {
+  "toc-diagram": [
+    "evidence facts",
+    "key assumptions",
+    "open reservations",
+    "Why this is not final",
+  ],
+  "toc-map": ["Current Focus", "current vs historical"],
+  "toc-case-state": ["Current Focus", "superseded", "DECISIONS/"],
+  "toc-thinking": ["plain-language current read", "answer_needed"],
+  "toc-theory": ["Human Display Rules", "the current point most limiting progress"],
+};
 const localUserPath = ["/Users", "dimon"].join("/");
 const sourceProjectPath = [["003", "AI"].join(""), ["ai", "learn"].join("-")].join("/");
 const oldRepoName = ["constraint", "clarity"].join("-");
@@ -107,6 +119,11 @@ for (const skill of expectedSkills) {
   }
   if (!text.includes(`# ${skill.split("-").map((part) => part.toUpperCase() === "TOC" ? part.toUpperCase() : part[0].toUpperCase() + part.slice(1)).join(" ")}`) && !text.includes("# TOC ")) {
     errors.push(`${file}: expected a TOC heading`);
+  }
+  for (const phrase of requiredSkillPhrases[skill] ?? []) {
+    if (!text.includes(phrase)) {
+      errors.push(`${file}: missing required phrase ${phrase}`);
+    }
   }
 }
 

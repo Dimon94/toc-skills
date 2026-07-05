@@ -19,22 +19,26 @@ Open it with `open` on macOS, `xdg-open` on Linux, or `start` on Windows.
 
 ## Page Contents
 
-- case title and current TOC question
-- diagram type and status
-- display glossary for TOC jargon used on the page, from `toc-theory`
-- Mermaid diagram
-- facts used
-- assumptions used
-- unresolved reservations
-- candidate injections, if present
-- learning notes when the user asks for training or theory takeaways
-- next grilling question
+Every page must answer these in the user's working language:
+
+- What is the current read?
+- Why does the case point there?
+- Which evidence facts support it?
+- Which key assumptions make the arrows plausible?
+- Why this is not final: open reservations, missing facts, or challenged status.
+- What exactly should the user answer next?
+
+Include the case title, current TOC question, diagram type, diagram status, Mermaid diagram, candidate injections if present, and learning notes only when the user asks for training or theory takeaways.
 
 ## Style
 
 Use Tailwind CDN and Mermaid CDN. Keep the page static and self-contained except for those CDNs. Mark gaps visibly; do not hide missing facts.
 
+Start with a plain-language current read before the diagram. Explain how to read the page before explaining TOC terms.
+
 Match the user's working language for human-facing text. Keep stable IDs such as `UDE001` and `ASM001`; explain their prefix and English full form in the page language. If more than three jargon terms appear, add a compact glossary section instead of repeating long explanations.
+
+Show the status next to every main conclusion: `draft`, `challenged`, `supported`, `blocked`, or `candidate`. A challenged or draft diagram must visibly name what prevents a final conclusion.
 
 If the user asks to learn from the case, add a short bottom section that maps this case to TOC theory. Keep it practical: 3-5 learning points, each tied to an object on the page, and do not turn it into a general TOC textbook.
 
@@ -42,4 +46,4 @@ Show candidate injections as candidates, not validated solutions. Include the `A
 
 ## Completion
 
-Diagram rendering is complete when the HTML file exists, opens successfully, TOC jargon is glossed for human readers, and the case state records the diagram ID and status without storing the HTML as source truth.
+Diagram rendering is complete when the HTML file exists, opens successfully, the page includes evidence facts, key assumptions, open reservations, a plain-language current read, one next question, and the case state records the diagram ID and status without storing the HTML as source truth.

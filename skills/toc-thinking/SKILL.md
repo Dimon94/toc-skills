@@ -30,23 +30,26 @@ Run the TOC case loop. This is the human entry point; keep theory and tool detai
 question:
 why_this_matters:
 recommended_answer:
+answer_needed:
 writes_to:
 ```
 
-Ask one question at a time. If the answer is already in the case truth source or local files, do not ask.
+Ask one question at a time. `answer_needed` says what the user can answer in one sentence, list, table, or file path. If the answer is already in the case truth source or local files, do not ask.
 
 ## Output
 
 Each turn reports only:
 
 - updated case objects by ID
+- plain-language current read
 - current phase and diagram status
 - candidate injection status, if one was created
 - HTML path if a diagram was generated
+- what the diagram is for and what it does not prove
 - one `Next Question`
 
-Do not present a draft root cause as final.
+Do not present a draft root cause as final. If the current phase is `what-to-change`, state that this is still diagnosis, not a solution.
 
 ## Completion
 
-The turn is complete when new material is stored, a CRT skeleton or blocker is named, a conflict cloud candidate or blocker is named, any ready candidate injection has a validation question, and exactly one next question is emitted.
+The turn is complete when new material is stored, a CRT skeleton or blocker is named, a conflict cloud candidate or blocker is named, any ready candidate injection has a validation question, the current read is understandable without TOC knowledge, and exactly one next question with `answer_needed` is emitted.

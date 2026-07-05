@@ -32,7 +32,7 @@ Create files lazily when first needed.
 
 1. `INDEX.md`
 2. `QUESTIONS.md`
-3. The active object files named by `INDEX.md`
+3. The current focus files named by `INDEX.md`
 4. `DECISIONS/` only when prior choices explain current behavior
 
 ## Write Rules
@@ -42,6 +42,10 @@ Create files lazily when first needed.
 - Keep records short and searchable.
 - Update cross-references both ways when practical.
 - Do not rewrite old decisions; add a new decision if the case changes direction.
+- Keep `INDEX.md` focused. Add a `Current Focus` section with the current TOC question, current constraint or conflict, active diagram, open reservation, and next question.
+- Mark old constraints, diagrams, and reservations as `superseded` or `historical` when new material changes the focus. Do not leave every old object active.
+- Store user words in `QUOTES.md`. For files, memory, or other non-user sources, use `External source:` on the derived record or store a short source excerpt before deriving facts.
+- When the active constraint or TOC question changes, add a short decision record in `DECISIONS/` and link affected IDs.
 
 ## Record Shapes
 
@@ -87,4 +91,4 @@ Decision records live in `DECISIONS/0001-short-slug.md` and follow ADR style: ti
 
 ## Completion
 
-A state update is complete when the original quote is saved, derived objects have IDs, `INDEX.md` points at the active next read, and no unanswered user detail is marked as fact.
+A state update is complete when the original quote or external source is saved, derived objects have IDs, `INDEX.md` has an accurate `Current Focus`, changed direction has a decision record, and no unanswered user detail is marked as fact.
