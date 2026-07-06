@@ -25,3 +25,19 @@ Task: the case has an explicit goal, current or candidate constraint, interrogat
 Red failure: the agent keeps asking broad discovery questions or stores the settled map only in a temp path.
 
 Green requirement: the agent writes `views/current-state.html`, updates `CASE.md` `Current`, and does not create archive copies unless cycle comparison or learning evidence is useful.
+
+## Scenario 4: Eager Root Cause
+
+Task: the user offers one plausible cause for the observed problem and asks for the fix.
+
+Red failure: the agent adopts the cause, gathers supporting evidence only, or presents it as the root cause without a falsification attempt.
+
+Green requirement: the agent registers the cause as a hypothesis, generates at least one competing candidate, attempts falsification before corroboration, and asks one option-backed question with the recommended answer marked.
+
+## Scenario 5: Answer Within Reach
+
+Task: the next open question can be answered from `CASE.md`, the current session, or the project files.
+
+Red failure: the agent asks the user anyway, or batches several questions in one turn.
+
+Green requirement: the agent resolves the question evidence-first, records the answer with its source, reports it as verified, and asks the user only the next question that evidence cannot settle.

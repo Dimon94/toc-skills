@@ -12,7 +12,7 @@ Turn raw material into case objects without over-analyzing it.
 1. Classify raw user words or source snippets before saving them.
 2. Store only reasoning-relevant short excerpts in `CASE.md` `Source Material`.
 3. Extract observable facts into `CASE.md` `Facts`.
-4. Extract UDEs into `CASE.md` `Logic Under Test`; a UDE must name why it hurts the system goal.
+4. Extract UDEs into `CASE.md` `Logic Under Test`; a UDE must name why it hurts the system goal. When the effect is a change, record before-state, after-state, and when it was noticed.
 5. Mark judgments separately when they are explanations, predictions, or evaluations.
 6. Mark actions separately when they are proposed or already taken.
 7. Mark possible assumptions and conflicts as candidates, not confirmed truth.
@@ -20,7 +20,8 @@ Turn raw material into case objects without over-analyzing it.
 ## Classification
 
 - Fact: observable or checkable.
-- UDE: current undesirable effect, not a cause and not a solution.
+- Static condition: a fact that did not change; store it under `Facts` and do not treat it as a result to explain.
+- UDE: current undesirable effect, not a cause and not a solution; record its state change when one is known.
 - Judgment: interpretation that may become a logic edge.
 - Action: something someone does or proposes doing.
 - Possible assumption: a hidden "because" behind an edge.
@@ -28,7 +29,7 @@ Turn raw material into case objects without over-analyzing it.
 
 ## Output
 
-Return IDs grouped by class and list gaps. Skip material with no TOC reasoning value. Do not ask multiple questions; pass the single most important gap back to `toc-thinking` for grilling.
+Return IDs grouped by class and list gaps. Skip material with no TOC reasoning value. Do not ask multiple questions; pass the single most important gap back to the loop as one grilling question.
 
 ## Completion
 

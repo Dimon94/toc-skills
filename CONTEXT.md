@@ -42,6 +42,22 @@ A missing or unclear fact, assumption, causal relation, necessary condition, suf
 
 A question that can change TOC case logic by resolving a readiness blocker. Ordinary curiosity questions do not belong in `CASE.md`.
 
+### Hypothesis
+
+A candidate sufficient cause for one observed result, stored as `HYPxxx` under `Logic Under Test`. It climbs the effect-cause-effect ladder and is `refuted` at any rung when a fact kills it.
+
+### Effect-Cause-Effect Ladder
+
+The falsify-first verification order for hypotheses: conjecture candidates with the U-quadrant scan, attempt falsification, corroborate with one predicted co-effect, confirm with a removal or action test. A confirmed cause ends diagnosis for its branch.
+
+### Hypothesis Board
+
+The single table view of all active and refuted hypotheses with their rungs and next checks. It is the spine of each `toc-thinking` turn report.
+
+### Evidence-First Question
+
+The rule that every open question is first resolved from case truth, session answers, and project evidence. The user is asked only what those cannot settle, one question per turn, with 2-4 candidate answers and a recommended one.
+
 ### Archive
 
 Optional current-state map copies under `views/archive/`. They are created only for cycle comparison or important learning evidence, not for every PDCA turn.

@@ -23,12 +23,12 @@ Build a cloud only when there is a real conflict between actions or wants. A clo
 3. Infer B and C as needs, not actions.
 4. Name A as the shared goal both sides protect.
 5. Write edges as "in order to A, we must have B"; do not use `if X then Y` wording.
-6. Run `toc-assumption` on each necessity edge.
-7. Run `toc-reservation` for clarity and existence before relying on the conflict.
-8. If an injection emerges, pass it to `toc-injection`; it must invalidate a named assumption.
-9. Store the cloud logic and any new assumptions in `CASE.md` through `toc-case-state`.
+6. Name the assumption behind each necessity edge; record missing ones as gaps for the loop.
+7. Check clarity and existence before relying on the conflict.
+8. An emerging injection must invalidate a named assumption; hand it back to the loop.
+9. Store the cloud logic and any new assumptions in `CASE.md` `Logic Under Test`.
 10. If the structure is still partial, use a temporary thinking aid under `$TMPDIR/d-toc-kit/<case-id>/thinking-aids/`.
 
 ## Completion
 
-Cloud work is complete when A/B/C/D/D' are present or the blocker is named, every edge is marked as necessity logic, every edge has an assumption or a blocking question, and any candidate injection is handed to `toc-injection`.
+Cloud work is complete when A/B/C/D/D' are present or the blocker is named, every edge is marked as necessity logic, every edge has an assumption or a blocking question, and any candidate injection is handed back to the loop.

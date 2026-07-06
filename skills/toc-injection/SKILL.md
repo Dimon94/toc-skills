@@ -21,7 +21,7 @@ Turn one selected conflict assumption into one candidate injection. An injection
 3. Name the smallest real-world change that could invalidate it.
 4. Record why the change is feasible now: owner, first action, or evidence path.
 5. List expected effects and one feared negative branch question.
-6. Store the candidate in `CASE.md` `Logic Under Test` through `toc-case-state`.
+6. Store the candidate in `CASE.md` `Logic Under Test`.
 
 ## Rules
 

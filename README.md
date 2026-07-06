@@ -4,7 +4,7 @@ TOC Thinking Processes skills for AI agents.
 
 D-TOC Kit helps an agent ask better questions, store the current truth of a case, map causality, distinguish necessity from sufficiency logic, surface hidden assumptions, draw conflict clouds, and turn a broken assumption into a candidate injection.
 
-It is intentionally small and composable. The suite is not a giant TOC textbook in one prompt. Each skill owns one job, and the human-facing skills orchestrate the chain.
+It is intentionally small and composable. The suite is not a giant TOC textbook in one prompt. Each skill owns one job, `toc-thinking` routes to exactly one tool skill per turn, and tool skills hand gaps back to the loop instead of loading each other.
 
 ## Install
 
@@ -38,14 +38,15 @@ Draw the current map:
 
 The main loop is:
 
-1. collect project details through one-question-at-a-time grilling
-2. store facts, assumptions, effects, conflicts, and decisions in one local `CASE.md`
-3. analyze the Current Reality Tree, candidate constraints, hidden assumptions, and conflict clouds
-4. review logic in order: clarity, existence, then sufficiency
-5. record a candidate injection when it breaks a named assumption
-6. render temporary thinking aids outside the repo when they help the next question
-7. render `views/current-state.html` only when the current-state map is ready
-8. ask the next highest-leverage question
+1. resolve uncertain details evidence-first, then grill with one option-backed question at a time
+2. store facts, hypotheses, assumptions, effects, conflicts, and decisions in one local `CASE.md`
+3. verify candidate causes on the effect-cause-effect ladder: falsify first, corroborate, then confirm
+4. analyze the Current Reality Tree, candidate constraints, hidden assumptions, and conflict clouds
+5. review logic in order: clarity, existence, then sufficiency
+6. record a candidate injection when it breaks a named assumption
+7. render temporary thinking aids outside the repo when they help the next question
+8. render `views/current-state.html` only when the current-state map is ready
+9. ask the next highest-leverage question with candidate answers, recommended first
 
 ## Skills
 
@@ -59,6 +60,8 @@ The main loop is:
 - `toc-theory` - TOC / TP theory router and vocabulary source.
 - `toc-case-state` - Markdown-first local truth source for the case.
 - `toc-intake` - classifies raw material into facts, UDEs, judgments, assumptions, and conflicts.
+- `toc-ece` - verifies candidate causes on the effect-cause-effect ladder: conjecture, falsify, corroborate, confirm.
+- `toc-grill` - resolves open questions evidence-first, or asks the user one option-backed question per turn.
 - `toc-crt` - builds a Current Reality Tree skeleton.
 - `toc-constraint` - tests whether a candidate constraint really limits the system goal.
 - `toc-cloud` - builds an Evaporating Cloud / Conflict Resolution Diagram.
@@ -90,9 +93,10 @@ V1 focuses on **What to change?** and the first safe step into **What to change 
 
 Included:
 
-- detail grilling
+- evidence-first, option-backed grilling
 - current reality analysis
 - Current Reality Tree skeletons
+- effect-cause-effect hypothesis verification
 - assumption tracking
 - necessity vs sufficiency logic checks
 - candidate constraint testing

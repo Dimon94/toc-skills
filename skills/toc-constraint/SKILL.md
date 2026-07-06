@@ -23,7 +23,7 @@ Do not call every problem a constraint. A constraint limits the system from achi
 4. Name the candidate constraint.
 5. Explain why it limits more of the goal, citing facts and assumptions.
 6. Compare competing candidates when present.
-7. Store the result in `CASE.md` `Logic Under Test` through `toc-case-state`.
+7. Store the result in `CASE.md` `Logic Under Test`.
 
 ## Status
 

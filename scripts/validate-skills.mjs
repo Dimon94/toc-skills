@@ -9,6 +9,8 @@ const expectedSkills = [
   "toc-constraint",
   "toc-crt",
   "toc-diagram",
+  "toc-ece",
+  "toc-grill",
   "toc-injection",
   "toc-intake",
   "toc-map",
@@ -27,6 +29,8 @@ const requiredDocs = [
   "docs/adr/0001-current-state-map-and-html-views.md",
   "docs/adr/0002-thinking-aid-diagrams-and-immediate-case-truth.md",
   "docs/adr/0003-context-and-adr-shaped-case-truth.md",
+  "docs/adr/0004-ece-ladder-and-dialogue-first-grilling.md",
+  "docs/adr/0005-context-discipline-for-the-skill-mesh.md",
 ];
 const requiredSkillPhrases = {
   "toc-diagram": [
@@ -39,9 +43,11 @@ const requiredSkillPhrases = {
   ],
   "toc-map": ["views/current-state.html", "$TMPDIR/d-toc-kit/<case-id>/thinking-aids/", "readiness status"],
   "toc-case-state": ["CASE.md", "DECISIONS/", "views/current-state.html", "chat record"],
-  "toc-thinking": ["plain-language current read", "answer_needed", "Current"],
+  "toc-thinking": ["plain-language current read", "answer_needed", "Current", "Hypothesis board", "Routing Table"],
   "toc-theory": ["Human Display Rules", "the current point most limiting progress", "current-state map"],
   "toc-reservation": ["Layer 1", "Layer 2", "Layer 3"],
+  "toc-ece": ["falsification", "co-effect", "removal test", "U-quadrant", "confirmation bias"],
+  "toc-grill": ["evidence-first", "recommended", "consequence", "one question"],
 };
 const localUserPath = ["/Users", "dimon"].join("/");
 const sourceProjectPath = [["003", "AI"].join(""), ["ai", "learn"].join("-")].join("/");
@@ -154,8 +160,14 @@ for (const skill of expectedSkills) {
   if (!text.includes(`# ${skill.split("-").map((part) => part.toUpperCase() === "TOC" ? part.toUpperCase() : part[0].toUpperCase() + part.slice(1)).join(" ")}`) && !text.includes("# TOC ")) {
     errors.push(`${file}: expected a TOC heading`);
   }
+  const skillDir = path.join(skillsDir, skill);
+  const skillText = fs
+    .readdirSync(skillDir)
+    .filter((entry) => entry.endsWith(".md"))
+    .map((entry) => readText(path.join(skillDir, entry)))
+    .join("\n");
   for (const phrase of requiredSkillPhrases[skill] ?? []) {
-    if (!text.includes(phrase)) {
+    if (!skillText.includes(phrase)) {
       errors.push(`${file}: missing required phrase ${phrase}`);
     }
   }

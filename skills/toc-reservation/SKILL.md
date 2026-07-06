@@ -9,7 +9,7 @@ Use reservations to make draft reasoning safer. Do not use them as generic objec
 
 ## Logic Mode
 
-Read `toc-theory` and `docs/toc-suite/LOGIC_CHECKS.md` when the edge mode or check order is unclear. Clouds are necessity logic; CRT-style causal chains are sufficiency logic.
+Clouds are necessity logic; CRT-style causal chains are sufficiency logic.
 
 ## Check Ladder
 
@@ -42,6 +42,17 @@ For necessity edges, do not ask sufficiency questions. Use `necessity challenge`
 6. Record the reservation against one target ID.
 7. If the reservation can be resolved from stored facts, update the target.
 8. If not, return one grilling question.
+
+## ECE Alignment
+
+The effect-cause-effect ladder orders hypothesis-level verification; CLR supplies the edge-level challenge types:
+
+- falsify, counter-effect: `predicted effect existence`, checked in the negative direction.
+- falsify, refuting fact: `entity existence` or `causal existence`.
+- corroborate, co-effect: `predicted effect existence`.
+- new-candidate trigger: `other cause` reopens the U-quadrant scan.
+- joint causes missing: `cause insufficiency` turns one hypothesis into an AND of causes.
+- confirm has no CLR row: it is a removal or action test beyond armchair review.
 
 ## Output Shape
 

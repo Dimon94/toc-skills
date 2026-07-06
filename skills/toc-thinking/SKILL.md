@@ -6,52 +6,48 @@ disable-model-invocation: true
 
 # TOC Thinking
 
-Run the TOC case loop. This is the human entry point; keep theory and tool details behind the model-invoked skills.
+Run the TOC case loop as a guided dialogue. This is the human entry point and the only router: each turn it picks the one tool skill the case needs, so the rest of the suite stays out of context.
 
-## Loop
+The loop's job is to walk the user to a systemic root cause they can read and trust, not to produce analysis in bulk. One main move, then one interaction.
 
-1. Read the current case with `toc-case-state`. If no case exists, create one.
-2. Use `toc-theory` to choose the current TOC question: `what-to-change`, `what-to-change-to`, or `how-to-cause-the-change`.
-3. Run `toc-intake` on new material before analysis.
-4. If a missing answer can change case logic, use the `grilling` pattern: ask exactly one question, include your recommended answer, then stop.
-5. Save only reasoning-relevant answers through `toc-case-state`; do not keep chat history.
-6. Run `toc-crt` when there are enough facts and UDEs to draft current causality.
-7. Run `toc-assumption` on every necessity or sufficiency edge.
-8. Run `toc-constraint` when the system goal and flow path are known enough to test a candidate constraint.
-9. Run `toc-cloud` when a local or candidate core conflict is visible.
-10. Run `toc-reservation` to mark weak entities, arrows, and assumptions; apply clarity and existence before sufficiency.
-11. Run `toc-injection` when a cloud assumption is ready for `what-to-change-to`.
-12. Use `toc-diagram` for temporary thinking aids while blocked, or for `views/current-state.html` only when the current-state map is ready.
-13. Update `CASE.md` `Current` and end with one `Next Question`.
+## Turn Shape
 
-## Grilling Format
+1. Read the current case with `toc-case-state`; create one if missing.
+2. Keep the current TOC question: `what-to-change`, `what-to-change-to`, or `how-to-cause-the-change`. Consult `toc-theory` only when the question, logic mode, or a process gate is genuinely unclear.
+3. Pick exactly one main move from the routing table and load only that skill; every other row stays closed this turn.
+4. Resolve open questions evidence-first through `toc-grill`; report what evidence settled as verified, with sources, instead of asking about it.
+5. Update `CASE.md` `Current`, then end with exactly one option-backed question through `toc-grill` and stop.
 
-```yaml
-question:
-why_this_matters:
-recommended_answer:
-answer_needed:
-writes_to:
-blocks_diagram:
-```
+## Routing Table
 
-Ask one question at a time. `answer_needed` says what the user can answer in one sentence, list, table, or file path. If the answer is already in `CASE.md`, `DECISIONS/`, or local files, do not ask.
+| The case shows | The move |
+| --- | --- |
+| new raw material or a fresh user answer | `toc-intake` |
+| a candidate cause to generate or verify | one `toc-ece` rung |
+| an edge missing its hidden because | `toc-assumption` |
+| a weak entity, arrow, or assumption | one `toc-reservation` check |
+| enough facts and UDEs to draft current causality | `toc-crt` |
+| a named bottleneck to test against the system goal | `toc-constraint` |
+| two actions or wants that cannot both hold | `toc-cloud` |
+| a cloud assumption ready to break | `toc-injection` |
+| a blocker one visual would unblock, or map readiness | `toc-diagram` |
+
+## Diagnosis Spine
+
+While the TOC question is `what-to-change`, the effect-cause-effect ladder is the spine: results come from UDEs; candidate causes come from the U-quadrant scan, at least two in competition; falsify before corroborate; confirm by removal or action test; a confirmed cause ends that branch of diagnosis. The CRT structures how causes and UDEs relate; the ladder decides how far each cause can be trusted.
 
 ## Output
 
-Each turn reports only:
+Report each turn with this fixed template, in the user's working language:
 
-- updated case objects by ID
-- plain-language current read
-- current phase and diagram status
-- candidate injection status, if one was created
-- temporary thinking-aid path, if one was generated
-- `views/current-state.html` only if the canonical current-state map is ready
-- what any diagram is for and what it does not prove
-- one `Next Question`
+1. Where we are: TOC question, active hypothesis, current rung - one line.
+2. Hypothesis board: every active `HYP` with a plain-language cause, its rung, and its next check; refuted hypotheses collapse to one line each with their killing fact.
+3. This turn: 1-3 bullets of what moved, each naming its evidence source - file, ID, or user answer.
+4. The plain-language current read: why the case points where it points, and what still prevents a final conclusion.
+5. One question with candidate answers, recommended first, including `answer_needed`.
 
-Do not present a draft root cause as final. If the current phase is `what-to-change`, state that this is still diagnosis, not a solution.
+Keep raw IDs in `CASE.md`; mention an ID only next to the sentence it supports. Do not present a `corroborated` cause as final: while the phase is `what-to-change`, say that this is still diagnosis, not a solution.
 
 ## Completion
 
-The turn is complete when reasoning-relevant material is stored in `CASE.md`, a CRT skeleton or blocker is named, a conflict cloud candidate or blocker is named, edge mode is clear for active arrows, any ready candidate injection has a validation question, `Current` is up to date, and exactly one next question with `answer_needed` is emitted.
+The turn is complete when reasoning-relevant material is stored in `CASE.md`, the Hypothesis board reflects every active and refuted candidate, `Current` is up to date, exactly one option-backed question with `answer_needed` was asked through `toc-grill`, and no skill outside the chosen move was loaded.

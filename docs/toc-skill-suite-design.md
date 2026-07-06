@@ -11,7 +11,8 @@ Primary source calibration lives in [research-toc-thinking-processes.md](./resea
 
 - Use TOC / TP to reason about projects, systems, code work, and life/work decisions.
 - Preserve a single local truth source that AI can retrieve quickly across sessions.
-- Use one-question-at-a-time grilling for uncertain project details.
+- Run diagnosis as a guided dialogue: resolve uncertain details evidence-first, then ask one option-backed question at a time.
+- Verify every candidate cause on the effect-cause-effect ladder, falsify-first, before the case relies on it.
 - Draw temporary thinking aids only to sharpen reasoning and the next question.
 - Save one canonical current-state HTML map when the current constraint, causality, assumptions, and blockers are clear.
 - Keep first version focused on `what-to-change`: current reality, constraint identification, assumptions, conflict analysis, reservations, and candidate injections.
@@ -40,6 +41,8 @@ Model-invoked skills:
 | `toc-theory` | TOC / TP terms, tool selection rules, process gates, display vocabulary, and roadmap. |
 | `toc-case-state` | Read and update `CASE.md`, `DECISIONS/`, temp thinking-aid pointers, and `views/current-state.html`. |
 | `toc-intake` | Classify raw material into useful excerpts, observable facts, UDEs, judgments, actions, assumptions, and conflicts. |
+| `toc-ece` | Verify candidate causes on the effect-cause-effect ladder: conjecture, falsify, corroborate, confirm. |
+| `toc-grill` | Resolve open questions evidence-first; otherwise ask the user one option-backed question per turn. |
 | `toc-assumption` | Extract, challenge, test, and update assumptions behind logic arrows. |
 | `toc-reservation` | Apply CLR challenges in order: clarity, existence, then sufficiency. |
 | `toc-crt` | Build a Current Reality Tree skeleton from facts and UDEs. |
@@ -81,6 +84,7 @@ TOC question:
 TP tool:
 Goal:
 Current read:
+Active hypothesis:
 Biggest blocker:
 Next question:
 Cycle: optional
@@ -101,10 +105,11 @@ Rules:
 - `Current` stays short and uses TOC/TP language first.
 - `Source Material` stores only reasoning-relevant short excerpts, not full chat.
 - `Facts` stores observable or checkable facts only.
-- UDEs, causal claims, assumptions, necessary and sufficient conditions, candidate constraints, conflict clouds, and candidate injections live in `Logic Under Test`.
+- UDEs, hypotheses, causal claims, assumptions, necessary and sufficient conditions, candidate constraints, conflict clouds, and candidate injections live in `Logic Under Test`.
+- Each hypothesis carries its effect-cause-effect rung: `conjectured`, `standing`, `corroborated`, `confirmed`, or `refuted`, plus the evidence that moved it.
 - `Thinking Aids` stores summaries and temp paths only; draft diagram files stay outside the repo.
 - `Open Questions` is a reasoning queue; every question must resolve a blocker or change case logic.
-- Stable IDs such as `QTE001`, `F001`, `UDE001`, `ASM001`, `L001`, `INJ001`, `DGM001`, and `Q001` are anchors inside `CASE.md`, not a reason to split files.
+- Stable IDs such as `QTE001`, `F001`, `UDE001`, `HYP001`, `ASM001`, `L001`, `INJ001`, `DGM001`, and `Q001` are anchors inside `CASE.md`, not a reason to split files.
 
 ### DECISIONS
 
@@ -150,27 +155,38 @@ Each cycle overwrites `views/current-state.html`. Archive copies under `views/ar
 
 ## V1 Flow
 
-`toc-thinking` owns the loop:
+`toc-thinking` owns the loop and is the only router, one main move per turn:
 
 1. Read or create the current case with `toc-case-state`.
-2. Use `toc-theory` to choose the current TOC question and TP tool.
-3. Run `toc-intake` on new material.
-4. If a missing answer can change case logic, ask exactly one `grilling` question and stop.
-5. Save only reasoning-relevant answers into `CASE.md`.
-6. Run `toc-crt`, `toc-constraint`, `toc-cloud`, `toc-assumption`, and `toc-reservation` as the case needs.
-7. Use `toc-diagram` for a temporary thinking aid when it helps the next question.
-8. Record candidate injections only when they break a named assumption and have a negative-branch question.
-9. Generate `views/current-state.html` only when the current-state map readiness gate passes.
-10. End with one `Next Question`.
+2. Keep the current TOC question; consult `toc-theory` only when the question, logic mode, or a gate is unclear.
+3. Pick exactly one move from the routing table - intake, one `toc-ece` rung, one assumption, one reservation check, CRT, constraint test, cloud, injection, or diagram - and load only that skill.
+4. Keep candidate causes on the `toc-ece` ladder: U-quadrant conjecture, falsify, corroborate, then confirm; a confirmed cause ends that diagnosis branch.
+5. Resolve open questions evidence-first through `toc-grill`; save only reasoning-relevant answers into `CASE.md`.
+6. Record candidate injections only when they break a named assumption and have a negative-branch question.
+7. Generate `views/current-state.html` only when the current-state map readiness gate passes.
+8. Report with the fixed turn template - where we are, hypothesis board, this turn's moves with sources, plain-language current read - and end with one option-backed question.
 
 ## Grilling Rule
 
-All uncertain project details go through the `grilling` pattern:
+All uncertain project details go through `toc-grill`. Evidence first:
+
+1. `CASE.md` and `DECISIONS/`.
+2. What the user already said this session.
+3. Project code, configuration, history, logs, docs.
+4. A cheap, safe check runnable now.
+5. Only then the user.
+
+When the user must answer, use the option-backed pattern:
 
 ```yaml
 question:
 why_this_matters:
-recommended_answer:
+options:
+  - answer: recommended first
+    consequence: what this does to case logic
+  - answer: alternative
+    consequence: ...
+recommended:
 answer_needed:
 writes_to:
 blocks_diagram:
@@ -178,8 +194,9 @@ blocks_diagram:
 
 Rules:
 
-- Ask one question at a time.
-- If the answer can be found in `CASE.md`, `DECISIONS/`, or local files, do not ask.
+- Ask one question at a time, with 2 to 4 candidate answers, recommended first.
+- Every option names its consequence for case logic; the user may answer outside the options.
+- If the answer can be found in `CASE.md`, `DECISIONS/`, the session, or local files, do not ask; record it with its source and report it as verified.
 - Ask only questions that can resolve a blocker or change case logic.
 - After the user answers, save only reasoning-relevant material.
 - Do not batch speculative questions.
@@ -191,7 +208,20 @@ Rules:
 - `toc-diagram` renders views; it does not own analysis.
 - `toc-case-state` owns persistence and keeps HTML from becoming evidence.
 - `toc-theory` owns shared terms and readiness gates.
-- Tool skills write to `CASE.md` through `toc-case-state`.
+- `toc-ece` owns hypothesis verification order; `toc-reservation` owns edge-level challenge types.
+- `toc-grill` owns evidence-first answer resolution and the question shape; other skills pass their open questions to it.
+- Tool skills write to `CASE.md`; `toc-case-state` owns the file skeleton, locations, read order, and stable IDs.
+
+## Context Discipline
+
+One question must not load the whole suite:
+
+- `toc-thinking` is the only router; its routing table picks exactly one tool skill per turn, and every other row stays closed.
+- Tool skills never name other skills in their bodies; they hand gaps back to the loop in contract language: "one grilling question", "a `HYP` entry for the effect-cause-effect ladder", "gaps for the loop".
+- Each object's record shape lives in the skill that owns creating it; `toc-case-state` keeps only the file skeleton and ID registry.
+- Bulk reference is disclosed to sibling files loaded on demand, such as `skills/toc-theory/GLOSSARY.md` for display language.
+- Skill bodies never point at repo docs; installed skills travel without the repo, so runtime material lives inline or in a sibling file while `docs/` stays maintainer-facing.
+- Model-invoked descriptions stay scoped to TOC case work so ordinary questions do not fire them.
 
 ## Later Roadmap
 

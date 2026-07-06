@@ -31,6 +31,34 @@ Run checks in this order. Do not use Layer 3 until Layers 1 and 2 are clear enou
 
 Layer 3 is for sufficiency logic. For necessity edges, stop after clarity and existence unless the question is whether the stated need is actually necessary for the goal.
 
+## Effect-Cause-Effect Ladder
+
+Hypothesis-level verification runs falsify-first. Rungs: `conjectured`, `standing`, `corroborated`, `confirmed`, with `refuted` possible at any rung.
+
+Question shapes per step:
+
+1. Falsify
+   - Counter-effect: if the cause produced the result, which observations should not exist - and does any of them exist?
+   - Refuting fact: which single fact, if present, makes the cause impossible - and is it present?
+2. Corroborate
+   - Co-effect: if the cause is real, what else besides the original result must be observable?
+3. Confirm
+   - Action test: if the cause is real, what direct check must pass?
+   - Removal test: which action removes the cause so the result must disappear?
+
+CLR mapping:
+
+| ECE step | CLR reservation |
+| --- | --- |
+| falsify, counter-effect | `predicted effect existence`, negative direction |
+| falsify, refuting fact | `entity existence`, `causal existence` |
+| corroborate, co-effect | `predicted effect existence` |
+| new candidate trigger | `other cause` |
+| joint causes | `cause insufficiency` |
+| confirm | no CLR row; removal or action test |
+
+Order rules: no corroboration before at least one falsification attempt; no `confirmed` without a removal or action test, or an explicitly recorded thought experiment when action is impossible now.
+
 ## Reservation Names
 
 Use these reservation type names in case files:

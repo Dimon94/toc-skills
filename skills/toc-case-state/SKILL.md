@@ -42,14 +42,15 @@ Do not read temporary thinking-aid diagrams or `views/archive/` by default.
 
 - Save only material that changes TOC case logic. Do not build a chat record or chronological journal.
 - Store reasoning-relevant user/source excerpts under `Source Material` before deriving facts, assumptions, or questions.
-- Use stable IDs: `QTE001`, `F001`, `UDE001`, `ASM001`, `L001`, `INJ001`, `DGM001`, `Q001`.
+- Use stable IDs: `QTE001`, `F001`, `UDE001`, `HYP001`, `ASM001`, `L001`, `INJ001`, `DGM001`, `Q001`.
 - Keep stable IDs as anchors inside `CASE.md`; do not split files by object type.
 - Keep records short and searchable.
 - Update cross-references both ways when practical.
-- `Facts` stores observable or checkable facts only. Put UDEs, causal claims, assumptions, constraints, clouds, and injections under `Logic Under Test`.
+- `Facts` stores observable or checkable facts only. Put UDEs, hypotheses, causal claims, assumptions, constraints, clouds, and injections under `Logic Under Test`.
+- Record each grilled or evidence-settled answer once, with its source; never store the same answer twice.
 - `Open Questions` is a reasoning queue. Each question must resolve a readiness blocker or change case logic.
 - `Thinking Aids` stores only summaries and temp paths for draft diagrams kept outside the repo.
-- `Current` stays short and uses this order: `TOC question`, `TP tool`, `Goal`, `Current read`, `Biggest blocker`, `Next question`, optional `Cycle`.
+- `Current` stays short and uses this order: `TOC question`, `TP tool`, `Goal`, `Current read`, `Active hypothesis`, `Biggest blocker`, `Next question`, optional `Cycle`.
 - Decision files use ADR-style names like `0001-case-truth-storage.md`; the number is stable, and the topic owns the file.
 - When the same decision area changes, update the existing decision file instead of adding a time-based duplicate.
 - Generate `views/current-state.html` only when the system goal, current or candidate constraint, main causality, key assumptions, and handoff to solution discussion are clear.
@@ -68,6 +69,7 @@ TOC question:
 TP tool:
 Goal:
 Current read:
+Active hypothesis:
 Biggest blocker:
 Next question:
 Cycle: optional
@@ -108,6 +110,10 @@ Status: draft | challenged | supported
 Status: untested | supported | challenged | invalidated
 Supports:
 Test:
+
+### HYP001: Short candidate cause
+
+Rung: conjectured, with fields owned by the effect-cause-effect ladder skill
 
 ## Thinking Aids
 

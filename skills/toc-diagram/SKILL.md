@@ -50,6 +50,7 @@ Every page must answer these in the user's working language:
 - Which evidence facts support it?
 - Which arrows are necessity logic and which are sufficiency logic?
 - Which key assumptions make the arrows plausible?
+- Which candidate causes were refuted, and which rung each surviving hypothesis is on: conjectured, standing, corroborated, or confirmed?
 - Why this is not final: open reservations, missing facts, or challenged status.
 - What exactly should the user answer next?
 
