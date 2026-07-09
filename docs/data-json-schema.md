@@ -1,0 +1,389 @@
+# data.json Schema
+
+Version: **1.0**  
+Status: **Active**  
+Last Updated: 2026-07-09
+
+## Overview
+
+`data.json` is the structured data source for TOC case visualizations. The fixed viewer (`viewer/index.html`) loads this file and renders 6 template types across a 7-stage analysis rail.
+
+**Architecture**: Fixed frontend + dynamic data (JSON). Each case produces one `data.json`; the viewer is a global singleton.
+
+## Top-Level Structure
+
+```json
+{
+  "schemaVersion": "1.0",
+  "meta": { /* Case metadata */ },
+  "rail": { /* Navigation rail state */ },
+  "snapshots": { /* 7-stage data */ }
+}
+```
+
+### `schemaVersion` (required, string)
+
+Schema version identifier. Current: `"1.0"`.
+
+Viewer checks this field and may reject unknown versions or provide compatibility shims.
+
+### `meta` (required, object)
+
+Case metadata and status.
+
+```json
+{
+  "caseId": "delivery-bottleneck-2026-07",
+  "title": "交付瓶颈分析",
+  "status": "draft",
+  "statusReason": "足够讨论；无已知结构缺口但未验证",
+  "updatedAt": "2026-07-09",
+  "language": "zh-CN"
+}
+```
+
+**Fields**:
+- `caseId` (required, string): Unique case identifier
+- `title` (required, string): Human-readable case title
+- `status` (required, enum): One of `"process"`, `"draft"`, `"final"`
+  - `process`: Actively being built; gaps expected and marked
+  - `draft`: Complete enough to discuss; no structural gaps but unvalidated
+  - `final`: All assumptions interrogated, all reservations resolved or accepted
+- `statusReason` (required, string): Explanation of what prevents `final` status (if not final)
+- `updatedAt` (required, string): ISO 8601 date or `YYYY-MM-DD`
+- `language` (required, string): BCP 47 language tag (e.g., `"zh-CN"`, `"en-US"`)
+
+### `rail` (required, object)
+
+Horizontal navigation rail showing 7-stage progression.
+
+```json
+{
+  "stages": [
+    {"id": "collect", "label": "1.收集", "status": "done"},
+    {"id": "check", "label": "2.检查", "status": "done"},
+    {"id": "classify", "label": "3.分类", "status": "active"},
+    {"id": "connect", "label": "4.连接", "status": "active", "viewing": true},
+    {"id": "stitch", "label": "5.拼接", "status": "active"},
+    {"id": "verify", "label": "6.验证", "status": "locked"},
+    {"id": "final", "label": "7.定稿", "status": "locked"}
+  ],
+  "phaseGroups": [
+    {
+      "label": "并行流水线 Pipeline",
+      "stageIds": ["check", "classify", "connect", "stitch"]
+    }
+  ]
+}
+```
+
+**Fields**:
+- `stages` (required, array): Ordered list of 7 stages
+  - `id` (required, string): Stage identifier (must match snapshot keys)
+  - `label` (required, string): Display label
+  - `status` (required, enum): One of `"done"`, `"active"`, `"locked"`
+  - `viewing` (optional, boolean): If `true`, this stage is currently displayed
+- `phaseGroups` (optional, array): Visual grouping of stages
+  - `label` (required, string): Group label
+  - `stageIds` (required, array of strings): Stage IDs in this group
+
+### `snapshots` (required, object)
+
+Data for each stage. Keys are stage IDs; values are template-specific objects.
+
+```json
+{
+  "collect": { /* collect template */ },
+  "check": { /* check-table template */ },
+  "classify": { /* classification-board template */ },
+  "connect": { /* crt-graph template */ },
+  "stitch": { /* crt-graph template */ },
+  "verify": { /* crt-graph or check-table */ },
+  "final": { /* crt-graph or summary */ }
+}
+```
+
+Each snapshot has a `type` field indicating which template to use.
+
+---
+
+## Template Types
+
+### 1. `collect` (Simple List)
+
+Unstructured collection of UDEs. No independent visualization; shows as simple list.
+
+```json
+{
+  "type": "collect",
+  "description": "此阶段通过对话提取不良效果(UDE)，输出存入 CASE.md。无独立可视化产物。",
+  "items": [
+    {"id": "UDE001", "text": "客户投诉率同比上升 40%"},
+    {"id": "UDE004", "text": "新功能发布周期从 2 周延长到 6 周"},
+    {"id": "UDE003", "text": "我们应该多招人", "eliminated": true, "reason": "解决方案不是 UDE"}
+  ]
+}
+```
+
+**Fields**:
+- `type`: `"collect"`
+- `description` (required, string): Stage description
+- `items` (required, array):
+  - `id` (required, string): Item ID (e.g., `UDE001`)
+  - `text` (required, string): Item description
+  - `eliminated` (optional, boolean): If `true`, item was rejected
+  - `reason` (optional, string): Why item was eliminated
+
+### 2. `check-table` (Verification Table)
+
+Tabular checklist for facts and assumptions.
+
+```json
+{
+  "type": "check-table",
+  "columns": ["ID", "UDE 陈述", "关键检查", "陈述检查", "结果"],
+  "rows": [
+    {
+      "id": "UDE001",
+      "statement": "客户投诉率同比上升 40%",
+      "keyCheck": "真的不希望？→ 是",
+      "statementCheck": "有量化、可观察",
+      "result": "pass"
+    },
+    {
+      "id": "UDE003",
+      "statement": "我们应该多招人",
+      "keyCheck": "这是解决方案",
+      "statementCheck": "—",
+      "result": "eliminated"
+    }
+  ]
+}
+```
+
+**Fields**:
+- `type`: `"check-table"`
+- `columns` (required, array of strings): Column headers
+- `rows` (required, array):
+  - `id` (required, string): Row ID
+  - `statement` (required, string): UDE statement
+  - `keyCheck` (required, string): Key validation check
+  - `statementCheck` (required, string): Statement quality check
+  - `result` (required, enum): One of `"pass"`, `"eliminated"`, `"pending"`
+
+### 3. `classification-board` (Category Grid)
+
+Entity categorization into groups.
+
+```json
+{
+  "type": "classification-board",
+  "categories": [
+    {
+      "id": "market",
+      "label": "市场 Market",
+      "items": [
+        {"id": "UDE001", "shortText": "客户投诉率上升"},
+        {"id": "UDE005", "shortText": "市场份额下降"}
+      ]
+    },
+    {
+      "id": "management",
+      "label": "管理 Management",
+      "items": [
+        {"id": "UDE004", "shortText": "发布周期延长"}
+      ]
+    }
+  ]
+}
+```
+
+**Fields**:
+- `type`: `"classification-board"`
+- `categories` (required, array):
+  - `id` (required, string): Category ID
+  - `label` (required, string): Category display label
+  - `items` (required, array):
+    - `id` (required, string): Item ID
+    - `shortText` (required, string): Abbreviated item description
+
+### 4. `crt-graph` (Current Reality Tree)
+
+Directed graph with nodes, edges, and annotations.
+
+```json
+{
+  "type": "crt-graph",
+  "nodes": [
+    {
+      "id": "UDE001",
+      "text": "客户投诉率上升 40%",
+      "nodeType": "ude",
+      "status": "connected",
+      "attention": false,
+      "position": {"x": 0.3, "y": 0.1}
+    },
+    {
+      "id": "IE001",
+      "text": "团队频繁切换上下文",
+      "nodeType": "intermediate",
+      "status": "stitched",
+      "position": {"x": 0.4, "y": 0.6}
+    },
+    {
+      "id": "AND001",
+      "text": "AND",
+      "nodeType": "and-gate",
+      "position": {"x": 0.55, "y": 0.45}
+    },
+    {
+      "id": "CP001",
+      "text": "资源分配策略缺陷",
+      "nodeType": "core-problem",
+      "position": {"x": 0.4, "y": 0.9}
+    }
+  ],
+  "edges": [
+    {
+      "from": "UDE006",
+      "to": "UDE004",
+      "style": "solid",
+      "label": "容易看出",
+      "labelPosition": {"x": 0.35, "y": 0.6}
+    },
+    {
+      "from": "UDE007",
+      "to": "IE002",
+      "style": "dashed",
+      "label": null
+    }
+  ],
+  "annotations": [
+    {
+      "type": "clr-badge",
+      "text": "因果充分",
+      "badgeType": "sufficient",
+      "position": {"x": 0.6, "y": 0.4}
+    },
+    {
+      "type": "feedback-loop",
+      "text": "反馈环",
+      "position": {"x": 0.7, "y": 0.3}
+    }
+  ]
+}
+```
+
+**Fields**:
+- `type`: `"crt-graph"`
+- `nodes` (required, array):
+  - `id` (required, string): Node ID
+  - `text` (required, string): Node label
+  - `nodeType` (required, enum): One of `"ude"`, `"intermediate"`, `"and-gate"`, `"core-problem"`, `"placeholder"`
+  - `status` (required, string): Node status badge (e.g., `"connected"`, `"stitched"`, `"verified"`)
+  - `attention` (optional, boolean): If `true`, highlight node (orange border)
+  - `position` (required, object): Relative coordinates
+    - `x` (required, number): 0-1, where 0 = left edge, 1 = right edge
+    - `y` (required, number): 0-1, where 0 = top edge, 1 = bottom edge
+- `edges` (required, array):
+  - `from` (required, string): Source node ID
+  - `to` (required, string): Target node ID
+  - `style` (required, enum): One of `"solid"`, `"dashed"`
+  - `label` (optional, string): Edge label text
+  - `labelPosition` (optional, object): Relative coordinates for label
+- `annotations` (optional, array): Additional visual elements
+  - `type` (required, string): Annotation type (`"clr-badge"`, `"feedback-loop"`, etc.)
+  - `text` (required, string): Annotation text
+  - `badgeType` (optional, enum): For CLR badges: `"sufficient"`, `"insufficient"`, `"jump"`
+  - `position` (required, object): Relative coordinates
+
+**Positioning**: Viewer converts relative coordinates to pixels based on `.graph-canvas` dimensions.
+
+### 5. `pipeline` (Linear Process Flow)
+
+Linear stage progression (not the 7-stage rail, but domain-specific pipelines).
+
+```json
+{
+  "type": "pipeline",
+  "stages": [
+    {"id": "stage1", "label": "需求收集", "status": "done"},
+    {"id": "stage2", "label": "设计评审", "status": "active"},
+    {"id": "stage3", "label": "开发实现", "status": "locked"}
+  ]
+}
+```
+
+**Fields**:
+- `type`: `"pipeline"`
+- `stages` (required, array):
+  - `id` (required, string): Stage ID
+  - `label` (required, string): Stage display label
+  - `status` (required, enum): One of `"done"`, `"active"`, `"locked"`
+
+### 6. `ece-branch` (Evaporating Cloud)
+
+Conflict cloud with assumptions and injections.
+
+```json
+{
+  "type": "ece-branch",
+  "cloud": {
+    "objective": {"id": "A", "text": "提高交付速度"},
+    "needs": [
+      {"id": "B", "text": "保证质量", "want": {"id": "D", "text": "严格测试"}},
+      {"id": "C", "text": "快速响应", "want": {"id": "D_prime", "text": "跳过测试"}}
+    ],
+    "conflict": {"d": "D", "d_prime": "D'"}
+  },
+  "assumptions": [
+    {"id": "ASM001", "text": "测试必须串行执行", "arrow": "B-D"}
+  ],
+  "injections": [
+    {"id": "INJ001", "text": "自动化测试并行化", "breaks": "ASM001"}
+  ]
+}
+```
+
+**Fields**:
+- `type`: `"ece-branch"`
+- `cloud` (required, object): Cloud structure
+  - `objective` (required, object): A node
+    - `id` (required, string): Node ID
+    - `text` (required, string): Objective text
+  - `needs` (required, array): B and C nodes
+    - `id` (required, string): Need ID
+    - `text` (required, string): Need text
+    - `want` (required, object): D or D' want
+      - `id` (required, string): Want ID
+      - `text` (required, string): Want text
+  - `conflict` (required, object): Identifies conflicting wants
+    - `d` (required, string): First want ID
+    - `d_prime` (required, string): Conflicting want ID
+- `assumptions` (required, array): Assumptions underlying the cloud
+  - `id` (required, string): Assumption ID (e.g., `ASM001`)
+  - `text` (required, string): Assumption statement
+  - `arrow` (required, string): Which arrow this assumption supports (e.g., `"B-D"`)
+- `injections` (optional, array): Proposed solutions
+  - `id` (required, string): Injection ID (e.g., `INJ001`)
+  - `text` (required, string): Injection description
+  - `breaks` (required, string): Which assumption this injection invalidates
+
+---
+
+## Viewer Contract
+
+The viewer (`viewer/index.html`) must:
+
+1. Load `./data.json` from the same directory
+2. Check `schemaVersion === "1.0"` and display error banner if mismatch
+3. Render rail from `data.rail`
+4. Render active snapshot from `data.snapshots[viewingStageId]`
+5. Convert relative coordinates to pixels: `left: ${x * canvasWidth}px; top: ${y * canvasHeight}px`
+6. Preserve all prototype interactions: rail clicks, details panel, status badges, CLR annotations
+
+---
+
+## Example
+
+See `docs/examples/sample-case-data.json` for a complete example covering all 6 template types.

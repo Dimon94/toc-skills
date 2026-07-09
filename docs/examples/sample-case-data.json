@@ -1,0 +1,585 @@
+{
+  "schemaVersion": "1.0",
+  "meta": {
+    "caseId": "delivery-bottleneck-2026-07",
+    "title": "交付瓶颈分析",
+    "status": "draft",
+    "statusReason": "足够讨论；无已知结构缺口但未验证",
+    "updatedAt": "2026-07-09",
+    "language": "zh-CN"
+  },
+  "rail": {
+    "stages": [
+      {"id": "collect", "label": "1.收集", "status": "done"},
+      {"id": "check", "label": "2.检查", "status": "done"},
+      {"id": "classify", "label": "3.分类", "status": "done"},
+      {"id": "connect", "label": "4.连接", "status": "active", "viewing": true},
+      {"id": "stitch", "label": "5.拼接", "status": "active"},
+      {"id": "verify", "label": "6.验证", "status": "locked"},
+      {"id": "final", "label": "7.定稿", "status": "locked"}
+    ],
+    "phaseGroups": [
+      {
+        "label": "并行流水线 Pipeline",
+        "stageIds": ["check", "classify", "connect", "stitch"]
+      }
+    ]
+  },
+  "snapshots": {
+    "collect": {
+      "type": "collect",
+      "description": "此阶段通过对话提取不良效果(UDE)，输出存入 CASE.md。无独立可视化产物。",
+      "items": [
+        {"id": "UDE001", "text": "客户投诉率同比上升 40%"},
+        {"id": "UDE004", "text": "新功能发布周期从 2 周延长到 6 周"},
+        {"id": "UDE006", "text": "产品优先级每周变更 2-3 次"},
+        {"id": "UDE007", "text": "缺陷密度高于行业均值 3 倍"},
+        {"id": "UDE003", "text": "我们应该多招人", "eliminated": true, "reason": "解决方案不是 UDE"}
+      ]
+    },
+    "check": {
+      "type": "check-table",
+      "columns": ["ID", "UDE 陈述", "关键检查", "陈述检查", "结果"],
+      "rows": [
+        {
+          "id": "UDE001",
+          "statement": "客户投诉率同比上升 40%",
+          "keyCheck": "真的不希望？→ 是",
+          "statementCheck": "有量化、可观察",
+          "result": "pass"
+        },
+        {
+          "id": "UDE003",
+          "statement": "我们应该多招人",
+          "keyCheck": "这是解决方案",
+          "statementCheck": "—",
+          "result": "eliminated"
+        },
+        {
+          "id": "UDE004",
+          "statement": "新功能发布周期从 2 周延长到 6 周",
+          "keyCheck": "真的不希望？→ 是",
+          "statementCheck": "有时间量化",
+          "result": "pass"
+        },
+        {
+          "id": "UDE006",
+          "statement": "产品优先级每周变更 2-3 次",
+          "keyCheck": "真的不希望？→ 是",
+          "statementCheck": "有频率量化",
+          "result": "pass"
+        },
+        {
+          "id": "UDE007",
+          "statement": "缺陷密度高于行业均值 3 倍",
+          "keyCheck": "真的不希望？→ 是",
+          "statementCheck": "有对比基准",
+          "result": "pass"
+        }
+      ]
+    },
+    "classify": {
+      "type": "classification-board",
+      "categories": [
+        {
+          "id": "market",
+          "label": "市场 Market",
+          "items": [
+            {"id": "UDE001", "shortText": "客户投诉率上升"},
+            {"id": "UDE005", "shortText": "市场份额下降"}
+          ]
+        },
+        {
+          "id": "management",
+          "label": "管理 Management",
+          "items": [
+            {"id": "UDE004", "shortText": "发布周期延长"},
+            {"id": "UDE006", "shortText": "优先级频繁变更"}
+          ]
+        },
+        {
+          "id": "product",
+          "label": "产品 Product",
+          "items": [
+            {"id": "UDE007", "shortText": "缺陷密度高"}
+          ]
+        }
+      ]
+    },
+    "connect": {
+      "type": "crt-graph",
+      "nodes": [
+        {
+          "id": "UDE001",
+          "text": "客户投诉率上升 40%",
+          "nodeType": "ude",
+          "status": "connected",
+          "attention": false,
+          "position": {"x": 0.33, "y": 0.11}
+        },
+        {
+          "id": "UDE005",
+          "text": "市场份额下降",
+          "nodeType": "ude",
+          "status": "connected",
+          "attention": false,
+          "position": {"x": 0.72, "y": 0.11}
+        },
+        {
+          "id": "UDE004",
+          "text": "发布周期 2→6 周",
+          "nodeType": "ude",
+          "status": "connected",
+          "attention": false,
+          "position": {"x": 0.48, "y": 0.38}
+        },
+        {
+          "id": "UDE006",
+          "text": "优先级频繁变更",
+          "nodeType": "ude",
+          "status": "connected",
+          "attention": true,
+          "position": {"x": 0.15, "y": 0.71}
+        },
+        {
+          "id": "UDE007",
+          "text": "缺陷密度高",
+          "nodeType": "ude",
+          "status": "classified",
+          "attention": false,
+          "position": {"x": 0.72, "y": 0.71}
+        }
+      ],
+      "edges": [
+        {
+          "from": "UDE006",
+          "to": "UDE004",
+          "style": "solid",
+          "label": "容易看出",
+          "labelPosition": {"x": 0.35, "y": 0.60}
+        },
+        {
+          "from": "UDE004",
+          "to": "UDE001",
+          "style": "solid",
+          "label": "容易看出",
+          "labelPosition": {"x": 0.42, "y": 0.28}
+        },
+        {
+          "from": "UDE001",
+          "to": "UDE005",
+          "style": "solid",
+          "label": null
+        }
+      ],
+      "annotations": []
+    },
+    "stitch": {
+      "type": "crt-graph",
+      "nodes": [
+        {
+          "id": "UDE001",
+          "text": "客户投诉率上升 40%",
+          "nodeType": "ude",
+          "status": "stitched",
+          "attention": false,
+          "position": {"x": 0.28, "y": 0.10}
+        },
+        {
+          "id": "UDE005",
+          "text": "市场份额下降",
+          "nodeType": "ude",
+          "status": "stitched",
+          "attention": false,
+          "position": {"x": 0.72, "y": 0.10}
+        },
+        {
+          "id": "UDE004",
+          "text": "发布周期 2→6 周",
+          "nodeType": "ude",
+          "status": "stitched",
+          "attention": false,
+          "position": {"x": 0.58, "y": 0.31}
+        },
+        {
+          "id": "UDE006",
+          "text": "优先级频繁变更",
+          "nodeType": "ude",
+          "status": "stitched",
+          "attention": false,
+          "position": {"x": 0.30, "y": 0.81}
+        },
+        {
+          "id": "UDE007",
+          "text": "缺陷密度高",
+          "nodeType": "ude",
+          "status": "stitched",
+          "attention": false,
+          "position": {"x": 0.80, "y": 0.81}
+        },
+        {
+          "id": "IE001",
+          "text": "团队频繁切换上下文",
+          "nodeType": "intermediate",
+          "status": "stitched",
+          "attention": false,
+          "position": {"x": 0.43, "y": 0.59}
+        },
+        {
+          "id": "IE002",
+          "text": "质量保证流程被压缩",
+          "nodeType": "intermediate",
+          "status": "stitched",
+          "attention": false,
+          "position": {"x": 0.80, "y": 0.60}
+        },
+        {
+          "id": "AND001",
+          "text": "AND",
+          "nodeType": "and-gate",
+          "position": {"x": 0.64, "y": 0.45}
+        }
+      ],
+      "edges": [
+        {
+          "from": "UDE006",
+          "to": "IE001",
+          "style": "solid",
+          "label": null
+        },
+        {
+          "from": "UDE007",
+          "to": "IE002",
+          "style": "dashed",
+          "label": null
+        },
+        {
+          "from": "IE001",
+          "to": "AND001",
+          "style": "solid",
+          "label": null
+        },
+        {
+          "from": "IE002",
+          "to": "AND001",
+          "style": "dashed",
+          "label": null
+        },
+        {
+          "from": "AND001",
+          "to": "UDE004",
+          "style": "solid",
+          "label": null
+        },
+        {
+          "from": "UDE004",
+          "to": "UDE001",
+          "style": "solid",
+          "label": null
+        },
+        {
+          "from": "UDE001",
+          "to": "UDE005",
+          "style": "solid",
+          "label": null
+        }
+      ],
+      "annotations": [
+        {
+          "type": "clr-badge",
+          "text": "因果充分",
+          "badgeType": "sufficient",
+          "position": {"x": 0.70, "y": 0.38}
+        }
+      ]
+    },
+    "verify": {
+      "type": "crt-graph",
+      "nodes": [
+        {
+          "id": "CP001",
+          "text": "资源分配策略缺陷",
+          "nodeType": "core-problem",
+          "status": "verified",
+          "attention": false,
+          "position": {"x": 0.50, "y": 0.93}
+        },
+        {
+          "id": "UDE006",
+          "text": "优先级频繁变更",
+          "nodeType": "ude",
+          "status": "verified",
+          "attention": false,
+          "position": {"x": 0.30, "y": 0.81}
+        },
+        {
+          "id": "UDE007",
+          "text": "缺陷密度高",
+          "nodeType": "ude",
+          "status": "verified",
+          "attention": false,
+          "position": {"x": 0.70, "y": 0.81}
+        },
+        {
+          "id": "IE001",
+          "text": "团队频繁切换上下文",
+          "nodeType": "intermediate",
+          "status": "verified",
+          "attention": false,
+          "position": {"x": 0.43, "y": 0.59}
+        },
+        {
+          "id": "IE002",
+          "text": "质量保证流程被压缩",
+          "nodeType": "intermediate",
+          "status": "verified",
+          "attention": false,
+          "position": {"x": 0.70, "y": 0.60}
+        },
+        {
+          "id": "AND001",
+          "text": "AND",
+          "nodeType": "and-gate",
+          "position": {"x": 0.57, "y": 0.45}
+        },
+        {
+          "id": "UDE004",
+          "text": "发布周期 2→6 周",
+          "nodeType": "ude",
+          "status": "verified",
+          "attention": false,
+          "position": {"x": 0.50, "y": 0.31}
+        },
+        {
+          "id": "UDE001",
+          "text": "客户投诉率上升 40%",
+          "nodeType": "ude",
+          "status": "verified",
+          "attention": false,
+          "position": {"x": 0.28, "y": 0.10}
+        },
+        {
+          "id": "UDE005",
+          "text": "市场份额下降",
+          "nodeType": "ude",
+          "status": "verified",
+          "attention": false,
+          "position": {"x": 0.72, "y": 0.10}
+        }
+      ],
+      "edges": [
+        {
+          "from": "CP001",
+          "to": "UDE006",
+          "style": "solid",
+          "label": null
+        },
+        {
+          "from": "CP001",
+          "to": "UDE007",
+          "style": "solid",
+          "label": null
+        },
+        {
+          "from": "UDE006",
+          "to": "IE001",
+          "style": "solid",
+          "label": null
+        },
+        {
+          "from": "UDE007",
+          "to": "IE002",
+          "style": "solid",
+          "label": null
+        },
+        {
+          "from": "IE001",
+          "to": "AND001",
+          "style": "solid",
+          "label": null
+        },
+        {
+          "from": "IE002",
+          "to": "AND001",
+          "style": "solid",
+          "label": null
+        },
+        {
+          "from": "AND001",
+          "to": "UDE004",
+          "style": "solid",
+          "label": null
+        },
+        {
+          "from": "UDE004",
+          "to": "UDE001",
+          "style": "solid",
+          "label": null
+        },
+        {
+          "from": "UDE001",
+          "to": "UDE005",
+          "style": "solid",
+          "label": null
+        }
+      ],
+      "annotations": [
+        {
+          "type": "clr-badge",
+          "text": "因果充分",
+          "badgeType": "sufficient",
+          "position": {"x": 0.64, "y": 0.38}
+        },
+        {
+          "type": "feedback-loop",
+          "text": "反馈环",
+          "position": {"x": 0.20, "y": 0.45}
+        }
+      ]
+    },
+    "final": {
+      "type": "crt-graph",
+      "nodes": [
+        {
+          "id": "CP001",
+          "text": "资源分配策略缺陷",
+          "nodeType": "core-problem",
+          "status": "final",
+          "attention": false,
+          "position": {"x": 0.50, "y": 0.93}
+        },
+        {
+          "id": "UDE006",
+          "text": "优先级频繁变更",
+          "nodeType": "ude",
+          "status": "final",
+          "attention": false,
+          "position": {"x": 0.30, "y": 0.81}
+        },
+        {
+          "id": "UDE007",
+          "text": "缺陷密度高",
+          "nodeType": "ude",
+          "status": "final",
+          "attention": false,
+          "position": {"x": 0.70, "y": 0.81}
+        },
+        {
+          "id": "IE001",
+          "text": "团队频繁切换上下文",
+          "nodeType": "intermediate",
+          "status": "final",
+          "attention": false,
+          "position": {"x": 0.43, "y": 0.59}
+        },
+        {
+          "id": "IE002",
+          "text": "质量保证流程被压缩",
+          "nodeType": "intermediate",
+          "status": "final",
+          "attention": false,
+          "position": {"x": 0.70, "y": 0.60}
+        },
+        {
+          "id": "AND001",
+          "text": "AND",
+          "nodeType": "and-gate",
+          "position": {"x": 0.57, "y": 0.45}
+        },
+        {
+          "id": "UDE004",
+          "text": "发布周期 2→6 周",
+          "nodeType": "ude",
+          "status": "final",
+          "attention": false,
+          "position": {"x": 0.50, "y": 0.31}
+        },
+        {
+          "id": "UDE001",
+          "text": "客户投诉率上升 40%",
+          "nodeType": "ude",
+          "status": "final",
+          "attention": false,
+          "position": {"x": 0.28, "y": 0.10}
+        },
+        {
+          "id": "UDE005",
+          "text": "市场份额下降",
+          "nodeType": "ude",
+          "status": "final",
+          "attention": false,
+          "position": {"x": 0.72, "y": 0.10}
+        }
+      ],
+      "edges": [
+        {
+          "from": "CP001",
+          "to": "UDE006",
+          "style": "solid",
+          "label": null
+        },
+        {
+          "from": "CP001",
+          "to": "UDE007",
+          "style": "solid",
+          "label": null
+        },
+        {
+          "from": "UDE006",
+          "to": "IE001",
+          "style": "solid",
+          "label": null
+        },
+        {
+          "from": "UDE007",
+          "to": "IE002",
+          "style": "solid",
+          "label": null
+        },
+        {
+          "from": "IE001",
+          "to": "AND001",
+          "style": "solid",
+          "label": null
+        },
+        {
+          "from": "IE002",
+          "to": "AND001",
+          "style": "solid",
+          "label": null
+        },
+        {
+          "from": "AND001",
+          "to": "UDE004",
+          "style": "solid",
+          "label": null
+        },
+        {
+          "from": "UDE004",
+          "to": "UDE001",
+          "style": "solid",
+          "label": null
+        },
+        {
+          "from": "UDE001",
+          "to": "UDE005",
+          "style": "solid",
+          "label": null
+        }
+      ],
+      "annotations": [
+        {
+          "type": "clr-badge",
+          "text": "因果充分",
+          "badgeType": "sufficient",
+          "position": {"x": 0.64, "y": 0.38}
+        },
+        {
+          "type": "feedback-loop",
+          "text": "反馈环",
+          "position": {"x": 0.20, "y": 0.45}
+        }
+      ]
+    }
+  }
+}
