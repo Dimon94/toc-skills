@@ -9,13 +9,15 @@ Generate `data.json` from case truth. Do not own analysis. The viewer renders th
 
 ## Output Location
 
-Cases live in a global case library outside the repo:
+The active project view lives at the project-library root outside the repo:
 
 ```text
-~/.d-toc/<slug>-<hash8>/cases/<case-id>/
-  CASE.md              # Truth source (Markdown)
-  data.json            # Structured visualization data (this skill's output)
+~/.d-toc/<slug>-<hash8>/
+  ACTIVE_CASE          # Case ID rendered by the current view
   views/index.html     # Symlink to global viewer
+  views/data.json      # Structured visualization data (this skill's output)
+  views/archive/       # Closed-case openable snapshots
+  cases/<case-id>/CASE.md
 ```
 
 The viewer is a global singleton:
@@ -24,13 +26,13 @@ The viewer is a global singleton:
 ~/.d-toc/viewer/index.html
 ```
 
-After writing `data.json`, create a symlink so the case can be opened directly:
+After writing `data.json`, create a symlink so the current project view can be opened directly:
 
 ```bash
-ln -sf ../../../viewer/index.html ~/.d-toc/<slug>-<hash8>/cases/<case-id>/views/index.html
+ln -sf ../../viewer/index.html ~/.d-toc/<slug>-<hash8>/views/index.html
 ```
 
-The case directory must already exist (create it via `toc-case-state` first).
+The project library and active case must already exist (create them via `toc-case-state` first).
 
 ## JSON Output Contract
 
@@ -116,4 +118,4 @@ Match the user's working language for human-facing text; keep stable IDs in Engl
 
 ## Completion
 
-Diagram data is complete when `data.json` exists at the case path, has `schemaVersion: "1.0"`, includes `meta`, `rail`, and at least one populated `snapshots.*`, all node IDs referenced by edges exist, and the symlink `views/index.html` points to the global viewer. `CASE.md` records the `data.json` path in `Thinking Aids` or `Current` (not the HTML, which is auto-derived).
+Diagram data is complete when `views/data.json` exists, has `schemaVersion: "1.0"`, includes `meta`, `rail`, and at least one populated `snapshots.*`, all node IDs referenced by edges exist, and the project-root symlink `views/index.html` points to the global viewer. `CASE.md` records the `views/data.json` path in `Thinking Aids` or `Current` (not the HTML, which is auto-derived).

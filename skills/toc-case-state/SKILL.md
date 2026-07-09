@@ -12,19 +12,26 @@ Own the local case truth source. Markdown is canonical. Generated HTML is a view
 Cases live in a global case library outside the repo:
 
 ```text
-~/.d-toc/<slug>-<hash8>/cases/<case-id>/
+~/.d-toc/<slug>-<hash8>/
   PROJECT.md
-  CASE.md
-  data.json            # Structured visualization data (written by toc-diagram)
-  DECISIONS/
+  ACTIVE_CASE
   views/
     index.html         # Symlink to global viewer (created by toc-map)
-    archive/           # Archived snapshots (data.json copies)
+    data.json          # Current active project view data (written by toc-diagram)
+    archive/
+      <case-id>/
+        index.html     # Symlink to global viewer
+        data.json      # Closed-case final view data
+  cases/
+    <case-id>/
+      CASE.md
+      DECISIONS/
 ```
 
-The viewer is a global singleton at `~/.d-toc/viewer/index.html`; each case's `views/index.html` is a symlink to it. The viewer reads `data.json` from the case directory to render the visualization.
+The viewer is a global singleton at `~/.d-toc/viewer/index.html`; `views/index.html` and each archived `views/archive/<case-id>/index.html` symlink to it. The viewer reads `./data.json`, so every openable view directory must keep `index.html` and `data.json` side by side.
 
-`PROJECT.md` points back to the source project (repo path, remote URL if available).
+`PROJECT.md` lives once at the project-library root and points back to the source project (repo path, remote URL if available).
+`ACTIVE_CASE` stores the active case ID. A project has at most one active case; competing bottlenecks are hypotheses inside that case, not separate cases.
 
 Temporary thinking-aid diagrams live in a volatile temp directory:
 
@@ -42,15 +49,21 @@ Create files lazily when first needed.
 
 ### Scan Lookup
 
-To find an existing library for the current project, scan `~/.d-toc/` for a directory whose `<slug>` prefix matches the current project directory name, then verify the hash against the current absolute path.
+To find an existing library for the current project, scan `~/.d-toc/` for a directory whose `<slug>` prefix matches the current project directory name, then verify the hash against the current absolute path. Resume the case named in `ACTIVE_CASE` when it exists.
 
 ### Self-Heal
 
-If the library directory exists but `PROJECT.md` is missing or stale, regenerate it from the current project path. If the hash no longer matches (project was moved), mint a new library directory and leave the old one orphaned for manual cleanup.
+If the project library exists but root `PROJECT.md` is missing or stale, regenerate it from the current project path. If the hash no longer matches (project was moved), mint a new library directory and leave the old one orphaned for manual cleanup.
 
 ### No Fallback or Migration
 
-Do not look for cases under any in-repo path. Do not migrate old case directories. If no library exists, mint a fresh one.
+Do not look for cases under any in-repo path. Do not migrate old case directories. If no library exists, mint a fresh one with one active case.
+
+### Case Lifecycle
+
+Open a new case only when there is no active case, the active case is `resolved_verified` or `archived`, or the user explicitly supersedes it after the system boundary, goal, or target UDE cluster changes. A new chat session, new answer, new hypothesis, or new diagram stays in the same active case.
+
+Lifecycle statuses: `active_diagnosing`, `root_cause_identified`, `change_in_progress`, `resolved_verified`, `archived`, `superseded`.
 
 ## Read Order
 
@@ -58,7 +71,7 @@ Do not look for cases under any in-repo path. Do not migrate old case directorie
 2. `CASE.md` `Logic Under Test` and `Open Questions`
 3. `CASE.md` `Facts` and `Source Material` only when the current logic needs evidence
 4. Relevant files in `DECISIONS/`
-5. `data.json` only when the user asks to inspect the rendered current-state map
+5. `views/data.json` only when the user asks to inspect the rendered current-state map
 
 Do not read temporary thinking-aid diagrams or `views/archive/` by default.
 
@@ -73,12 +86,12 @@ Do not read temporary thinking-aid diagrams or `views/archive/` by default.
 - `Facts` stores observable or checkable facts only. Put UDEs, hypotheses, causal claims, assumptions, constraints, clouds, and injections under `Logic Under Test`.
 - Record each grilled or evidence-settled answer once, with its source; never store the same answer twice.
 - `Open Questions` is a reasoning queue. Each question must resolve a readiness blocker or change case logic.
-- `Thinking Aids` stores only summaries and temp paths for draft diagrams kept outside the repo. When `data.json` exists, record its path here (not the HTML, which the viewer auto-renders).
-- `Current` stays short and uses this order: `TOC question`, `TP tool`, `Goal`, `Current read`, `Active hypothesis`, `Biggest blocker`, `Next question`, optional `Cycle`.
+- `Thinking Aids` stores only summaries and temp paths for draft diagrams kept outside the repo. When `views/data.json` exists, record its path here (not the HTML, which the viewer auto-renders).
+- `Current` stays short and uses this order: `TOC question`, `TP tool`, `Goal`, optional `Project status`, optional `Project stage`, `Current read`, `Active hypothesis`, `Biggest blocker`, `Next question`, optional `Cycle`.
 - Decision files use ADR-style names like `0001-case-truth-storage.md`; the number is stable, and the topic owns the file.
 - When the same decision area changes, update the existing decision file instead of adding a time-based duplicate.
-- Write/update `data.json` (via `toc-diagram`) only when the system goal, current or candidate constraint, main causality, key assumptions, and handoff to solution discussion are clear.
-- Archive `data.json` snapshots (copies to `views/archive/<cycle-id>-data.json`) only when cycle comparison or learning evidence makes the archive useful.
+- Write/update project current-view `views/data.json` (via `toc-diagram`) only when the system goal, current or candidate constraint, main causality, key assumptions, and handoff to solution discussion are clear.
+- Archive the current view when the case reaches `resolved_verified` or `archived` by copying `views/data.json` to `views/archive/<case-id>/data.json` and creating `views/archive/<case-id>/index.html` as a symlink to the global viewer. Do not archive on every map render.
 
 ## Record Shapes
 
@@ -92,6 +105,8 @@ Do not read temporary thinking-aid diagrams or `views/archive/` by default.
 TOC question:
 TP tool:
 Goal:
+Project status: optional
+Project stage: optional
 Current read:
 Active hypothesis:
 Biggest blocker:
