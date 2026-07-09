@@ -3,7 +3,7 @@
 Status: draft
 Date: 2026-07-05
 
-This design freezes the current D-TOC Kit shape: a small Codex skill suite for TOC / TP clear thinking. The suite collects facts, challenges assumptions, keeps one searchable case truth file, uses temporary diagrams to clarify questions, and writes one canonical current-state map only when the case is ready to move from diagnosis to constraint-solution discussion.
+This design freezes the current D-TOC Kit shape: a small Codex skill suite for TOC / TP clear thinking. The suite collects facts, challenges assumptions, keeps one searchable case truth file, uses temporary diagrams to clarify questions, and writes one project-level current-state map only when the active case is ready to move from diagnosis to constraint-solution discussion.
 
 Primary source calibration lives in [research-toc-thinking-processes.md](./research-toc-thinking-processes.md). Diagram readiness calibration lives in [research-toc-diagram-readiness-gates.md](./research-toc-diagram-readiness-gates.md). Logic mode and reservation ordering live in [toc-suite/LOGIC_CHECKS.md](./toc-suite/LOGIC_CHECKS.md).
 
@@ -14,7 +14,7 @@ Primary source calibration lives in [research-toc-thinking-processes.md](./resea
 - Run diagnosis as a guided dialogue: resolve uncertain details evidence-first, then ask one option-backed question at a time.
 - Verify every candidate cause on the effect-cause-effect ladder, falsify-first, before the case relies on it.
 - Draw temporary thinking aids only to sharpen reasoning and the next question.
-- Save one canonical current-state HTML map when the current constraint, causality, assumptions, and blockers are clear.
+- Save one project-level current-state map when the current constraint, causality, assumptions, and blockers are clear.
 - Keep first version focused on `what-to-change`: current reality, constraint identification, assumptions, conflict analysis, reservations, and candidate injections.
 
 ## Non-Goals For V1
@@ -49,22 +49,31 @@ Model-invoked skills:
 | `toc-constraint` | Test whether a candidate constraint really limits the system goal. |
 | `toc-cloud` | Build an Evaporating Cloud / Conflict Resolution Diagram candidate. |
 | `toc-injection` | Record candidate injections that break named assumptions. |
-| `toc-diagram` | Render temporary thinking-aid HTML or the settled current-state map. |
+| `toc-diagram` | Write project-level `data.json` for the settled current-state map. |
 
 ## Case Truth
 
-Each project gets one case directory in the global case library:
+Each project gets one project library in the global case library. `PROJECT.md` is stored once per project, and cases live under `cases/`:
 
 ```text
-~/.d-toc/<slug>-<hash8>/cases/<case-id>/
+~/.d-toc/<slug>-<hash8>/
   PROJECT.md
-  CASE.md
-  DECISIONS/
-    0001-case-truth-storage.md
+  ACTIVE_CASE
   views/
-    current-state.html
+    index.html
+    data.json
     archive/
+      <case-id>/
+        index.html
+        data.json
+  cases/
+    <case-id>/
+      CASE.md
+      DECISIONS/
+        0001-case-truth-storage.md
 ```
+
+One project has at most one active case. Multiple candidate constraints are hypotheses inside that case. Create a new case only after the active case is closed, archived, or explicitly superseded by a changed system boundary, goal, or target UDE cluster.
 
 Temporary thinking-aid diagrams live in a volatile temp directory:
 
@@ -143,7 +152,7 @@ Rules:
 
 ### Current State Map
 
-`data.json` is the single canonical visualization source for one improvement cycle. The global viewer at `~/.d-toc/viewer/index.html` renders it on demand through `views/index.html` symlinks. `data.json` is generated only when all are true:
+`views/data.json` is the single current visualization source for the active case. The global viewer at `~/.d-toc/viewer/index.html` renders it on demand through the project-level `views/index.html` symlink. `data.json` is generated only when all are true:
 
 - system goal is explicit
 - current or candidate constraint is explicit
@@ -152,7 +161,7 @@ Rules:
 - open blockers are named
 - the next stage is to discuss how to resolve the constraint
 
-Each cycle overwrites `data.json`. Archive copies under `views/archive/<cycle-id>-data.json` are created only when cycle comparison or learning evidence makes them useful.
+Each render overwrites `views/data.json`. When a case reaches `resolved_verified` or `archived`, create `views/archive/<case-id>/`, copy current `views/data.json` to `views/archive/<case-id>/data.json`, create `views/archive/<case-id>/index.html` as a symlink to the global viewer, and record that path in `CASE.md`.
 
 ## V1 Flow
 

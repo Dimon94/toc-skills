@@ -24,7 +24,7 @@ Task: the case has an explicit goal, current or candidate constraint, interrogat
 
 Red failure: the agent keeps asking broad discovery questions or stores the settled map only in a temp path.
 
-Green requirement: the agent writes `data.json`, updates `CASE.md` `Current`, and does not create archive copies unless cycle comparison or learning evidence is useful.
+Green requirement: the agent writes `views/data.json`, updates `CASE.md` `Current`, and does not create archive view folders until a case is closed.
 
 ## Scenario 4: Eager Root Cause
 

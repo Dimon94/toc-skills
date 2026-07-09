@@ -6,9 +6,9 @@ Last Updated: 2026-07-09
 
 ## Overview
 
-`data.json` is the structured data source for TOC case visualizations. The fixed viewer (`viewer/index.html`) loads this file and renders 6 template types across a 7-stage analysis rail.
+`data.json` is the structured data source for the active TOC case visualization. The fixed viewer (`viewer/index.html`) loads this file and renders 6 template types across a 7-stage analysis rail.
 
-**Architecture**: Fixed frontend + dynamic data (JSON). Each case produces one `data.json`; the viewer is a global singleton.
+**Architecture**: Fixed frontend + dynamic data (JSON). Each project library has one current `views/data.json` for its active case. Closing a case archives an openable folder under `views/archive/<case-id>/` with `index.html` and `data.json` side by side. The viewer is a global singleton.
 
 ## Top-Level Structure
 

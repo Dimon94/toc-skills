@@ -79,19 +79,27 @@ npx skills@latest add Dimon94/d-toc-kit
 案例以本地 Markdown 为单一真相源。默认结构：
 
 ```text
-~/.d-toc/<slug>-<hash8>/cases/<case-id>/
+~/.d-toc/<slug>-<hash8>/
   PROJECT.md
-  CASE.md
-  data.json
-  DECISIONS/
+  ACTIVE_CASE
   views/
     index.html         # 软链到 ~/.d-toc/viewer/index.html
+    data.json          # 当前 active case 的视图数据
     archive/
+      <case-id>/
+        index.html     # 软链到 ~/.d-toc/viewer/index.html
+        data.json      # 已关闭 case 的最终视图数据
+  cases/
+    <case-id>/
+      CASE.md
+      DECISIONS/
 ```
+
+`ACTIVE_CASE` 记录这个项目当前唯一开启的 case。新会话继续这个 case；只有当前 case 已关闭、归档，或用户明确因为系统边界、目标、目标 UDE 簇变化而替换它时，才创建新 case。
 
 `CASE.md` 是事实和当前推理文件，包含 `Current`、`Source Material`、`Facts`、`Logic Under Test`、`Thinking Aids`、`Open Questions`。它不能变成聊天记录或时间流水账。`DECISIONS/` 使用 ADR 风格编号，但同一类决策后续更新同一个文件。
 
-`data.json` 是结构化可视化数据（schema 见 `docs/data-json-schema.md`，版本 `"1.0"`）。它用 6 种模板（`collect`、`check-table`、`classification-board`、`crt-graph`、`pipeline`、`ece-branch`）支撑 7 阶段导航轨（`collect`、`check`、`classify`、`connect`、`stitch`、`verify`、`final`）。全局 viewer 通过 `views/index.html` 软链按需渲染。
+`views/data.json` 是当前 active case 的可视化数据（schema 见 `docs/data-json-schema.md`，版本 `"1.0"`）。它用 6 种模板（`collect`、`check-table`、`classification-board`、`crt-graph`、`pipeline`、`ece-branch`）支撑 7 阶段导航轨（`collect`、`check`、`classify`、`connect`、`stitch`、`verify`、`final`）。全局 viewer 通过项目级 `views/index.html` 软链按需渲染。case 关闭时，把 `views/data.json` 复制到 `views/archive/<case-id>/data.json`，并创建 `views/archive/<case-id>/index.html`，这样最终图后续可以直接打开。
 
 早期案例可以只写入部分快照。完整地图只在目标、当前/候选约束、主因果链、关键假设、开放 blocker 和下一阶段解决约束的交接都明确后写入。
 

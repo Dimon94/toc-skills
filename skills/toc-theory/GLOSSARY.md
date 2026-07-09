@@ -15,7 +15,7 @@ Use these explanations before or instead of jargon when the reader may not know 
 - Logic mode: whether an arrow is necessity or sufficiency, which controls the wording and reservation questions.
 - Hypothesis board: the one table of candidate causes showing how far each can currently be trusted.
 - Case file: `CASE.md`, the compact fact and current-thinking source for one case.
-- Current-state map: `data.json` rendered by the global viewer at `~/.d-toc/viewer/index.html`, the settled current reality view for the current improvement cycle.
+- Current-state map: `views/data.json` rendered by the global viewer at `~/.d-toc/viewer/index.html`, the settled current reality view for the active case.
 - Thinking aid: a temporary diagram used to clarify reasoning and the next question; it is not a conclusion.
 
 ## Display Glossary

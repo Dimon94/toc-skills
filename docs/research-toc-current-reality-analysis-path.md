@@ -282,7 +282,7 @@ Each stage maps to one or more existing skills in the d-toc-kit suite.
   - One next question for the user
 - Record the current-state map path in `CASE.md` `Current`
 
-**Output**: Canonical current-state HTML map or explicit blocker
+**Output**: Canonical project-level current-state map data or explicit blocker
 
 **Gate**: The map is not final truth, but it is ready for the user to discuss "What to change to?"
 
