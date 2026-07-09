@@ -38,7 +38,8 @@ const requiredDocs = [
 const globalCaseLibAnchors = [
   "~/.d-toc/<slug>-<hash8>/",
   "PROJECT.md",
-  "data.json",
+  "ACTIVE_CASE",
+  "views/data.json",
   "schemaVersion",
 ];
 
@@ -46,6 +47,7 @@ const globalCaseLibAnchors = [
 const requiredSkillPhrases = {
   "toc-diagram": [
     "data.json",
+    "views/data.json",
     "schemaVersion",
     "~/.d-toc/",
     "collect",
@@ -58,15 +60,20 @@ const requiredSkillPhrases = {
   ],
   "toc-map": [
     "data.json",
+    "views/data.json",
     "~/.d-toc/",
     "views/index.html",
+    "ACTIVE_CASE",
     "schemaVersion",
   ],
   "toc-case-state": [
     "CASE.md",
     "DECISIONS/",
     "PROJECT.md",
-    "data.json",
+    "ACTIVE_CASE",
+    "views/data.json",
+    "Project status",
+    "Project stage",
     "~/.d-toc/",
     "scan",
   ],
@@ -75,11 +82,19 @@ const requiredSkillPhrases = {
     "answer_needed",
     "Current",
     "Hypothesis board",
+    "Route plan",
+    "Project status",
+    "Project stage",
+    "Project Entry Protocol",
+    "First-use route",
+    "Resume route",
+    "A/B/C/D",
     "Routing Table",
     "evidence-first",
     "option-backed",
   ],
   "toc-grill": [
+    "A/B/C/D",
     "evidence-first",
     "recommended",
     "consequence",
@@ -100,7 +115,16 @@ const requiredSkillPhrases = {
     "U-quadrant",
     "confirmation bias",
   ],
-  "toc-intake": ["UDE", "fact", "assumption"],
+  "toc-intake": [
+    "Project Snapshot",
+    "Personal goal",
+    "Project goal",
+    "Main bad results",
+    "Flow boundary",
+    "UDE",
+    "fact",
+    "assumption",
+  ],
   "toc-crt": ["Current Reality Tree", "UDE"],
   "toc-cloud": ["cloud", "assumption"],
   "toc-injection": ["injection", "assumption"],
@@ -193,6 +217,7 @@ function assertEqualArray(actual, expected, label) {
 function isSkippablePath(fullPath) {
   const rel = path.relative(root, fullPath);
   if (rel.startsWith(`docs${path.sep}adr${path.sep}`)) return true;
+  if (rel.startsWith(`docs${path.sep}toc-cases${path.sep}`)) return true;
   return false;
 }
 
