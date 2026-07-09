@@ -30,7 +30,7 @@ Use this skill as the suite's theory source. Keep case-specific facts out of it.
 - Do not call a candidate injection a solution until effect and negative-branch checks are done.
 - CRT output is a skeleton until reviewed or challenged.
 - Temporary thinking aids may be drawn to clarify the next question, but their files stay under `$TMPDIR/d-toc/<project-folder>/<case-id>/thinking-aids/`.
-- Generate `views/current-state.html` only when the goal, current or candidate constraint, main causality, key assumptions, and handoff to solution discussion are clear.
+- Write `data.json` only when the goal, current or candidate constraint, main causality, key assumptions, and handoff to solution discussion are clear; the global viewer renders it on demand.
 
 ## Key Terms
 

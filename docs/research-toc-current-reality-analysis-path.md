@@ -260,7 +260,7 @@ Each stage maps to one or more existing skills in the d-toc-kit suite.
 
 ### Stage 12: Final Current-State Map Readiness and Handoff
 
-**What happens**: Verify that the current-state map is trustworthy enough to hand off to solution/injection work, then generate the canonical `views/current-state.html`.
+**What happens**: Verify that the current-state map is trustworthy enough to hand off to solution/injection work, then write the canonical `data.json` (rendered on demand by the global viewer).
 
 **Skill**: `toc-diagram` (readiness check + rendering)
 
@@ -272,9 +272,9 @@ Each stage maps to one or more existing skills in the d-toc-kit suite.
   - Open blockers are named
   - Next stage is constraint-solution discussion
 - If any gate fails, generate only a temporary thinking aid under `$TMPDIR/d-toc/<project-folder>/<case-id>/thinking-aids/` and record the blocker
-- If readiness passes, generate `views/current-state.html` with:
+- If readiness passes, write `data.json` with:
   - Plain-language current read
-  - Mermaid diagram of the causal tree
+  - Causal graph with relative-positioned nodes
   - Evidence facts cited
   - Key assumptions listed
   - Hypothesis board showing rung status for each candidate cause
@@ -303,7 +303,7 @@ Each stage maps to one or more existing skills in the d-toc-kit suite.
 | 9. Fill placeholders | `toc-assumption`, `toc-grill` | `toc-ece` | Tested assumptions, resolved gaps |
 | 10. Vicious loops | `toc-crt` | `toc-assumption` | Feedback edges |
 | 11. Logic checks | `toc-reservation` | `toc-grill` | `R` (reservation) entries |
-| 12. Map readiness | `toc-diagram` | `toc-constraint` | `views/current-state.html` |
+| 12. Map readiness | `toc-diagram` | `toc-constraint` | `data.json` |
 
 ## Workflow Orchestration
 

@@ -15,7 +15,7 @@ Use these explanations before or instead of jargon when the reader may not know 
 - Logic mode: whether an arrow is necessity or sufficiency, which controls the wording and reservation questions.
 - Hypothesis board: the one table of candidate causes showing how far each can currently be trusted.
 - Case file: `CASE.md`, the compact fact and current-thinking source for one case.
-- Current-state map: `views/current-state.html`, the settled current reality view for the current improvement cycle.
+- Current-state map: `data.json` rendered by the global viewer at `~/.d-toc/viewer/index.html`, the settled current reality view for the current improvement cycle.
 - Thinking aid: a temporary diagram used to clarify reasoning and the next question; it is not a conclusion.
 
 ## Display Glossary
@@ -40,7 +40,7 @@ Use the user's working language for human-facing output. Keep ID prefixes stable
 | L | Logic | Necessity or sufficiency logic edge. | 逻辑边, 连接事实、影响和约束的必要或充分关系。 |
 | DGM | Diagram | Stored diagram view or diagram source. | 图表, 当前推理的图形化表达。 |
 | CASE | Case File | Single Markdown fact file for a TOC case. | 案例事实文件, 单个 Markdown 文件承载事实和当前推理。 |
-| Current State Map | Current State Map | Settled HTML map of the current reality for one improvement cycle. | 现状图, 当前改进轮次沉淀下来的单一 HTML 视图。 |
+| Current State Map | Current State Map | Settled map of the current reality for one improvement cycle, rendered on demand from `data.json`. | 现状图, 当前改进轮次沉淀下来的可视化视图, 由全局 viewer 按需从 `data.json` 渲染。 |
 | D' | D-prime | The action that conflicts with D in a cloud. | D 的对立行动, 冲突云里和 D 互斥的选择。 |
 | sufficiency logic | Sufficiency Logic | "If X, then Y." | 充分逻辑, 如果 X 那么 Y。 |
 | necessity logic | Necessity Logic | "To achieve A, we must have B." | 必要逻辑, 为了 A 必须 B。 |

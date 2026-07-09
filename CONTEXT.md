@@ -16,11 +16,11 @@ An ADR-like Markdown record under `DECISIONS/`, named with a stable `0001-topic.
 
 ### View
 
-A generated HTML page under `views/`. Temporary thinking views live outside the repo, while the canonical current-state map is saved in the repo after the case is ready to move from current-state diagnosis to constraint-solution discussion.
+A symlink under `views/index.html` that points to the global viewer at `~/.d-toc/viewer/index.html`. The viewer reads `data.json` from the case directory and renders it on demand; it is not a stored HTML file. Temporary thinking views live outside the repo under `$TMPDIR/d-toc/<project-folder>/<case-id>/thinking-aids/`.
 
 ### Current State Map
 
-The single canonical HTML view of the case's settled current reality for one improvement cycle. It is saved as `views/current-state.html` only when goal, constraint, main causality, key assumptions, and handoff to solution discussion are clear.
+The viewer-rendered visualization of the case's settled current reality for one improvement cycle. The data lives in `data.json` (schema `docs/data-json-schema.md`, version `"1.0"`) and is generated only when goal, constraint, main causality, key assumptions, and handoff to solution discussion are clear.
 
 ### Cycle
 

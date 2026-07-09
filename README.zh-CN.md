@@ -46,7 +46,7 @@ npx skills@latest add Dimon94/d-toc-kit
 6. 按清晰性、存在性、充分性顺序审查逻辑
 7. 当某个假设可被打破时，记录候选注入方案
 8. 信息不足时把临时草图放到仓库外，辅助思考和提问
-9. 现状充分明确后生成仓库内的 `views/current-state.html`
+9. 现状充分明确后写入 `data.json`；全局 viewer 按需渲染 `views/index.html` 软链
 
 ## Skill 组成
 
@@ -68,7 +68,7 @@ npx skills@latest add Dimon94/d-toc-kit
 - `toc-injection` - 记录打破已命名假设的候选注入方案。
 - `toc-assumption` - 提取和挑战因果边、必要边、冲突边背后的假设。
 - `toc-reservation` - 用 Categories of Legitimate Reservation 审查弱逻辑。
-- `toc-diagram` - 从真相源生成临时思考图或单一现状 HTML 图。
+- `toc-diagram` - 从真相源生成 `data.json`；全局 viewer 按需渲染。
 
 ## 案例真相源
 
@@ -78,15 +78,18 @@ npx skills@latest add Dimon94/d-toc-kit
 ~/.d-toc/<slug>-<hash8>/cases/<case-id>/
   PROJECT.md
   CASE.md
+  data.json
   DECISIONS/
   views/
-    current-state.html
+    index.html         # 软链到 ~/.d-toc/viewer/index.html
     archive/
 ```
 
 `CASE.md` 是事实和当前推理文件，包含 `Current`、`Source Material`、`Facts`、`Logic Under Test`、`Thinking Aids`、`Open Questions`。它不能变成聊天记录或时间流水账。`DECISIONS/` 使用 ADR 风格编号，但同一类决策后续更新同一个文件。
 
-临时思考草图放在 `$TMPDIR/d-toc/<project-folder>/<case-id>/thinking-aids/`，不进入仓库。仓库里的单一 HTML 现状图是 `views/current-state.html`，只在目标、当前/候选约束、主因果链、关键假设和下一阶段解决约束的交接都明确后生成。
+`data.json` 是结构化可视化数据（schema 见 `docs/data-json-schema.md`，版本 `"1.0"`），全局 viewer 通过 `views/index.html` 软链按需渲染。`data.json` 只在目标、当前/候选约束、主因果链、关键假设和下一阶段解决约束的交接都明确后写入。
+
+临时思考草图放在 `$TMPDIR/d-toc/<project-folder>/<case-id>/thinking-aids/`，不进入仓库。
 
 ## 当前范围
 

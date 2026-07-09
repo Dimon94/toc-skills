@@ -45,7 +45,7 @@ The main loop is:
 5. review logic in order: clarity, existence, then sufficiency
 6. record a candidate injection when it breaks a named assumption
 7. render temporary thinking aids outside the repo when they help the next question
-8. render `views/current-state.html` only when the current-state map is ready
+8. write `data.json` only when the current-state map is ready; the global viewer renders it on demand
 9. ask the next highest-leverage question with candidate answers, recommended first
 
 ## Skills
@@ -68,7 +68,7 @@ The main loop is:
 - `toc-injection` - records candidate injections that break named assumptions.
 - `toc-assumption` - extracts and challenges assumptions behind arrows and conflicts.
 - `toc-reservation` - applies Categories of Legitimate Reservation to weak logic.
-- `toc-diagram` - renders temporary thinking aids or the canonical current-state HTML map from stored case state.
+- `toc-diagram` - writes `data.json` for the canonical current-state map; the global viewer renders it on demand.
 
 ## Case Truth
 
@@ -78,15 +78,18 @@ Case truth is local and Markdown-first. The default shape is:
 ~/.d-toc/<slug>-<hash8>/cases/<case-id>/
   PROJECT.md
   CASE.md
+  data.json
   DECISIONS/
   views/
-    current-state.html
+    index.html         # symlink to ~/.d-toc/viewer/index.html
     archive/
 ```
 
 `CASE.md` is the fact and current-thinking file. It stores `Current`, `Source Material`, `Facts`, `Logic Under Test`, `Thinking Aids`, and `Open Questions`. It must not become a chat record or timeline journal. Decision files under `DECISIONS/` use ADR-style numbering and are updated by topic.
 
-Temporary thinking-aid diagrams live under `$TMPDIR/d-toc/<project-folder>/<case-id>/thinking-aids/`. The only repo HTML view is the canonical current-state map, `views/current-state.html`, generated after enough interrogation has clarified the goal, current or candidate constraint, main causality, key assumptions, and handoff to solution discussion.
+`data.json` is the structured visualization data (schema `docs/data-json-schema.md`, version `"1.0"`); the global viewer at `~/.d-toc/viewer/index.html` renders it on demand through the `views/index.html` symlink. `data.json` is written only after enough interrogation has clarified the goal, current or candidate constraint, main causality, key assumptions, and handoff to solution discussion.
+
+Temporary thinking-aid diagrams live under `$TMPDIR/d-toc/<project-folder>/<case-id>/thinking-aids/`.
 
 ## Current Scope
 
@@ -105,7 +108,7 @@ Included:
 - candidate injection records
 - reservation-based review
 - temporary thinking aids
-- canonical current-state HTML map
+- canonical current-state map (`data.json` rendered by the global viewer)
 
 Planned later:
 

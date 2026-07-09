@@ -39,7 +39,7 @@ Model-invoked skills:
 | Skill | Role |
 | --- | --- |
 | `toc-theory` | TOC / TP terms, tool selection rules, process gates, display vocabulary, and roadmap. |
-| `toc-case-state` | Read and update `CASE.md`, `DECISIONS/`, temp thinking-aid pointers, and `views/current-state.html`. |
+| `toc-case-state` | Read and update `CASE.md`, `DECISIONS/`, temp thinking-aid pointers, and `data.json`. |
 | `toc-intake` | Classify raw material into useful excerpts, observable facts, UDEs, judgments, actions, assumptions, and conflicts. |
 | `toc-ece` | Verify candidate causes on the effect-cause-effect ladder: conjecture, falsify, corroborate, confirm. |
 | `toc-grill` | Resolve open questions evidence-first; otherwise ask the user one option-backed question per turn. |
@@ -143,7 +143,7 @@ Rules:
 
 ### Current State Map
 
-`views/current-state.html` is the single canonical current-state view for one improvement cycle. It is generated only when all are true:
+`data.json` is the single canonical visualization source for one improvement cycle. The global viewer at `~/.d-toc/viewer/index.html` renders it on demand through `views/index.html` symlinks. `data.json` is generated only when all are true:
 
 - system goal is explicit
 - current or candidate constraint is explicit
@@ -152,7 +152,7 @@ Rules:
 - open blockers are named
 - the next stage is to discuss how to resolve the constraint
 
-Each cycle overwrites `views/current-state.html`. Archive copies under `views/archive/<cycle-id>-current-state.html` are created only when cycle comparison or learning evidence makes them useful.
+Each cycle overwrites `data.json`. Archive copies under `views/archive/<cycle-id>-data.json` are created only when cycle comparison or learning evidence makes them useful.
 
 ## V1 Flow
 
@@ -164,7 +164,7 @@ Each cycle overwrites `views/current-state.html`. Archive copies under `views/ar
 4. Keep candidate causes on the `toc-ece` ladder: U-quadrant conjecture, falsify, corroborate, then confirm; a confirmed cause ends that diagnosis branch.
 5. Resolve open questions evidence-first through `toc-grill`; save only reasoning-relevant answers into `CASE.md`.
 6. Record candidate injections only when they break a named assumption and have a negative-branch question.
-7. Generate `views/current-state.html` only when the current-state map readiness gate passes.
+7. Write `data.json` only when the current-state map readiness gate passes; the global viewer renders it on demand.
 8. Report with the fixed turn template - where we are, hypothesis board, this turn's moves with sources, plain-language current read - and end with one option-backed question.
 
 ## Grilling Rule

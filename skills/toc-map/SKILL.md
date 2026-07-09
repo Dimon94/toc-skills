@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # TOC Map
 
-Render the current TOC case as `data.json` and ensure the viewer symlink exists. The viewer (`viewer/index.html`) is a fixed frontend that reads `data.json` from the same directory.
+Render the current TOC case as `data.json` and ensure the viewer symlink exists. The viewer at `~/.d-toc/viewer/index.html` is a fixed frontend that reads `data.json` from the case directory (`~/.d-toc/<slug>-<hash8>/cases/<case-id>/`).
 
 ## Process
 

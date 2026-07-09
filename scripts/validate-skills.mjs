@@ -26,29 +26,88 @@ const requiredDocs = [
   "docs/toc-suite/LOGIC_CHECKS.md",
   "docs/toc-suite/ROADMAP.md",
   "docs/toc-suite/TEST_SCENARIOS.md",
+  "docs/data-json-schema.md",
   "docs/adr/0001-current-state-map-and-html-views.md",
   "docs/adr/0002-thinking-aid-diagrams-and-immediate-case-truth.md",
   "docs/adr/0003-context-and-adr-shaped-case-truth.md",
   "docs/adr/0004-ece-ladder-and-dialogue-first-grilling.md",
   "docs/adr/0005-context-discipline-for-the-skill-mesh.md",
 ];
+
+// Global case library anchors (per #16 + #10 Resolution)
+const globalCaseLibAnchors = [
+  "~/.d-toc/<slug>-<hash8>/",
+  "PROJECT.md",
+  "data.json",
+  "schemaVersion",
+];
+
+// Required phrases per skill, aligned with JSON output architecture (post-pivot)
 const requiredSkillPhrases = {
   "toc-diagram": [
-    "evidence facts",
-    "key assumptions",
-    "open reservations",
-    "Why this is not final",
-    "views/current-state.html",
-    "$TMPDIR/d-toc-kit/<case-id>/thinking-aids/",
+    "data.json",
+    "schemaVersion",
+    "~/.d-toc/",
+    "collect",
+    "check-table",
+    "classification-board",
+    "crt-graph",
+    "ece-branch",
+    "pipeline",
+    "relative coordinates",
   ],
-  "toc-map": ["views/current-state.html", "$TMPDIR/d-toc-kit/<case-id>/thinking-aids/", "readiness status"],
-  "toc-case-state": ["CASE.md", "DECISIONS/", "views/current-state.html", "chat record"],
-  "toc-thinking": ["plain-language current read", "answer_needed", "Current", "Hypothesis board", "Routing Table"],
-  "toc-theory": ["Human Display Rules", "the current point most limiting progress", "current-state map"],
+  "toc-map": [
+    "data.json",
+    "~/.d-toc/",
+    "views/index.html",
+    "schemaVersion",
+  ],
+  "toc-case-state": [
+    "CASE.md",
+    "DECISIONS/",
+    "PROJECT.md",
+    "data.json",
+    "~/.d-toc/",
+    "scan",
+  ],
+  "toc-thinking": [
+    "plain-language current read",
+    "answer_needed",
+    "Current",
+    "Hypothesis board",
+    "Routing Table",
+    "evidence-first",
+    "option-backed",
+  ],
+  "toc-grill": [
+    "evidence-first",
+    "recommended",
+    "consequence",
+    "one question",
+    "answer_needed",
+    "recommended",
+  ],
+  "toc-theory": [
+    "Human Display Rules",
+    "the current point most limiting progress",
+    "current-state map",
+  ],
   "toc-reservation": ["Layer 1", "Layer 2", "Layer 3"],
-  "toc-ece": ["falsification", "co-effect", "removal test", "U-quadrant", "confirmation bias"],
-  "toc-grill": ["evidence-first", "recommended", "consequence", "one question"],
+  "toc-ece": [
+    "falsification",
+    "co-effect",
+    "removal test",
+    "U-quadrant",
+    "confirmation bias",
+  ],
+  "toc-intake": ["UDE", "fact", "assumption"],
+  "toc-crt": ["Current Reality Tree", "UDE"],
+  "toc-cloud": ["cloud", "assumption"],
+  "toc-injection": ["injection", "assumption"],
+  "toc-constraint": ["constraint", "system goal"],
+  "toc-assumption": ["assumption", "edge"],
 };
+
 const localUserPath = ["/Users", "dimon"].join("/");
 const sourceProjectPath = [["003", "AI"].join(""), ["ai", "learn"].join("-")].join("/");
 const oldRepoName = ["constraint", "clarity"].join("-");
@@ -59,15 +118,8 @@ const forbiddenPatterns = [
   new RegExp(oldRepoName, "i"),
   new RegExp(oldDisplayName),
 ];
-const contractFiles = [
-  "README.md",
-  "README.zh-CN.md",
-  "CONTEXT.md",
-  "docs/toc-skill-suite-design.md",
-  "docs/research-toc-diagram-readiness-gates.md",
-  "docs/toc-suite/ROADMAP.md",
-  ...expectedSkills.map((skill) => `skills/${skill}/SKILL.md`),
-];
+
+// Old case-truth contract phrases that must not appear in any contract file
 const forbiddenOldCaseContract = [
   "case atlas",
   "Case Atlas",
@@ -83,6 +135,25 @@ const forbiddenOldCaseContract = [
   "views/current.html",
   "Current Focus",
   "persistent HTML views",
+];
+
+// Files subject to the old-case-contract scan
+const contractFiles = [
+  "README.md",
+  "README.zh-CN.md",
+  "CONTEXT.md",
+  "docs/toc-skill-suite-design.md",
+  "docs/research-toc-diagram-readiness-gates.md",
+  "docs/toc-suite/ROADMAP.md",
+  ...expectedSkills.map((skill) => `skills/${skill}/SKILL.md`),
+];
+
+// Old path anchors that must not appear in any contract file
+const forbiddenOldPaths = [
+  "docs/toc-cases/",
+  "$TMPDIR/d-toc-kit/",
+  "d-toc-kit/<case-id>/thinking-aids/",
+  "views/current-state.html",
 ];
 
 const errors = [];
@@ -117,6 +188,12 @@ function assertEqualArray(actual, expected, label) {
   if (actualText !== expectedText) {
     errors.push(`${label} mismatch\nexpected:\n${expectedText}\nactual:\n${actualText}`);
   }
+}
+
+function isSkippablePath(fullPath) {
+  const rel = path.relative(root, fullPath);
+  if (rel.startsWith(`docs${path.sep}adr${path.sep}`)) return true;
+  return false;
 }
 
 const skillsDir = path.join(root, "skills");
@@ -191,15 +268,24 @@ for (const relativePath of contractFiles) {
       errors.push(`${relativePath}: contains old case-truth contract phrase ${phrase}`);
     }
   }
+  for (const oldPath of forbiddenOldPaths) {
+    if (text.includes(oldPath)) {
+      errors.push(`${relativePath}: contains old path anchor ${oldPath}`);
+    }
+  }
 }
 
 for (const relativeFile of fs.readdirSync(root, { recursive: true, withFileTypes: true })) {
   if (!relativeFile.isFile()) continue;
   const fullPath = path.join(relativeFile.parentPath ?? relativeFile.path, relativeFile.name);
-  if (fullPath.includes(`${path.sep}.git${path.sep}`) || fullPath.includes(`${path.sep}node_modules${path.sep}`)) {
+  // Skip .git file at root and .git/ directory contents (worktree hygiene)
+  if (fullPath.endsWith(`${path.sep}.git`) || fullPath.includes(`${path.sep}.git${path.sep}`)) {
     continue;
   }
-  if (fullPath.includes(`${path.sep}docs${path.sep}toc-cases${path.sep}`)) {
+  if (fullPath.includes(`${path.sep}node_modules${path.sep}`)) {
+    continue;
+  }
+  if (isSkippablePath(fullPath)) {
     continue;
   }
   if (path.relative(root, fullPath) === "scripts/validate-skills.mjs") {
