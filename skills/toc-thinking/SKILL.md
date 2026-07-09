@@ -32,6 +32,17 @@ The loop's job is to walk the user to a systemic root cause they can read and tr
 | a cloud assumption ready to break | `toc-injection` |
 | a blocker one visual would unblock, or map readiness | `toc-diagram` |
 
+## 12-Stage Current-Reality Routing
+
+While the question is `what-to-change`, the suite runs a 12-stage current-reality analysis path defined in `docs/research-toc-current-reality-analysis-path.md`:
+
+1. **UDE collection** (stages 1-3): raw material intake, two-groups detection, cleanup.
+2. **Connection** (stages 4-6): classify into groups, easy causal edges, stitch with placeholders.
+3. **Convergence and loops** (stages 7-10): upward to negative result, downward to root causes, fill placeholders, mark vicious loops.
+4. **Verification and handoff** (stages 11-12): CLR logic checks, `data.json` readiness.
+
+The router maps each turn's read of `CASE.md` `Current` to the next stage that still needs work, then loads only the one skill that owns that stage. Each mixed stage (UDE detection, easy causal connection, placeholders, convergence, CLR checks) runs the evidence ladder first and only falls through to `toc-grill` when evidence is exhausted. `toc-grill` then asks exactly one option-backed question and stops.
+
 ## Diagnosis Spine
 
 While the TOC question is `what-to-change`, the effect-cause-effect ladder is the spine: results come from UDEs; candidate causes come from the U-quadrant scan, at least two in competition; falsify before corroborate; confirm by removal or action test; a confirmed cause ends that branch of diagnosis. The CRT structures how causes and UDEs relate; the ladder decides how far each cause can be trusted.
