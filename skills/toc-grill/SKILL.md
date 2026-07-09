@@ -27,9 +27,11 @@ When the user must answer, ask exactly one question per turn, then stop and wait
 question: plain language, at most one sentence of context
 why_this_matters: which blocker it clears or which logic it changes
 options:
-  - answer: recommended candidate answer first
+  A:
+    answer: recommended candidate answer first
     consequence: which HYP rung moves, which ASM flips, or which blocker clears
-  - answer: alternative candidate answer
+  B:
+    answer: alternative candidate answer
     consequence: what the case logic becomes instead
 recommended: which option and why, citing evidence when any exists
 answer_needed: what a sufficient answer looks like
@@ -39,10 +41,10 @@ blocks_diagram: yes | no
 
 Rules:
 
-- Offer 2 to 4 candidate answers, recommended first; every option carries its consequence for case logic.
+- Offer 2 to 4 candidate answers labeled A/B/C/D, recommended first; every option carries its consequence for case logic.
 - Options are candidate answers, not task menus; the user may always answer outside the options.
 - Keep the wording the move produced: falsify, corroborate, and confirm questions keep their ladder shape.
-- If the environment has a structured question tool, present the options through it; otherwise print a numbered list.
+- If the environment has a structured question tool, present A/B/C/D as option labels; otherwise print an A/B/C/D list.
 - Use the user's working language and no unexplained jargon.
 
 ## Recording

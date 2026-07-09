@@ -17,6 +17,22 @@ Turn raw material into case objects without over-analyzing it.
 6. Mark actions separately when they are proposed or already taken.
 7. Mark possible assumptions and conflicts as candidates, not confirmed truth.
 
+## Project Snapshot
+
+For a new or under-specified project, extract these fields evidence-first before asking the user:
+
+- Project description: what the project is.
+- Personal goal: what the user personally wants from the project.
+- Project goal: what success means for the project itself.
+- Project stage: idea, building, launched, growing, maintaining, or firefighting.
+- Current reality: what is actually happening now.
+- Main bad results: 1-3 repeated or important negative outcomes.
+- Evidence sources: data, logs, user feedback, failed examples, docs, screenshots, or code paths.
+- Flow boundary: the key input-to-output path the project depends on.
+- Conflict signal: two needs, choices, or actions that seem hard to satisfy together.
+
+Store found fields as facts or source-backed excerpts. Do not turn missing fields into a batch interview; return the single missing field that most blocks useful diagnosis.
+
 ## Classification
 
 - Fact: observable or checkable.
