@@ -85,13 +85,28 @@ async function init() {
 }
 
 function render() {
-  currentStage = caseData.rail.stages.find(s => s.viewing) || caseData.rail.stages[0];
+  if (!currentStage) {
+    currentStage = caseData.rail.stages.find(s => s.viewing) || caseData.rail.stages[0];
+  }
+  // Sync the viewing flag in data so visual state matches active selection
+  caseData.rail.stages.forEach(s => { s.viewing = (s.id === currentStage.id); });
   document.getElementById('app-root').innerHTML = `
     ${renderRail()}
     ${renderMain()}
     ${renderDetailPanel()}
   `;
+  attachRailHandlers();
   attachNodeClickHandlers();
+}
+
+function attachRailHandlers() {
+  document.querySelectorAll('[data-stage-id]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      switchStage(btn.dataset.stageId);
+    });
+  });
 }
 
 function renderRail() {
@@ -139,7 +154,7 @@ function renderRail() {
 
 function renderRailButton(stage) {
   const cls = stage.viewing ? 'viewing' : stage.status;
-  return `<button onclick="switchStage('${stage.id}')" id="btn-${stage.id}" class="rail-node ${cls} border-2 rounded-full px-3 py-1.5 text-xs">${stage.label}</button>`;
+  return `<button type="button" data-stage-id="${stage.id}" id="btn-${stage.id}" class="rail-node ${cls} border-2 rounded-full px-3 py-1.5 text-xs">${stage.label}</button>`;
 }
 
 function renderRailConnector(stage) {
