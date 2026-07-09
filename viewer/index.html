@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>TOC 当前现实视图 - 模板目录</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    .rail-node { transition: all 0.2s; cursor: pointer; }
+    .rail-node.done { background: #dcfce7; border-color: #16a34a; color: #166534; }
+    .rail-node.active { background: #dbeafe; border-color: #2563eb; color: #1e40af; font-weight: 600; box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
+    .rail-node.locked { background: #f1f5f9; border-color: #cbd5e1; color: #94a3b8; }
+    .rail-node.viewing { background: #ede9fe; border-color: #7c3aed; color: #5b21b6; font-weight: 600; box-shadow: 0 0 0 3px rgba(124,58,237,0.15); }
+    .rail-connector { height: 2px; flex: 1; min-width: 12px; }
+    .rail-connector.done { background: #16a34a; }
+    .rail-connector.active { background: #2563eb; }
+    .rail-connector.pending { background: #cbd5e1; }
+    .phase-group { border: 2px dashed #93c5fd; border-radius: 1rem; padding: 0.5rem 0.75rem; background: rgba(219,234,254,0.15); position: relative; }
+    .snapshot-view { display: none; }
+    .snapshot-view.active { display: block; }
+    .graph-canvas { position: relative; min-height: 520px; background: #fafaf9; border: 1px solid #e7e5e4; border-radius: 0.75rem; overflow: hidden; }
+    .g-node { position: absolute; border-radius: 0.5rem; padding: 0.5rem 0.75rem; text-align: center; cursor: pointer; transition: all 0.2s; min-width: 120px; }
+    .g-node:hover { transform: scale(1.05); z-index: 10; }
+    .g-node.ude { background: #fff; border: 2px solid #475569; }
+    .g-node.ude.checked { border-color: #16a34a; }
+    .g-node.ude.attention { border-color: #d97706; box-shadow: 0 0 0 3px rgba(217,119,6,0.15); }
+    .g-node.intermediate { background: #f8fafc; border: 2px solid #94a3b8; }
+    .g-node.placeholder { background: #f8fafc; border: 2px dashed #cbd5e1; color: #64748b; font-style: italic; }
+    .g-node.core-problem { background: #fef2f2; border: 3px solid #b91c1c; font-weight: 600; }
+    .g-node.and-gate { background: #fff; border: 2px solid #475569; border-radius: 999px; padding: 2px 10px; font-weight: 700; }
+    .node-status { position: absolute; top: -8px; right: -8px; font-size: 0.6rem; padding: 1px 5px; border-radius: 999px; font-weight: 600; }
+    .node-status.s-checking { background: #dbeafe; color: #1e40af; }
+    .node-status.s-classified { background: #e0e7ff; color: #3730a3; }
+    .node-status.s-connected { background: #dcfce7; color: #166534; }
+    .node-status.s-stitched { background: #d1fae5; color: #065f46; }
+    .node-status.s-verified { background: #fef3c7; color: #92400e; }
+    .node-status.s-final { background: #dcfce7; color: #166534; border: 1px solid #16a34a; }
+    .and-pill { background: #fff; border: 2px solid #475569; border-radius: 999px; padding: 2px 10px; font-size: 0.7rem; font-weight: 700; position: absolute; }
+    .feedback-label { background: #fef2f2; border: 1px solid #fca5a5; border-radius: 0.25rem; padding: 1px 6px; font-size: 0.6rem; color: #991b1b; position: absolute; }
+    .clr-badge { position: absolute; font-size: 0.6rem; padding: 1px 5px; border-radius: 0.25rem; white-space: nowrap; }
+    .clr-badge.sufficient { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .clr-badge.insufficient { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .clr-badge.jump { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .dotted-group { border: 2px dashed #94a3b8; border-radius: 0.75rem; padding: 1rem; }
+    .placeholder-box { border: 2px dashed #cbd5e1; background: #f8fafc; color: #64748b; font-style: italic; }
+    .detail-panel { position: fixed; right: 0; top: 0; height: 100vh; width: 360px; background: white; border-left: 1px solid #e2e8f0; box-shadow: -4px 0 12px rgba(0,0,0,0.05); z-index: 100; transform: translateX(100%); transition: transform 0.3s; overflow-y: auto; }
+    .detail-panel.open { transform: translateX(0); }
+    .viewing-banner { background: #ede9fe; border: 1px solid #c4b5fd; border-radius: 0.5rem; padding: 0.5rem 1rem; }
+  </style>
+</head>
+<body class="bg-stone-50 text-slate-900">
+<div id="app-root">加载中...</div>
+<script>
+// ============================================================
+// Viewer: 固定前端 + 动态 data.json (schema v1.0)
+// ============================================================
+
+let caseData = null;
+let currentStage = null;
+
+async function init() {
+  try {
+    const response = await fetch('./data.json');
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    caseData = await response.json();
+
+    if (caseData.schemaVersion !== '1.0') {
+      document.getElementById('app-root').innerHTML =
+        `<div class="p-8 text-center"><div class="bg-red-100 border border-red-300 text-red-800 rounded-lg p-6 max-w-2xl mx-auto">
+          <h2 class="text-xl font-bold mb-2">Schema version mismatch</h2>
+          <p>Current viewer: 1.0</p>
+          <p>Data version: ${caseData.schemaVersion}</p>
+        </div></div>`;
+      return;
+    }
+
+    render();
+  } catch (err) {
+    document.getElementById('app-root').innerHTML =
+      `<div class="p-8 text-center"><div class="bg-red-100 border border-red-300 text-red-800 rounded-lg p-6 max-w-2xl mx-auto">
+        <h2 class="text-xl font-bold mb-2">Failed to load data.json</h2>
+        <p>${err.message}</p>
+      </div></div>`;
+  }
+}
+
+function render() {
+  currentStage = caseData.rail.stages.find(s => s.viewing) || caseData.rail.stages[0];
+  document.getElementById('app-root').innerHTML = `
+    ${renderRail()}
+    ${renderMain()}
+    ${renderDetailPanel()}
+  `;
+  attachNodeClickHandlers();
+}
+
+function renderRail() {
+  const stages = caseData.rail.stages;
+  const phaseGroups = caseData.rail.phaseGroups || [];
+
+  // Group stages
+  const groupedIds = new Set();
+  phaseGroups.forEach(g => g.stageIds.forEach(id => groupedIds.add(id)));
+
+  let html = `<nav class="sticky top-0 z-50 bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-6 py-4">
+      <p class="text-xs text-slate-400 uppercase tracking-wider mb-3 font-medium">TOC 当前现实分析 · 视图 / Current Reality Viewer</p>
+      <div class="flex items-center gap-1 flex-wrap">`;
+
+  let i = 0;
+  while (i < stages.length) {
+    const s = stages[i];
+    if (phaseGroups.some(g => g.stageIds[0] === s.id)) {
+      const group = phaseGroups.find(g => g.stageIds[0] === s.id);
+      html += `<div class="phase-group flex items-center gap-1">`;
+      html += `<span class="text-[10px] text-blue-500 font-medium absolute -top-3 left-3">${group.label}</span>`;
+      group.stageIds.forEach((id, idx) => {
+        const stage = stages.find(x => x.id === id);
+        if (!stage) return;
+        html += renderRailButton(stage);
+        if (idx < group.stageIds.length - 1) {
+          html += renderRailConnector(stage);
+        }
+      });
+      html += `</div>`;
+      i += group.stageIds.length;
+    } else {
+      html += renderRailButton(s);
+      if (i < stages.length - 1) {
+        html += renderRailConnector(s);
+      }
+      i++;
+    }
+  }
+
+  html += `</div></div></nav>`;
+  return html;
+}
+
+function renderRailButton(stage) {
+  const cls = stage.viewing ? 'viewing' : stage.status;
+  return `<button onclick="switchStage('${stage.id}')" id="btn-${stage.id}" class="rail-node ${cls} border-2 rounded-full px-3 py-1.5 text-xs">${stage.label}</button>`;
+}
+
+function renderRailConnector(stage) {
+  return `<div class="rail-connector ${stage.status}"></div>`;
+}
+
+function renderMain() {
+  const stage = caseData.rail.stages.find(s => s.id === currentStage.id);
+  const snapshot = caseData.snapshots[stage.id];
+  const meta = caseData.meta;
+
+  return `<main class="max-w-6xl mx-auto px-6 py-8">
+    <div class="mb-4">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded text-sm font-medium ${meta.status === 'final' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${meta.status}</span>
+        <h1 class="text-lg font-semibold text-slate-800">${meta.title}</h1>
+      </div>
+      <p class="text-xs text-slate-500">${meta.statusReason} · ${meta.updatedAt}</p>
+    </div>
+    ${renderSnapshot(stage.id, snapshot)}
+  </main>`;
+}
+
+function renderSnapshot(stageId, snapshot) {
+  if (!snapshot) {
+    return `<div class="bg-white rounded-lg border border-slate-200 p-6 text-slate-500 text-sm">此阶段暂无快照数据</div>`;
+  }
+  switch (snapshot.type) {
+    case 'collect': return renderCollect(snapshot);
+    case 'check-table': return renderCheckTable(snapshot);
+    case 'classification-board': return renderClassificationBoard(snapshot);
+    case 'crt-graph': return renderCrtGraph(snapshot);
+    case 'pipeline': return renderPipeline(snapshot);
+    case 'ece-branch': return renderEceBranch(snapshot);
+    default: return `<div class="bg-white rounded-lg border border-slate-200 p-6 text-slate-500">Unknown template: ${snapshot.type}</div>`;
+  }
+}
+
+function renderCollect(snap) {
+  let html = `<div class="snapshot-view active"><div class="bg-white rounded-lg border border-slate-200 p-6">
+    <p class="text-sm text-slate-600 mb-4">${snap.description}</p><div class="space-y-2">`;
+  snap.items.forEach(item => {
+    if (item.eliminated) {
+      html += `<div class="flex items-center gap-3 p-3 bg-red-50 rounded border border-red-200">
+        <span class="font-mono text-xs text-red-400">${item.id}</span>
+        <span class="text-sm text-red-700 line-through">${item.text}</span>
+        <span class="text-xs text-red-500 ml-auto">← ${item.reason}</span>
+      </div>`;
+    } else {
+      html += `<div class="flex items-center gap-3 p-3 bg-stone-50 rounded border border-slate-200">
+        <span class="font-mono text-xs text-slate-400">${item.id}</span>
+        <span class="text-sm">${item.text}</span>
+      </div>`;
+    }
+  });
+  html += `</div></div></div>`;
+  return html;
+}
+
+function renderCheckTable(snap) {
+  let html = `<div class="snapshot-view active"><div class="bg-white rounded-lg border border-slate-200 p-6">
+    <div class="overflow-x-auto"><table class="w-full border-collapse text-sm"><thead><tr class="border-b-2 border-slate-300">`;
+  snap.columns.forEach(col => {
+    html += `<th class="bg-slate-50 px-4 py-3 text-left font-semibold text-slate-700 border border-slate-200">${col}</th>`;
+  });
+  html += `</tr></thead><tbody>`;
+  snap.rows.forEach((row, idx) => {
+    const bg = idx % 2 === 1 ? 'bg-stone-50' : '';
+    const badgeColor = row.result === 'pass' ? 'bg-emerald-100 text-emerald-800' :
+                       row.result === 'eliminated' ? 'bg-red-100 text-red-800' :
+                       'bg-amber-100 text-amber-800';
+    const badgeText = row.result === 'pass' ? '通过' :
+                      row.result === 'eliminated' ? '淘汰' : '待定';
+    html += `<tr class="${bg}">
+      <td class="px-4 py-3 border border-slate-200 font-mono text-xs text-slate-500">${row.id}</td>
+      <td class="px-4 py-3 border border-slate-200">${row.statement}</td>
+      <td class="px-4 py-3 border border-slate-200 text-slate-600">${row.keyCheck}</td>
+      <td class="px-4 py-3 border border-slate-200 text-slate-600">${row.statementCheck}</td>
+      <td class="px-4 py-3 border border-slate-200 text-center"><span class="px-2.5 py-0.5 ${badgeColor} rounded text-xs font-medium">${badgeText}</span></td>
+    </tr>`;
+  });
+  html += `</tbody></table></div></div></div>`;
+  return html;
+}
+
+function renderClassificationBoard(snap) {
+  let html = `<div class="snapshot-view active"><div class="bg-white rounded-lg border border-slate-200 p-6">
+    <div class="grid grid-cols-3 gap-4">`;
+  snap.categories.forEach(cat => {
+    html += `<div class="dotted-group">
+      <p class="text-xs text-slate-500 font-medium uppercase tracking-wider mb-3">${cat.label}</p>
+      <div class="space-y-2">`;
+    cat.items.forEach(item => {
+      html += `<div class="bg-white border border-slate-300 rounded-md px-3 py-2 text-sm">
+        <span class="text-xs font-mono text-slate-400">${item.id}</span>
+        <p class="text-slate-800">${item.shortText}</p>
+      </div>`;
+    });
+    html += `</div></div>`;
+  });
+  html += `</div></div></div>`;
+  return html;
+}
+
+function renderCrtGraph(snap) {
+  let html = `<div class="snapshot-view active"><div class="graph-canvas">`;
+
+  // SVG arrows
+  html += `<svg class="absolute inset-0 w-full h-full" style="z-index:1; pointer-events:none;">
+    <defs>
+      <marker id="ah-${snap.type}" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#475569"/></marker>
+      <marker id="ahd-${snap.type}" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#94a3b8"/></marker>
+    </defs>`;
+
+  // We'll resolve node positions in pixels after render via JS. For now, place markers with placeholder coordinates.
+  // To compute pixel positions we need canvas dimensions; use a hidden rehydration step.
+  snap.edges.forEach((edge, idx) => {
+    const fromPos = snap.nodes.find(n => n.id === edge.from);
+    const toPos = snap.nodes.find(n => n.id === edge.to);
+    if (!fromPos || !toPos) return;
+    // Use 0-based placeholder; we re-compute in applyGraphLayout()
+    html += `<line data-edge-idx="${idx}" data-from="${edge.from}" data-to="${edge.to}" stroke="${edge.style === 'dashed' ? '#94a3b8' : '#475569'}" stroke-width="${edge.style === 'dashed' ? '2' : '2.5'}" ${edge.style === 'dashed' ? 'stroke-dasharray="6,3" ' : ''}marker-end="url(#ah${edge.style === 'dashed' ? 'd' : ''}-${snap.type})"/>`;
+  });
+  html += `</svg>`;
+
+  // Nodes
+  snap.nodes.forEach(node => {
+    const classes = ['g-node', node.nodeType];
+    if (node.status === 'connected' || node.status === 'stitched' || node.status === 'verified' || node.status === 'final') {
+      classes.push('checked');
+    }
+    if (node.attention) classes.push('attention');
+    const statusText = {
+      'connected': '已连接',
+      'stitched': '已拼接',
+      'verified': '已验证',
+      'final': '已定稿',
+      'classified': '已分类'
+    }[node.status] || node.status;
+    const statusClass = `s-${node.status}`;
+
+    html += `<div data-node-id="${node.id}" data-pos-x="${node.position.x}" data-pos-y="${node.position.y}" class="${classes.join(' ')}" onclick="${node.status !== 'placeholder' ? `openDetail('${node.id}')` : ''}">
+      <span class="node-status ${statusClass}">${statusText}</span>
+      <span class="text-xs font-mono text-slate-400 block">${node.id}</span>
+      <span class="text-sm">${node.text}</span>
+    </div>`;
+  });
+
+  // Annotations
+  (snap.annotations || []).forEach(ann => {
+    const text = ann.text;
+    const cls = ann.type === 'clr-badge' ? `clr-badge ${ann.badgeType || ''}` :
+                ann.type === 'feedback-loop' ? 'feedback-label' : '';
+    html += `<div data-pos-x="${ann.position.x}" data-pos-y="${ann.position.y}" class="${cls}" style="z-index:3;">${text}</div>`;
+  });
+
+  html += `</div></div>`;
+
+  // Defer layout to next frame
+  setTimeout(() => applyGraphLayout(snap), 0);
+
+  return html;
+}
+
+function renderPipeline(snap) {
+  let html = `<div class="snapshot-view active"><div class="bg-white rounded-lg border border-slate-200 p-6">
+    <div class="flex items-center gap-2">`;
+  snap.stages.forEach((stage, idx) => {
+    const cls = stage.status === 'active' ? 'bg-blue-100 text-blue-800 font-semibold border-blue-300' :
+                stage.status === 'locked' ? 'bg-slate-100 text-slate-500 border-slate-300' :
+                'bg-emerald-100 text-emerald-800 border-emerald-300';
+    html += `<div class="px-4 py-3 rounded-lg border-2 ${cls} text-center min-w-[120px]">
+      <p class="text-sm font-medium">${stage.label}</p>
+      <p class="text-xs mt-1">${stage.status}</p>
+    </div>`;
+    if (idx < snap.stages.length - 1) {
+      html += `<div class="flex-1 h-1 ${stage.status === 'locked' ? 'bg-slate-200' : 'bg-emerald-300'}"></div>`;
+    }
+  });
+  html += `</div></div></div>`;
+  return html;
+}
+
+function renderEceBranch(snap) {
+  const c = snap.cloud;
+  let html = `<div class="snapshot-view active"><div class="bg-white rounded-lg border border-slate-200 p-6">
+    <h3 class="text-center font-semibold text-slate-800 mb-4">蒸发云分析</h3>
+    <div class="text-center mb-6"><div class="inline-block bg-blue-100 border-2 border-blue-400 rounded-lg px-4 py-2">
+      <p class="text-xs text-slate-500">A 目标</p>
+      <p class="font-medium">${c.objective.text}</p>
+    </div></div>
+    <div class="grid grid-cols-2 gap-4 mb-6">`;
+  c.needs.forEach(need => {
+    const cls = need.want.id === c.conflict.d ? 'border-red-300' : 'border-blue-300';
+    html += `<div class="border-2 ${cls} rounded-lg p-3">
+      <p class="text-xs text-slate-500">${need.id} 必要</p>
+      <p class="text-sm font-medium">${need.text}</p>
+      <p class="text-xs text-slate-500 mt-2">${need.want.id} 想要</p>
+      <p class="text-sm">${need.want.text}</p>
+    </div>`;
+  });
+  html += `</div>`;
+  if (snap.injections && snap.injections.length) {
+    html += `<div class="border-t pt-3"><p class="text-xs font-medium text-slate-500 mb-2">候选注入</p>`;
+    snap.injections.forEach(inj => {
+      html += `<div class="bg-emerald-50 border border-emerald-200 rounded p-2 mb-2">
+        <p class="text-sm"><span class="font-mono text-xs text-emerald-600">${inj.id}</span> · ${inj.text}</p>
+        <p class="text-xs text-slate-500">打破: ${inj.breaks}</p>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+  html += `</div></div>`;
+  return html;
+}
+
+function applyGraphLayout(snap) {
+  const canvas = document.querySelector('.graph-canvas');
+  if (!canvas) return;
+  const rect = canvas.getBoundingClientRect();
+  const width = rect.width || 800;
+  const height = rect.height || 520;
+
+  // Position nodes
+  document.querySelectorAll('[data-pos-x]').forEach(el => {
+    const x = parseFloat(el.dataset.posX);
+    const y = parseFloat(el.dataset.posY);
+    el.style.left = (x * width) + 'px';
+    el.style.top = (y * height) + 'px';
+    el.style.position = 'absolute';
+  });
+
+  // Position edges (resolve node positions to pixels)
+  // This requires getting the actual rendered positions of nodes after layout
+  const nodeMap = {};
+  document.querySelectorAll('[data-node-id]').forEach(el => {
+    nodeMap[el.dataset.nodeId] = { el: el, x: parseFloat(el.dataset.posX) * width, y: parseFloat(el.dataset.posY) * height };
+  });
+
+  document.querySelectorAll('[data-edge-idx]').forEach(line => {
+    const from = nodeMap[line.dataset.from];
+    const to = nodeMap[line.dataset.to];
+    if (!from || !to) return;
+    // Approximate: use node center
+    const fromW = from.el.offsetWidth / 2;
+    const fromH = from.el.offsetHeight / 2;
+    const toW = to.el.offsetWidth / 2;
+    const toH = to.el.offsetHeight / 2;
+    line.setAttribute('x1', (from.x + fromW) + '');
+    line.setAttribute('y1', (from.y + fromH) + '');
+    line.setAttribute('x2', (to.x + toW) + '');
+    line.setAttribute('y2', (to.y + toH) + '');
+  });
+}
+
+function renderDetailPanel() {
+  return `<div id="detail-panel" class="detail-panel">
+    <div class="p-4 border-b flex items-center justify-between">
+      <h3 id="detail-title" class="font-semibold"></h3>
+      <button onclick="closeDetail()" class="text-slate-400 hover:text-slate-600">×</button>
+    </div>
+    <div id="detail-content" class="p-4 text-sm"></div>
+  </div>`;
+}
+
+// Simple detail: read from data.json + add generic content
+const nodeInfo = {
+  // Minimal placeholder details per node type
+};
+function attachNodeClickHandlers() {
+  // Handlers already inline via onclick
+}
+
+function switchStage(stageId) {
+  const stage = caseData.rail.stages.find(s => s.id === stageId);
+  if (!stage) return;
+  currentStage = stage;
+  render();
+}
+
+function openDetail(nodeId) {
+  const node = findNodeById(nodeId);
+  const panel = document.getElementById('detail-panel');
+  const title = document.getElementById('detail-title');
+  const content = document.getElementById('detail-content');
+  if (!node) return closeDetail();
+  title.textContent = node.id;
+  content.innerHTML = `
+    <div class="space-y-2">
+      <div><p class="text-xs text-slate-500">文本</p><p>${node.text}</p></div>
+      <div><p class="text-xs text-slate-500">类型</p><p>${node.nodeType}</p></div>
+      <div><p class="text-xs text-slate-500">状态</p><p>${node.status}</p></div>
+      ${node.attention ? '<div class="p-2 bg-amber-50 border border-amber-200 rounded"><p class="text-xs text-amber-800">⚠️ 需要关注</p></div>' : ''}
+    </div>`;
+  panel.classList.add('open');
+}
+
+function findNodeById(id) {
+  for (const stageId in caseData.snapshots) {
+    const snap = caseData.snapshots[stageId];
+    if (snap && snap.nodes) {
+      const found = snap.nodes.find(n => n.id === id);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
+function closeDetail() {
+  const panel = document.getElementById('detail-panel');
+  if (panel) panel.classList.remove('open');
+}
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('[data-node-id]') && !e.target.closest('#detail-panel')) closeDetail();
+});
+
+init();
+</script>
+</body>
+</html>
