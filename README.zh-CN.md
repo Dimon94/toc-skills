@@ -6,6 +6,8 @@ D-TOC Kit 用来帮助 Agent 持续拷问项目细节、沉淀当前真相、分
 
 命名里保留 `D-` 作为品牌前缀，保留 `TOC` 作为传播和搜索关键词，`Kit` 表达这是一个可以组合使用的套件。
 
+当前架构：`toc-thinking` 会把 **What to change?** 阶段路由到 12 阶段现状分析路径。案例真相仍然以 `~/.d-toc/` 下的 Markdown 为主，`toc-diagram` 只写带 schema 版本的 `data.json`，固定的全局 viewer 按需渲染这些 JSON 数据。
+
 ## 安装
 
 Codex 风格 skill 目录可手动安装：
@@ -38,22 +40,24 @@ npx skills@latest add Dimon94/d-toc-kit
 
 第一版流程：
 
-1. 证据优先：能从案例、对话和项目里查到的答案不再问用户
-2. 每轮只问一个问题，并附带推荐答案和备选项，每个选项都注明会如何改变案例逻辑
-3. 把事实、候选原因、假设、影响、冲突、决策沉淀到一个本地 `CASE.md`
-4. 用果因果阶梯验证候选原因：先证伪、再证实、后确认，已确认的真因结束该分支的追问
-5. 分析现状树、候选约束、隐藏假设和冲突云
-6. 按清晰性、存在性、充分性顺序审查逻辑
-7. 当某个假设可被打破时，记录候选注入方案
-8. 信息不足时把临时草图放到仓库外，辅助思考和提问
-9. 现状充分明确后写入 `data.json`；全局 viewer 按需渲染 `views/index.html` 软链
+1. 读取或创建本地案例，并明确当前 TOC 问题
+2. 处于 **What to change?** 时，按 12 阶段路径推进：收集、清理、分类、连接、拼接、收敛、验证、交接
+3. 证据优先：能从案例、对话和项目里查到的答案不再问用户
+4. 每轮只问一个问题，并附带推荐答案和备选项，每个选项都注明会如何改变案例逻辑
+5. 把事实、候选原因、假设、影响、冲突、决策沉淀到一个本地 `CASE.md`
+6. 用果因果阶梯验证候选原因：先证伪、再证实、后确认，已确认的真因结束该分支的追问
+7. 分析现状树、候选约束、隐藏假设和冲突云
+8. 按清晰性、存在性、充分性顺序审查逻辑
+9. 当某个假设可被打破时，记录候选注入方案
+10. 写入部分或完整的 `data.json`；全局 viewer 渲染已有快照
+11. 用推荐优先的候选答案，提出下一条最能推进案例的问题
 
 ## Skill 组成
 
 人类入口：
 
 - `toc-thinking` - 主入口，负责持续推进一个 TOC 案例。
-- `toc-map` - 只绘制当前图，不重新做完整分析。
+- `toc-map` - 通过 `data.json` 和全局 viewer 生成当前图，不重新做完整分析。
 
 模型工具：
 
@@ -62,13 +66,13 @@ npx skills@latest add Dimon94/d-toc-kit
 - `toc-intake` - 把原始材料分类为事实、UDE、判断、假设、冲突。
 - `toc-ece` - 果因果阶梯：推测、证伪、证实、确认候选原因。
 - `toc-grill` - 证据优先解决开放问题，否则每轮向用户提出一个带推荐选项的问题。
-- `toc-crt` - 构建 Current Reality Tree 骨架。
+- `toc-crt` - 构建 Current Reality Tree 骨架，并负责连接、收敛、占位、循环阶段。
 - `toc-constraint` - 判断候选约束是否真的限制系统目标。
 - `toc-cloud` - 构建 Evaporating Cloud / Conflict Resolution Diagram。
 - `toc-injection` - 记录打破已命名假设的候选注入方案。
 - `toc-assumption` - 提取和挑战因果边、必要边、冲突边背后的假设。
 - `toc-reservation` - 用 Categories of Legitimate Reservation 审查弱逻辑。
-- `toc-diagram` - 从真相源生成 `data.json`；全局 viewer 按需渲染。
+- `toc-diagram` - 从真相源生成 `data.json`；全局 viewer 用 6 种模板和 7 阶段导航轨按需渲染。
 
 ## 案例真相源
 
@@ -87,7 +91,9 @@ npx skills@latest add Dimon94/d-toc-kit
 
 `CASE.md` 是事实和当前推理文件，包含 `Current`、`Source Material`、`Facts`、`Logic Under Test`、`Thinking Aids`、`Open Questions`。它不能变成聊天记录或时间流水账。`DECISIONS/` 使用 ADR 风格编号，但同一类决策后续更新同一个文件。
 
-`data.json` 是结构化可视化数据（schema 见 `docs/data-json-schema.md`，版本 `"1.0"`），全局 viewer 通过 `views/index.html` 软链按需渲染。`data.json` 只在目标、当前/候选约束、主因果链、关键假设和下一阶段解决约束的交接都明确后写入。
+`data.json` 是结构化可视化数据（schema 见 `docs/data-json-schema.md`，版本 `"1.0"`）。它用 6 种模板（`collect`、`check-table`、`classification-board`、`crt-graph`、`pipeline`、`ece-branch`）支撑 7 阶段导航轨（`collect`、`check`、`classify`、`connect`、`stitch`、`verify`、`final`）。全局 viewer 通过 `views/index.html` 软链按需渲染。
+
+早期案例可以只写入部分快照。完整地图只在目标、当前/候选约束、主因果链、关键假设、开放 blocker 和下一阶段解决约束的交接都明确后写入。
 
 临时思考草图放在 `$TMPDIR/d-toc/<project-folder>/<case-id>/thinking-aids/`，不进入仓库。
 
@@ -95,6 +101,33 @@ npx skills@latest add Dimon94/d-toc-kit
 
 V1 聚焦 **What to change?**，并提供进入 **What to change to?** 的第一个安全入口：候选注入方案。
 
+当前已包含：
+
+- 证据优先、推荐优先的一问一答拷问
+- 12 阶段现状分析路由
+- Current Reality Tree 骨架
+- 果因果候选原因验证
+- 假设追踪
+- 必要条件 / 充分条件逻辑检查
+- 候选约束测试
+- 冲突云草稿
+- 候选注入记录
+- CLR reservation 审查
+- 临时思考草图
+- 由固定全局 viewer 渲染的部分 / 完整 `data.json` 地图
+
 后续会逐步扩展到 FRT、NBR、PRT、TT、S&T Tree、DBR、CCPM 和 Throughput Accounting。
 
 路线图见 [docs/toc-suite/ROADMAP.md](docs/toc-suite/ROADMAP.md)。
+
+## 校验
+
+```bash
+npm test
+```
+
+校验脚本会检查 14 个 TOC skills、必要文档、frontmatter、用户入口标记、JSON 输出契约、全局案例库锚点，以及会把套件拉回旧存储或旧 HTML 输出模型的过期短语。
+
+## 许可证
+
+MIT

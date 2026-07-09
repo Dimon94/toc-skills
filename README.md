@@ -6,6 +6,8 @@ D-TOC Kit helps an agent ask better questions, store the current truth of a case
 
 It is intentionally small and composable. The suite is not a giant TOC textbook in one prompt. Each skill owns one job, `toc-thinking` routes to exactly one tool skill per turn, and tool skills hand gaps back to the loop instead of loading each other.
 
+Current architecture: `toc-thinking` routes the **What to change?** phase through a 12-stage current-reality path. Case truth stays Markdown-first under `~/.d-toc/`, while `toc-diagram` writes schema-versioned `data.json`; a fixed global viewer renders that JSON on demand.
+
 ## Install
 
 Manual install for Codex-style skill folders:
@@ -38,22 +40,23 @@ Draw the current map:
 
 The main loop is:
 
-1. resolve uncertain details evidence-first, then grill with one option-backed question at a time
-2. store facts, hypotheses, assumptions, effects, conflicts, and decisions in one local `CASE.md`
-3. verify candidate causes on the effect-cause-effect ladder: falsify first, corroborate, then confirm
-4. analyze the Current Reality Tree, candidate constraints, hidden assumptions, and conflict clouds
-5. review logic in order: clarity, existence, then sufficiency
-6. record a candidate injection when it breaks a named assumption
-7. render temporary thinking aids outside the repo when they help the next question
-8. write `data.json` only when the current-state map is ready; the global viewer renders it on demand
-9. ask the next highest-leverage question with candidate answers, recommended first
+1. read or create the local case and keep the active TOC question explicit
+2. while answering **What to change?**, follow the 12-stage path: collect, clean, classify, connect, stitch, converge, verify, and hand off
+3. resolve uncertain details evidence-first, then grill with one option-backed question at a time
+4. store facts, hypotheses, assumptions, effects, conflicts, and decisions in one local `CASE.md`
+5. verify candidate causes on the effect-cause-effect ladder: falsify first, corroborate, then confirm
+6. analyze the Current Reality Tree, candidate constraints, hidden assumptions, and conflict clouds
+7. review logic in order: clarity, existence, then sufficiency
+8. record a candidate injection when it breaks a named assumption
+9. write partial or complete `data.json`; the global viewer renders the available snapshots
+10. ask the next highest-leverage question with candidate answers, recommended first
 
 ## Skills
 
 ### Human entry points
 
 - `toc-thinking` - starts or continues a TOC case and orchestrates the full reasoning loop.
-- `toc-map` - renders the current case as an HTML map without doing a full new analysis.
+- `toc-map` - renders the current case through `data.json` and the global viewer without doing a full new analysis.
 
 ### Model-invoked tools
 
@@ -62,13 +65,13 @@ The main loop is:
 - `toc-intake` - classifies raw material into facts, UDEs, judgments, assumptions, and conflicts.
 - `toc-ece` - verifies candidate causes on the effect-cause-effect ladder: conjecture, falsify, corroborate, confirm.
 - `toc-grill` - resolves open questions evidence-first, or asks the user one option-backed question per turn.
-- `toc-crt` - builds a Current Reality Tree skeleton.
+- `toc-crt` - builds the Current Reality Tree skeleton and owns the connection, convergence, placeholder, and loop stages.
 - `toc-constraint` - tests whether a candidate constraint really limits the system goal.
 - `toc-cloud` - builds an Evaporating Cloud / Conflict Resolution Diagram.
 - `toc-injection` - records candidate injections that break named assumptions.
 - `toc-assumption` - extracts and challenges assumptions behind arrows and conflicts.
 - `toc-reservation` - applies Categories of Legitimate Reservation to weak logic.
-- `toc-diagram` - writes `data.json` for the canonical current-state map; the global viewer renders it on demand.
+- `toc-diagram` - writes `data.json` for the case map; the global viewer renders six template types across a seven-stage rail.
 
 ## Case Truth
 
@@ -87,7 +90,9 @@ Case truth is local and Markdown-first. The default shape is:
 
 `CASE.md` is the fact and current-thinking file. It stores `Current`, `Source Material`, `Facts`, `Logic Under Test`, `Thinking Aids`, and `Open Questions`. It must not become a chat record or timeline journal. Decision files under `DECISIONS/` use ADR-style numbering and are updated by topic.
 
-`data.json` is the structured visualization data (schema `docs/data-json-schema.md`, version `"1.0"`); the global viewer at `~/.d-toc/viewer/index.html` renders it on demand through the `views/index.html` symlink. `data.json` is written only after enough interrogation has clarified the goal, current or candidate constraint, main causality, key assumptions, and handoff to solution discussion.
+`data.json` is the structured visualization data (schema `docs/data-json-schema.md`, version `"1.0"`). It drives six template types (`collect`, `check-table`, `classification-board`, `crt-graph`, `pipeline`, `ece-branch`) across the seven-stage rail (`collect`, `check`, `classify`, `connect`, `stitch`, `verify`, `final`). The global viewer at `~/.d-toc/viewer/index.html` renders it on demand through the `views/index.html` symlink.
+
+Early cases may write partial snapshots. A complete map is written only after enough interrogation has clarified the goal, current or candidate constraint, main causality, key assumptions, open blockers, and handoff to solution discussion.
 
 Temporary thinking-aid diagrams live under `$TMPDIR/d-toc/<project-folder>/<case-id>/thinking-aids/`.
 
@@ -98,6 +103,7 @@ V1 focuses on **What to change?** and the first safe step into **What to change 
 Included:
 
 - evidence-first, option-backed grilling
+- 12-stage current-reality routing
 - current reality analysis
 - Current Reality Tree skeletons
 - effect-cause-effect hypothesis verification
@@ -108,7 +114,7 @@ Included:
 - candidate injection records
 - reservation-based review
 - temporary thinking aids
-- canonical current-state map (`data.json` rendered by the global viewer)
+- partial and complete `data.json` maps rendered by the fixed global viewer
 
 Planned later:
 
@@ -130,6 +136,8 @@ npm test
 ```
 
 The validator checks that the repo contains only the expected TOC skills, that frontmatter names match directory names, that human entry skills are marked user-invoked, and that required TOC docs are present.
+
+It also checks the JSON-output contract, global case-library anchors, and stale contract phrases that would pull the suite back to older storage or HTML-output models.
 
 ## License
 
