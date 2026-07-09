@@ -4,7 +4,7 @@
 
 ### Case Truth
 
-The Markdown record under `docs/toc-cases/<case-id>/`. Each project has one `CASE.md` fact file for current TOC thinking, plus ADR-like topic files under `DECISIONS/` for decisions.
+The Markdown record under `~/.d-toc/<slug>-<hash8>/cases/<case-id>/`. Each project has one `CASE.md` fact file for current TOC thinking, plus ADR-like topic files under `DECISIONS/` for decisions.
 
 ### Case File
 
@@ -28,7 +28,7 @@ An optional operating label for repeated improvement. TOC / TP language stays pr
 
 ### Thinking Aid Diagram
 
-A temporary diagram used to clarify causality, assumptions, and the next question. Its file lives under `$TMPDIR/d-toc-kit/<case-id>/thinking-aids/`; `CASE.md` records only the blocker, summary, and next question it supports.
+A temporary diagram used to clarify causality, assumptions, and the next question. Its file lives under `$TMPDIR/d-toc/<project-folder>/<case-id>/thinking-aids/`; `CASE.md` records only the blocker, summary, and next question it supports.
 
 ### Diagram Readiness
 

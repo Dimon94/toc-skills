@@ -11,17 +11,17 @@ Generate human views from case truth. Do not own analysis.
 
 There are two output modes.
 
-Temporary thinking aids live outside the repo:
+Temporary thinking aids live in a volatile temp directory:
 
 ```text
-$TMPDIR/d-toc-kit/<case-id>/thinking-aids/<diagram-id>.html
+$TMPDIR/d-toc/<project-folder>/<case-id>/thinking-aids/<diagram-id>.html
 ```
 
-The settled current-state map lives inside the case directory:
+The settled current-state map lives inside the case library:
 
 ```text
-docs/toc-cases/<case-id>/views/current-state.html
-docs/toc-cases/<case-id>/views/archive/<cycle-id>-current-state.html
+~/.d-toc/<slug>-<hash8>/cases/<case-id>/views/current-state.html
+~/.d-toc/<slug>-<hash8>/cases/<case-id>/views/archive/<cycle-id>-current-state.html
 ```
 
 Open it with `open` on macOS, `xdg-open` on Linux, or `start` on Windows.

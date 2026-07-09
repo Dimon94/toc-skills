@@ -75,7 +75,8 @@ The main loop is:
 Case truth is local and Markdown-first. The default shape is:
 
 ```text
-docs/toc-cases/<case-id>/
+~/.d-toc/<slug>-<hash8>/cases/<case-id>/
+  PROJECT.md
   CASE.md
   DECISIONS/
   views/
@@ -85,7 +86,7 @@ docs/toc-cases/<case-id>/
 
 `CASE.md` is the fact and current-thinking file. It stores `Current`, `Source Material`, `Facts`, `Logic Under Test`, `Thinking Aids`, and `Open Questions`. It must not become a chat record or timeline journal. Decision files under `DECISIONS/` use ADR-style numbering and are updated by topic.
 
-Temporary thinking-aid diagrams live under `$TMPDIR/d-toc-kit/<case-id>/thinking-aids/`. The only repo HTML view is the canonical current-state map, `views/current-state.html`, generated after enough interrogation has clarified the goal, current or candidate constraint, main causality, key assumptions, and handoff to solution discussion.
+Temporary thinking-aid diagrams live under `$TMPDIR/d-toc/<project-folder>/<case-id>/thinking-aids/`. The only repo HTML view is the canonical current-state map, `views/current-state.html`, generated after enough interrogation has clarified the goal, current or candidate constraint, main causality, key assumptions, and handoff to solution discussion.
 
 ## Current Scope
 

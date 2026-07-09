@@ -271,7 +271,7 @@ Each stage maps to one or more existing skills in the d-toc-kit suite.
   - Main causality and key assumptions have been interrogated
   - Open blockers are named
   - Next stage is constraint-solution discussion
-- If any gate fails, generate only a temporary thinking aid under `$TMPDIR/d-toc-kit/<case-id>/thinking-aids/` and record the blocker
+- If any gate fails, generate only a temporary thinking aid under `$TMPDIR/d-toc/<project-folder>/<case-id>/thinking-aids/` and record the blocker
 - If readiness passes, generate `views/current-state.html` with:
   - Plain-language current read
   - Mermaid diagram of the causal tree

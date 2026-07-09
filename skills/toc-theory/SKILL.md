@@ -29,7 +29,7 @@ Use this skill as the suite's theory source. Keep case-specific facts out of it.
 - An injection is only a candidate when it breaks a named assumption, names expected effects, and asks one negative-branch question.
 - Do not call a candidate injection a solution until effect and negative-branch checks are done.
 - CRT output is a skeleton until reviewed or challenged.
-- Temporary thinking aids may be drawn to clarify the next question, but their files stay under `$TMPDIR/d-toc-kit/<case-id>/thinking-aids/`.
+- Temporary thinking aids may be drawn to clarify the next question, but their files stay under `$TMPDIR/d-toc/<project-folder>/<case-id>/thinking-aids/`.
 - Generate `views/current-state.html` only when the goal, current or candidate constraint, main causality, key assumptions, and handoff to solution discussion are clear.
 
 ## Key Terms

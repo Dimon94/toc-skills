@@ -75,7 +75,8 @@ npx skills@latest add Dimon94/d-toc-kit
 案例以本地 Markdown 为单一真相源。默认结构：
 
 ```text
-docs/toc-cases/<case-id>/
+~/.d-toc/<slug>-<hash8>/cases/<case-id>/
+  PROJECT.md
   CASE.md
   DECISIONS/
   views/
@@ -85,7 +86,7 @@ docs/toc-cases/<case-id>/
 
 `CASE.md` 是事实和当前推理文件，包含 `Current`、`Source Material`、`Facts`、`Logic Under Test`、`Thinking Aids`、`Open Questions`。它不能变成聊天记录或时间流水账。`DECISIONS/` 使用 ADR 风格编号，但同一类决策后续更新同一个文件。
 
-临时思考草图放在 `$TMPDIR/d-toc-kit/<case-id>/thinking-aids/`，不进入仓库。仓库里的单一 HTML 现状图是 `views/current-state.html`，只在目标、当前/候选约束、主因果链、关键假设和下一阶段解决约束的交接都明确后生成。
+临时思考草图放在 `$TMPDIR/d-toc/<project-folder>/<case-id>/thinking-aids/`，不进入仓库。仓库里的单一 HTML 现状图是 `views/current-state.html`，只在目标、当前/候选约束、主因果链、关键假设和下一阶段解决约束的交接都明确后生成。
 
 ## 当前范围
 

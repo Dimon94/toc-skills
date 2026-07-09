@@ -53,10 +53,11 @@ Model-invoked skills:
 
 ## Case Truth
 
-Each project gets one case directory:
+Each project gets one case directory in the global case library:
 
 ```text
-docs/toc-cases/<case-id>/
+~/.d-toc/<slug>-<hash8>/cases/<case-id>/
+  PROJECT.md
   CASE.md
   DECISIONS/
     0001-case-truth-storage.md
@@ -65,10 +66,10 @@ docs/toc-cases/<case-id>/
     archive/
 ```
 
-Temporary thinking-aid diagrams live outside the repo:
+Temporary thinking-aid diagrams live in a volatile temp directory:
 
 ```text
-$TMPDIR/d-toc-kit/<case-id>/thinking-aids/
+$TMPDIR/d-toc/<project-folder>/<case-id>/thinking-aids/
 ```
 
 ### CASE.md
@@ -135,7 +136,7 @@ Temporary diagrams are allowed when they help the agent and user see the current
 
 Rules:
 
-- Store files under `$TMPDIR/d-toc-kit/<case-id>/thinking-aids/`.
+- Store files under `$TMPDIR/d-toc/<project-folder>/<case-id>/thinking-aids/`.
 - Do not commit temporary diagram files.
 - In `CASE.md`, record only summary, blocker, temp path, and next question.
 - A thinking aid is not a conclusion and not a presentation artifact.

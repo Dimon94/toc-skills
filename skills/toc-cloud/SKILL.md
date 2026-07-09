@@ -27,7 +27,7 @@ Build a cloud only when there is a real conflict between actions or wants. A clo
 7. Check clarity and existence before relying on the conflict.
 8. An emerging injection must invalidate a named assumption; hand it back to the loop.
 9. Store the cloud logic and any new assumptions in `CASE.md` `Logic Under Test`.
-10. If the structure is still partial, use a temporary thinking aid under `$TMPDIR/d-toc-kit/<case-id>/thinking-aids/`.
+10. If the structure is still partial, use a temporary thinking aid under `$TMPDIR/d-toc/<project-folder>/<case-id>/thinking-aids/`.
 
 ## Completion
 

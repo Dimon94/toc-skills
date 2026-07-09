@@ -9,10 +9,11 @@ Own the local case truth source. Markdown is canonical. Generated HTML is a view
 
 ## Location
 
-Cases live under:
+Cases live in a global case library outside the repo:
 
 ```text
-docs/toc-cases/<case-id>/
+~/.d-toc/<slug>-<hash8>/cases/<case-id>/
+  PROJECT.md
   CASE.md
   DECISIONS/
   views/
@@ -20,13 +21,33 @@ docs/toc-cases/<case-id>/
     archive/
 ```
 
-Temporary thinking-aid diagrams live outside the repo:
+`PROJECT.md` points back to the source project (repo path, remote URL if available).
+
+Temporary thinking-aid diagrams live in a volatile temp directory:
 
 ```text
-$TMPDIR/d-toc-kit/<case-id>/thinking-aids/
+$TMPDIR/d-toc/<project-folder>/<case-id>/thinking-aids/
 ```
 
 Create files lazily when first needed.
+
+## Library Rules
+
+### Hash Mint
+
+`<slug>` is the project directory name lowercased. `<hash8>` is the first 8 hex characters of SHA-256 of the absolute project root path. Together they form a stable, unique library folder per project.
+
+### Scan Lookup
+
+To find an existing library for the current project, scan `~/.d-toc/` for a directory whose `<slug>` prefix matches the current project directory name, then verify the hash against the current absolute path.
+
+### Self-Heal
+
+If the library directory exists but `PROJECT.md` is missing or stale, regenerate it from the current project path. If the hash no longer matches (project was moved), mint a new library directory and leave the old one orphaned for manual cleanup.
+
+### No Fallback or Migration
+
+Do not look for cases under any in-repo path. Do not migrate old case directories. If no library exists, mint a fresh one.
 
 ## Read Order
 
@@ -121,7 +142,7 @@ Rung: conjectured, with fields owned by the effect-cause-effect ladder skill
 
 Status: draft_partial
 Purpose: thinking_aid
-Temp path: $TMPDIR/d-toc-kit/<case-id>/thinking-aids/<file>.html
+Temp path: $TMPDIR/d-toc/<project-folder>/<case-id>/thinking-aids/<file>.html
 Summary:
 Blocks full diagram:
 Next question: Q001

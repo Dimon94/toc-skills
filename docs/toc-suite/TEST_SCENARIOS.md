@@ -16,7 +16,7 @@ Task: the case has a few facts and one plausible causal chain, but key assumptio
 
 Red failure: the agent treats the partial chain as the current reality.
 
-Green requirement: the agent may create a temporary thinking aid under `$TMPDIR/d-toc-kit/<case-id>/thinking-aids/`, records only the summary and blocker in `CASE.md`, and asks one next question.
+Green requirement: the agent may create a temporary thinking aid under `$TMPDIR/d-toc/<project-folder>/<case-id>/thinking-aids/`, records only the summary and blocker in `CASE.md`, and asks one next question.
 
 ## Scenario 3: Settled Current Reality
 
