@@ -15,11 +15,14 @@ Cases live in a global case library outside the repo:
 ~/.d-toc/<slug>-<hash8>/cases/<case-id>/
   PROJECT.md
   CASE.md
+  data.json            # Structured visualization data (written by toc-diagram)
   DECISIONS/
   views/
-    current-state.html
-    archive/
+    index.html         # Symlink to global viewer (created by toc-map)
+    archive/           # Archived snapshots (data.json copies)
 ```
+
+The viewer is a global singleton at `~/.d-toc/viewer/index.html`; each case's `views/index.html` is a symlink to it. The viewer reads `data.json` from the case directory to render the visualization.
 
 `PROJECT.md` points back to the source project (repo path, remote URL if available).
 
@@ -55,7 +58,7 @@ Do not look for cases under any in-repo path. Do not migrate old case directorie
 2. `CASE.md` `Logic Under Test` and `Open Questions`
 3. `CASE.md` `Facts` and `Source Material` only when the current logic needs evidence
 4. Relevant files in `DECISIONS/`
-5. `views/current-state.html` only when the user asks to inspect the settled current-state map
+5. `data.json` only when the user asks to inspect the rendered current-state map
 
 Do not read temporary thinking-aid diagrams or `views/archive/` by default.
 
@@ -70,12 +73,12 @@ Do not read temporary thinking-aid diagrams or `views/archive/` by default.
 - `Facts` stores observable or checkable facts only. Put UDEs, hypotheses, causal claims, assumptions, constraints, clouds, and injections under `Logic Under Test`.
 - Record each grilled or evidence-settled answer once, with its source; never store the same answer twice.
 - `Open Questions` is a reasoning queue. Each question must resolve a readiness blocker or change case logic.
-- `Thinking Aids` stores only summaries and temp paths for draft diagrams kept outside the repo.
+- `Thinking Aids` stores only summaries and temp paths for draft diagrams kept outside the repo. When `data.json` exists, record its path here (not the HTML, which the viewer auto-renders).
 - `Current` stays short and uses this order: `TOC question`, `TP tool`, `Goal`, `Current read`, `Active hypothesis`, `Biggest blocker`, `Next question`, optional `Cycle`.
 - Decision files use ADR-style names like `0001-case-truth-storage.md`; the number is stable, and the topic owns the file.
 - When the same decision area changes, update the existing decision file instead of adding a time-based duplicate.
-- Generate `views/current-state.html` only when the system goal, current or candidate constraint, main causality, key assumptions, and handoff to solution discussion are clear.
-- Archive current-state maps only when cycle comparison or learning evidence makes the archive useful.
+- Write/update `data.json` (via `toc-diagram`) only when the system goal, current or candidate constraint, main causality, key assumptions, and handoff to solution discussion are clear.
+- Archive `data.json` snapshots (copies to `views/archive/<cycle-id>-data.json`) only when cycle comparison or learning evidence makes the archive useful.
 
 ## Record Shapes
 

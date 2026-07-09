@@ -5,33 +5,82 @@ description: TOC diagram view. Use when case state needs a human-readable CRT, c
 
 # TOC Diagram
 
-Generate human views from case truth. Do not own analysis.
+Generate `data.json` from case truth. Do not own analysis. The viewer renders the JSON into HTML; this skill produces data only.
 
 ## Output Location
 
-There are two output modes.
-
-Temporary thinking aids live in a volatile temp directory:
+Cases live in a global case library outside the repo:
 
 ```text
-$TMPDIR/d-toc/<project-folder>/<case-id>/thinking-aids/<diagram-id>.html
+~/.d-toc/<slug>-<hash8>/cases/<case-id>/
+  CASE.md              # Truth source (Markdown)
+  data.json            # Structured visualization data (this skill's output)
+  views/index.html     # Symlink to global viewer
 ```
 
-The settled current-state map lives inside the case library:
+The viewer is a global singleton:
 
 ```text
-~/.d-toc/<slug>-<hash8>/cases/<case-id>/views/current-state.html
-~/.d-toc/<slug>-<hash8>/cases/<case-id>/views/archive/<cycle-id>-current-state.html
+~/.d-toc/viewer/index.html
 ```
 
-Open it with `open` on macOS, `xdg-open` on Linux, or `start` on Windows.
-If the case directory does not exist, use `toc-case-state`.
+After writing `data.json`, create a symlink so the case can be opened directly:
 
-Do not store draft thinking-aid diagram files in the repo. Archive current-state maps only when cycle comparison or learning evidence makes the archive useful.
+```bash
+ln -sf ../../../viewer/index.html ~/.d-toc/<slug>-<hash8>/cases/<case-id>/views/index.html
+```
+
+The case directory must already exist (create it via `toc-case-state` first).
+
+## JSON Output Contract
+
+Output `data.json` with schema `docs/data-json-schema.md` (version `"1.0"`). The schema defines 6 template types:
+
+- `collect`: simple list of UDEs
+- `check-table`: tabular checklist for facts and assumptions
+- `classification-board`: category grid
+- `crt-graph`: current reality tree with relative-positioned nodes, edges, annotations
+- `pipeline`: linear process flow
+- `ece-branch`: evaporating cloud with assumptions and injections
+
+Top-level structure:
+
+```json
+{
+  "schemaVersion": "1.0",
+  "meta": { "caseId", "title", "status", "statusReason", "updatedAt", "language" },
+  "rail": { "stages": [...], "phaseGroups": [...] },
+  "snapshots": { "collect": {...}, "check": {...}, ... }
+}
+```
+
+### Positioning
+
+CRT graph nodes, edges, and annotations use **relative coordinates (0-1 normalized)**:
+
+```json
+{"position": {"x": 0.3, "y": 0.1}}
+```
+
+The viewer converts these to pixels based on canvas dimensions. To re-position, change relative values, not pixel offsets.
+
+### 7-Stage Rail
+
+The rail always has 7 stages in this order:
+
+1. `collect` — extract UDEs via conversation
+2. `check` — verify UDEs are actual undesirable effects
+3. `classify` — group by category
+4. `connect` — easy causal edges
+5. `stitch` — AND connectors, root-cause convergence
+6. `verify` — check assumptions, weak edges
+7. `final` — settled current-state map
+
+Each stage has `status`: `done`, `active`, or `locked`. Only one stage has `viewing: true` at a time.
 
 ## Readiness
 
-Generate `views/current-state.html` only when all are true:
+Generate complete `data.json` (with all 7 snapshots populated) only when all are true:
 
 - the system goal is explicit
 - the current or candidate constraint is explicit
@@ -39,40 +88,32 @@ Generate `views/current-state.html` only when all are true:
 - open blockers are named
 - the next stage is to discuss how to resolve the constraint
 
-If readiness is blocked, generate only a temporary thinking aid when it helps the next question.
+If readiness is blocked, write a partial `data.json` with only the populated snapshots (early stages marked `done`, later stages `locked`). The viewer still renders what's available.
 
-## Page Contents
+## What the JSON Must Capture
 
-Every page must answer these in the user's working language:
+For each populated stage, include:
 
-- What is the current read?
-- Why does the case point there?
-- Which evidence facts support it?
-- Which arrows are necessity logic and which are sufficiency logic?
-- Which key assumptions make the arrows plausible?
-- Which candidate causes were refuted, and which rung each surviving hypothesis is on: conjectured, standing, corroborated, or confirmed?
-- Why this is not final: open reservations, missing facts, or challenged status.
-- What exactly should the user answer next?
+- **UDEs and observations** with stable IDs (`UDE001`, `UDE002`, ...)
+- **Causal edges** with `from`, `to`, `style` (solid/dashed), and optional labels
+- **AND connectors** as `nodeType: "and-gate"`
+- **Intermediate effects** with their own stable IDs (`IE001`, ...)
+- **Core problems** with `nodeType: "core-problem"` and prominent visual treatment
+- **Assumptions** (`ASM001`, `ASM002`, ...) referenced by edges
+- **Status badges** per node (`connected`, `stitched`, `verified`, `final`, `classified`)
+- **CLR annotations** (`sufficient`, `insufficient`, `jump`)
+- **Feedback loops** as separate annotations
+- **Eliminated items** in check tables (`result: "eliminated"`) and collect lists (`eliminated: true`)
 
-Include the case title, current TOC question, diagram type, diagram status, Mermaid diagram, candidate injections if present, and learning notes only when the user asks for training or theory takeaways.
-For current-state maps, include `views/current-state.html`. For thinking aids, include the temp path and `not a conclusion`.
+Match the user's working language for human-facing text; keep stable IDs in English.
 
-## Style
+## Style Constraints
 
-Use Tailwind CDN and Mermaid CDN. Keep the page static and self-contained except for those CDNs. Mark gaps visibly; do not hide missing facts.
-
-Start with a plain-language current read before the diagram. Explain how to read the page before explaining TOC terms.
-
-Match the user's working language for human-facing text. Keep stable IDs such as `UDE001` and `ASM001`; explain their prefix and English full form in the page language. If more than three jargon terms appear, add a compact glossary section instead of repeating long explanations.
-
-Show the status next to every main conclusion: `draft`, `challenged`, `supported`, `blocked`, or `candidate`. A challenged or draft diagram must visibly name what prevents a final conclusion.
-
-Use necessity wording for clouds: "in order to A, we must have B." Use sufficiency wording for CRT-style causal chains: "if X, then Y." Do not mix the two on the same arrow.
-
-If the user asks to learn from the case, add a short bottom section that maps this case to TOC theory. Keep it practical: 3-5 learning points, each tied to an object on the page, and do not turn it into a general TOC textbook.
-
-Show candidate injections as candidates, not validated solutions. Include the `ASMxxx` they break and the next validation question.
+- Use pure JSON (no HTML, no JS, no CSS)
+- All positions relative (0-1 range)
+- All IDs stable and unique across the case
+- Status values must match the schema enum exactly
 
 ## Completion
 
-Diagram rendering is complete when the HTML exists, opens successfully, includes evidence facts, key assumptions, open reservations, a plain-language current read, one next question, and `CASE.md` records only the relevant summary, blocker, temp path if any, or current-state path without storing HTML as source truth.
+Diagram data is complete when `data.json` exists at the case path, has `schemaVersion: "1.0"`, includes `meta`, `rail`, and at least one populated `snapshots.*`, all node IDs referenced by edges exist, and the symlink `views/index.html` points to the global viewer. `CASE.md` records the `data.json` path in `Thinking Aids` or `Current` (not the HTML, which is auto-derived).
