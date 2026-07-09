@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>TOC 当前现实分析 — 渲染模板目录 v4</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    .rail-node { transition: all 0.2s; cursor: pointer; }
+    .rail-node.done { background: #dcfce7; border-color: #16a34a; color: #166534; }
+    .rail-node.active { background: #dbeafe; border-color: #2563eb; color: #1e40af; font-weight: 600; box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
+    .rail-node.locked { background: #f1f5f9; border-color: #cbd5e1; color: #94a3b8; }
+    .rail-node.viewing { background: #ede9fe; border-color: #7c3aed; color: #5b21b6; font-weight: 600; box-shadow: 0 0 0 3px rgba(124,58,237,0.15); }
+    .rail-connector { height: 2px; flex: 1; min-width: 12px; }
+    .rail-connector.done { background: #16a34a; }
+    .rail-connector.active { background: #2563eb; }
+    .rail-connector.pending { background: #cbd5e1; }
+    .phase-group { border: 2px dashed #93c5fd; border-radius: 1rem; padding: 0.5rem 0.75rem; background: rgba(219,234,254,0.15); position: relative; }
+    .snapshot-view { display: none; }
+    .snapshot-view.active { display: block; }
+    .graph-canvas { position: relative; min-height: 520px; background: #fafaf9; border: 1px solid #e7e5e4; border-radius: 0.75rem; overflow: hidden; }
+    .g-node { position: absolute; border-radius: 0.5rem; padding: 0.5rem 0.75rem; text-align: center; cursor: pointer; transition: all 0.2s; min-width: 120px; }
+    .g-node:hover { transform: scale(1.05); z-index: 10; }
+    .g-node.ude { background: #fff; border: 2px solid #475569; }
+    .g-node.ude.checked { border-color: #16a34a; }
+    .g-node.ude.attention { border-color: #d97706; box-shadow: 0 0 0 3px rgba(217,119,6,0.15); }
+    .g-node.intermediate { background: #f8fafc; border: 2px solid #94a3b8; }
+    .g-node.placeholder { background: #f8fafc; border: 2px dashed #cbd5e1; color: #64748b; font-style: italic; }
+    .g-node.core-problem { background: #fef2f2; border: 3px solid #b91c1c; font-weight: 600; }
+    .node-status { position: absolute; top: -8px; right: -8px; font-size: 0.6rem; padding: 1px 5px; border-radius: 999px; font-weight: 600; }
+    .node-status.s-checking { background: #dbeafe; color: #1e40af; }
+    .node-status.s-classified { background: #e0e7ff; color: #3730a3; }
+    .node-status.s-connected { background: #dcfce7; color: #166534; }
+    .node-status.s-stitched { background: #d1fae5; color: #065f46; }
+    .node-status.s-verified { background: #fef3c7; color: #92400e; }
+    .node-status.s-final { background: #dcfce7; color: #166534; border: 1px solid #16a34a; }
+    .and-pill { background: #fff; border: 2px solid #475569; border-radius: 999px; padding: 2px 10px; font-size: 0.7rem; font-weight: 700; position: absolute; }
+    .feedback-label { background: #fef2f2; border: 1px solid #fca5a5; border-radius: 0.25rem; padding: 1px 6px; font-size: 0.6rem; color: #991b1b; position: absolute; }
+    .clr-badge { position: absolute; font-size: 0.6rem; padding: 1px 5px; border-radius: 0.25rem; white-space: nowrap; }
+    .clr-badge.sufficient { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .clr-badge.insufficient { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .clr-badge.jump { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .dotted-group { border: 2px dashed #94a3b8; border-radius: 0.75rem; padding: 1rem; }
+    .placeholder-box { border: 2px dashed #cbd5e1; background: #f8fafc; color: #64748b; font-style: italic; }
+    .detail-panel { position: fixed; right: 0; top: 0; height: 100vh; width: 360px; background: white; border-left: 1px solid #e2e8f0; box-shadow: -4px 0 12px rgba(0,0,0,0.05); z-index: 100; transform: translateX(100%); transition: transform 0.3s; overflow-y: auto; }
+    .detail-panel.open { transform: translateX(0); }
+    .viewing-banner { background: #ede9fe; border: 1px solid #c4b5fd; border-radius: 0.5rem; padding: 0.5rem 1rem; }
+  </style>
+</head>
+<body class="bg-stone-50 text-slate-900">
+<!-- ═══ 轨道导航 ═══ -->
+<nav class="sticky top-0 z-50 bg-white border-b border-slate-200 shadow-sm">
+  <div class="max-w-6xl mx-auto px-6 py-4">
+    <p class="text-xs text-slate-400 uppercase tracking-wider mb-3 font-medium">TOC 当前现实分析 · 模板目录 / Current Reality Template Catalog</p>
+    <div class="flex items-center gap-1">
+      <button onclick="switchStage('collect')" id="btn-collect" class="rail-node done border-2 rounded-full px-3 py-1.5 text-xs">1.收集</button>
+      <div class="rail-connector done"></div>
+      <div class="phase-group flex items-center gap-1">
+        <span class="text-[10px] text-blue-500 font-medium absolute -top-3 left-3">并行流水线 Pipeline</span>
+        <button onclick="switchStage('check')" id="btn-check" class="rail-node done border-2 rounded-full px-3 py-1.5 text-xs">2.检查</button>
+        <div class="rail-connector done"></div>
+        <button onclick="switchStage('classify')" id="btn-classify" class="rail-node active border-2 rounded-full px-3 py-1.5 text-xs">3.分类</button>
+        <div class="rail-connector active"></div>
+        <button onclick="switchStage('connect')" id="btn-connect" class="rail-node active border-2 rounded-full px-3 py-1.5 text-xs">4.连接</button>
+        <div class="rail-connector active"></div>
+        <button onclick="switchStage('stitch')" id="btn-stitch" class="rail-node active border-2 rounded-full px-3 py-1.5 text-xs">5.拼接</button>
+      </div>
+      <div class="rail-connector pending"></div>
+      <button onclick="switchStage('verify')" id="btn-verify" class="rail-node locked border-2 rounded-full px-3 py-1.5 text-xs">6.验证</button>
+      <div class="rail-connector pending"></div>
+      <button onclick="switchStage('final')" id="btn-final" class="rail-node locked border-2 rounded-full px-3 py-1.5 text-xs">7.定稿</button>
+    </div>
+  </div>
+</nav>
+
+<main class="max-w-6xl mx-auto px-6 py-8">
+  <!-- 查看历史快照时的提示条 -->
+  <div id="viewing-banner" class="viewing-banner mb-4 flex items-center justify-between hidden">
+    <span class="text-sm text-purple-800" id="banner-text">正在查看：阶段快照</span>
+    <button onclick="switchStage('connect')" class="text-xs bg-purple-200 text-purple-800 px-3 py-1 rounded hover:bg-purple-300">回到当前</button>
+  </div>
+
+  <!-- 标题和图例 -->
+  <div class="flex items-center justify-between mb-4">
+    <div>
+      <h1 class="text-lg font-semibold text-slate-800" id="stage-title">当前现实图 · 连接阶段</h1>
+      <p class="text-xs text-slate-500 mt-1" id="stage-desc">点击节点查看详情 · 节点右上角显示流水线状态</p>
+    </div>
+    <div class="flex items-center gap-3 text-xs">
+      <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-emerald-100 border border-emerald-500 inline-block"></span> 已确认</span>
+      <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-amber-100 border border-amber-500 inline-block"></span> 需关注</span>
+      <span class="flex items-center gap-1"><span class="w-3 h-3 rounded border border-dashed border-slate-400 inline-block"></span> 占位</span>
+    </div>
+  </div>
+
+  <!-- ═══ 快照 1: 收集 ═══ -->
+  <div id="view-collect" class="snapshot-view">
+    <div class="bg-white rounded-lg border border-slate-200 p-6">
+      <p class="text-sm text-slate-600 mb-4">此阶段通过对话提取不良效果(UDE)，输出存入 CASE.md。无独立可视化产物。</p>
+      <div class="space-y-2">
+        <div class="flex items-center gap-3 p-3 bg-stone-50 rounded border border-slate-200">
+          <span class="font-mono text-xs text-slate-400">UDE001</span>
+          <span class="text-sm">客户投诉率同比上升 40%</span>
+        </div>
+        <div class="flex items-center gap-3 p-3 bg-stone-50 rounded border border-slate-200">
+          <span class="font-mono text-xs text-slate-400">UDE004</span>
+          <span class="text-sm">新功能发布周期从 2 周延长到 6 周</span>
+        </div>
+        <div class="flex items-center gap-3 p-3 bg-stone-50 rounded border border-slate-200">
+          <span class="font-mono text-xs text-slate-400">UDE006</span>
+          <span class="text-sm">产品优先级每周变更 2-3 次</span>
+        </div>
+        <div class="flex items-center gap-3 p-3 bg-stone-50 rounded border border-slate-200">
+          <span class="font-mono text-xs text-slate-400">UDE007</span>
+          <span class="text-sm">缺陷密度高于行业均值 3 倍</span>
+        </div>
+        <div class="flex items-center gap-3 p-3 bg-red-50 rounded border border-red-200">
+          <span class="font-mono text-xs text-red-400">UDE003</span>
+          <span class="text-sm text-red-700 line-through">我们应该多招人</span>
+          <span class="text-xs text-red-500 ml-auto">← 后续被淘汰（解决方案不是 UDE）</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ 快照 2: 检查 ═══ -->
+  <div id="view-check" class="snapshot-view">
+    <div class="bg-white rounded-lg border border-slate-200 p-6">
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-sm">
+          <thead>
+            <tr class="border-b-2 border-slate-300">
+              <th class="bg-slate-50 px-4 py-3 text-left font-semibold text-slate-700 border border-slate-200">ID</th>
+              <th class="bg-slate-50 px-4 py-3 text-left font-semibold text-slate-700 border border-slate-200">UDE 陈述</th>
+              <th class="bg-slate-50 px-4 py-3 text-left font-semibold text-slate-700 border border-slate-200">关键检查</th>
+              <th class="bg-slate-50 px-4 py-3 text-left font-semibold text-slate-700 border border-slate-200">陈述检查</th>
+              <th class="bg-slate-50 px-4 py-3 text-center font-semibold text-slate-700 border border-slate-200">结果</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="px-4 py-3 border border-slate-200 font-mono text-xs text-slate-500">UDE001</td>
+              <td class="px-4 py-3 border border-slate-200">客户投诉率同比上升 40%</td>
+              <td class="px-4 py-3 border border-slate-200 text-slate-600">真的不希望？→ 是</td>
+              <td class="px-4 py-3 border border-slate-200 text-slate-600">有量化、可观察</td>
+              <td class="px-4 py-3 border border-slate-200 text-center"><span class="px-2.5 py-0.5 bg-emerald-100 text-emerald-800 rounded text-xs font-medium">通过</span></td>
+            </tr>
+            <tr class="bg-stone-50">
+              <td class="px-4 py-3 border border-slate-200 font-mono text-xs text-slate-500">UDE003</td>
+              <td class="px-4 py-3 border border-slate-200">我们应该多招人</td>
+              <td class="px-4 py-3 border border-slate-200 text-slate-600">这是解决方案</td>
+              <td class="px-4 py-3 border border-slate-200 text-slate-600">—</td>
+              <td class="px-4 py-3 border border-slate-200 text-center"><span class="px-2.5 py-0.5 bg-red-100 text-red-800 rounded text-xs font-medium">淘汰</span></td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 border border-slate-200 font-mono text-xs text-slate-500">UDE004</td>
+              <td class="px-4 py-3 border border-slate-200">新功能发布周期从 2 周延长到 6 周</td>
+              <td class="px-4 py-3 border border-slate-200 text-slate-600">真的不希望？→ 是</td>
+              <td class="px-4 py-3 border border-slate-200 text-slate-600">有时间量化</td>
+              <td class="px-4 py-3 border border-slate-200 text-center"><span class="px-2.5 py-0.5 bg-emerald-100 text-emerald-800 rounded text-xs font-medium">通过</span></td>
+            </tr>
+            <tr class="bg-stone-50">
+              <td class="px-4 py-3 border border-slate-200 font-mono text-xs text-slate-500">UDE006</td>
+              <td class="px-4 py-3 border border-slate-200">产品优先级每周变更 2-3 次</td>
+              <td class="px-4 py-3 border border-slate-200 text-slate-600">真的不希望？→ 是</td>
+              <td class="px-4 py-3 border border-slate-200 text-slate-600">有频率量化</td>
+              <td class="px-4 py-3 border border-slate-200 text-center"><span class="px-2.5 py-0.5 bg-emerald-100 text-emerald-800 rounded text-xs font-medium">通过</span></td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 border border-slate-200 font-mono text-xs text-slate-500">UDE007</td>
+              <td class="px-4 py-3 border border-slate-200">缺陷密度高于行业均值 3 倍</td>
+              <td class="px-4 py-3 border border-slate-200 text-slate-600">真的不希望？→ 是</td>
+              <td class="px-4 py-3 border border-slate-200 text-slate-600">有对比基准</td>
+              <td class="px-4 py-3 border border-slate-200 text-center"><span class="px-2.5 py-0.5 bg-emerald-100 text-emerald-800 rounded text-xs font-medium">通过</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ 快照 3: 分类 ═══ -->
+  <div id="view-classify" class="snapshot-view">
+    <div class="bg-white rounded-lg border border-slate-200 p-6">
+      <div class="grid grid-cols-3 gap-4">
+        <div class="dotted-group">
+          <p class="text-xs text-slate-500 font-medium uppercase tracking-wider mb-3">市场 Market</p>
+          <div class="space-y-2">
+            <div class="bg-white border border-slate-300 rounded-md px-3 py-2 text-sm"><span class="text-xs font-mono text-slate-400">UDE001</span><p class="text-slate-800">客户投诉率上升</p></div>
+            <div class="bg-white border border-slate-300 rounded-md px-3 py-2 text-sm"><span class="text-xs font-mono text-slate-400">UDE005</span><p class="text-slate-800">市场份额下降</p></div>
+          </div>
+        </div>
+        <div class="dotted-group">
+          <p class="text-xs text-slate-500 font-medium uppercase tracking-wider mb-3">管理 Management</p>
+          <div class="space-y-2">
+            <div class="bg-white border border-slate-300 rounded-md px-3 py-2 text-sm"><span class="text-xs font-mono text-slate-400">UDE004</span><p class="text-slate-800">发布周期延长</p></div>
+            <div class="bg-white border border-slate-300 rounded-md px-3 py-2 text-sm"><span class="text-xs font-mono text-slate-400">UDE006</span><p class="text-slate-800">优先级频繁变更</p></div>
+          </div>
+        </div>
+        <div class="dotted-group">
+          <p class="text-xs text-slate-500 font-medium uppercase tracking-wider mb-3">产品 Product</p>
+          <div class="space-y-2">
+            <div class="bg-white border border-slate-300 rounded-md px-3 py-2 text-sm"><span class="text-xs font-mono text-slate-400">UDE007</span><p class="text-slate-800">缺陷密度高</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ 快照 4: 连接（当前活跃） ═══ -->
+  <div id="view-connect" class="snapshot-view active">
+    <div class="graph-canvas">
+      <svg class="absolute inset-0 w-full h-full" style="z-index:1; pointer-events:none;">
+        <defs>
+          <marker id="ah" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#475569"/></marker>
+        </defs>
+        <!-- UDE006 → UDE004 -->
+        <line x1="180" y1="380" x2="350" y2="250" stroke="#475569" stroke-width="2.5" marker-end="url(#ah)"/>
+        <!-- UDE004 → UDE001 -->
+        <line x1="390" y1="200" x2="350" y2="110" stroke="#475569" stroke-width="2.5" marker-end="url(#ah)"/>
+        <!-- UDE001 → UDE005 -->
+        <line x1="300" y1="70" x2="500" y2="70" stroke="#475569" stroke-width="2.5" marker-end="url(#ah)"/>
+      </svg>
+      <!-- UDE001 -->
+      <div class="g-node ude checked" style="left: 200px; top: 55px; z-index:2;" onclick="openDetail('UDE001')">
+        <span class="node-status s-connected">已连接</span>
+        <span class="text-xs font-mono text-slate-400 block">UDE001</span>
+        <span class="text-sm">客户投诉率上升 40%</span>
+      </div>
+      <!-- UDE005 -->
+      <div class="g-node ude checked" style="left: 480px; top: 55px; z-index:2;">
+        <span class="node-status s-connected">已连接</span>
+        <span class="text-xs font-mono text-slate-400 block">UDE005</span>
+        <span class="text-sm">市场份额下降</span>
+      </div>
+      <!-- UDE004 -->
+      <div class="g-node ude checked" style="left: 290px; top: 200px; z-index:2;" onclick="openDetail('UDE004')">
+        <span class="node-status s-connected">已连接</span>
+        <span class="text-xs font-mono text-slate-400 block">UDE004</span>
+        <span class="text-sm">发布周期 2→6 周</span>
+      </div>
+      <!-- UDE006 -->
+      <div class="g-node ude attention" style="left: 80px; top: 370px; z-index:2;" onclick="openDetail('UDE006')">
+        <span class="node-status s-connected">已连接</span>
+        <span class="text-xs font-mono text-slate-400 block">UDE006</span>
+        <span class="text-sm">优先级频繁变更</span>
+      </div>
+      <!-- UDE007: 暂未连接 -->
+      <div class="g-node ude" style="left: 430px; top: 370px; z-index:2; opacity: 0.6;" onclick="openDetail('UDE007')">
+        <span class="node-status s-classified">已分类</span>
+        <span class="text-xs font-mono text-slate-400 block">UDE007</span>
+        <span class="text-sm">缺陷密度高</span>
+      </div>
+      <!-- 暂未连接区标签 -->
+      <div class="absolute text-xs text-slate-400 italic" style="left: 420px; top: 440px; z-index:2;">暂未连接 — 进入拼接阶段</div>
+      <!-- 箭头上的标签 -->
+      <span class="absolute text-[10px] text-slate-500" style="left:240px; top:310px; z-index:3;">容易看出</span>
+      <span class="absolute text-[10px] text-slate-500" style="left:350px; top:145px; z-index:3;">容易看出</span>
+    </div>
+  </div>
+
+  <!-- ═══ 快照 5: 拼接 ═══ -->
+  <div id="view-stitch" class="snapshot-view">
+    <div class="graph-canvas">
+      <svg class="absolute inset-0 w-full h-full" style="z-index:1; pointer-events:none;">
+        <defs>
+          <marker id="ah2" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#475569"/></marker>
+          <marker id="ah2d" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#94a3b8"/></marker>
+        </defs>
+        <!-- UDE006 → IE001 -->
+        <line x1="180" y1="420" x2="280" y2="345" stroke="#475569" stroke-width="2.5" marker-end="url(#ah2)"/>
+        <!-- UDE007 → IE002 (dashed) -->
+        <line x1="480" y1="420" x2="480" y2="355" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6,3" marker-end="url(#ah2d)"/>
+        <!-- IE001 → AND -->
+        <line x1="310" y1="305" x2="360" y2="258" stroke="#475569" stroke-width="2.5" marker-end="url(#ah2)"/>
+        <!-- IE002 → AND -->
+        <line x1="480" y1="310" x2="410" y2="258" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6,3" marker-end="url(#ah2d)"/>
+        <!-- AND → UDE004 -->
+        <line x1="385" y1="232" x2="385" y2="195" stroke="#475569" stroke-width="2.5" marker-end="url(#ah2)"/>
+        <!-- UDE004 → UDE001 -->
+        <line x1="355" y1="160" x2="290" y2="105" stroke="#475569" stroke-width="2.5" marker-end="url(#ah2)"/>
+        <!-- UDE001 → UDE005 -->
+        <line x1="280" y1="65" x2="470" y2="65" stroke="#475569" stroke-width="2.5" marker-end="url(#ah2)"/>
+      </svg>
+      <!-- UDE001 -->
+      <div class="g-node ude checked" style="left: 170px; top: 50px; z-index:2;" onclick="openDetail('UDE001')">
+        <span class="node-status s-stitched">已拼接</span>
+        <span class="text-xs font-mono text-slate-400 block">UDE001</span>
+        <span class="text-sm">客户投诉率上升 40%</span>
+      </div>
+      <!-- UDE005 -->
+      <div class="g-node ude checked" style="left: 450px; top: 50px; z-index:2;">
+        <span class="node-status s-stitched">已拼接</span>
+        <span class="text-xs font-mono text-slate-400 block">UDE005</span>
+        <span class="text-sm">市场份额下降</span>
+      </div>
+      <!-- UDE004 -->
+      <div class="g-node ude checked" style="left: 290px; top: 160px; z-index:2;" onclick="openDetail('UDE004')">
+        <span class="node-status s-stitched">已拼接</span>
+        <span class="text-xs font-mono text-slate-400 block">UDE004</span>
+        <span class="text-sm">发布周期 2→6 周</span>
+      </div>
+      <!-- AND -->
+      <div class="and-pill" style="left: 367px; top: 235px; z-index:2;">AND</div>
+      <!-- IE001 确认的中间效果 -->
+      <div class="g-node intermediate" style="left: 220px; top: 300px; z-index:2;">
+        <span class="node-status s-connected">已确认</span>
+        <span class="text-xs font-mono text-slate-400 block">IE001</span>
+        <span class="text-sm">上下文切换频繁</span>
+      </div>
+      <!-- IE002 占位中间效果 -->
+      <div class="g-node placeholder" style="left: 410px; top: 300px; z-index:2;">
+        <span class="text-xs block">?? IE002</span>
+        <span class="text-sm">返工消耗产能？</span>
+      </div>
+      <!-- UDE006 -->
+      <div class="g-node ude attention" style="left: 80px; top: 405px; z-index:2;" onclick="openDetail('UDE006')">
+        <span class="node-status s-stitched">已拼接</span>
+        <span class="text-xs font-mono text-slate-400 block">UDE006</span>
+        <span class="text-sm">优先级频繁变更</span>
+      </div>
+      <!-- UDE007 -->
+      <div class="g-node ude" style="left: 410px; top: 405px; z-index:2;" onclick="openDetail('UDE007')">
+        <span class="node-status s-stitched">已拼接</span>
+        <span class="text-xs font-mono text-slate-400 block">UDE007</span>
+        <span class="text-sm">缺陷密度高</span>
+      </div>
+      <!-- labels -->
+      <span class="absolute text-[10px] text-slate-500" style="left:340px; top:290px; z-index:3;">ASM001</span>
+      <span class="absolute text-[10px] text-slate-500" style="left:200px; top:375px; z-index:3;">ASM003</span>
+    </div>
+  </div>
+
+<!-- CONTINUE_VERIFY -->
+</main>
+
+  <!-- ═══ 快照 6: 验证 ═══ -->
+  <div id="view-verify" class="snapshot-view">
+    <div class="graph-canvas">
+      <svg class="absolute inset-0 w-full h-full" style="z-index:1; pointer-events:none;">
+        <defs>
+          <marker id="ah3" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#475569"/></marker>
+          <marker id="ah3r" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#dc2626"/></marker>
+        </defs>
+        <line x1="180" y1="420" x2="280" y2="345" stroke="#475569" stroke-width="2.5" marker-end="url(#ah3)"/>
+        <line x1="480" y1="420" x2="480" y2="355" stroke="#475569" stroke-width="2.5" marker-end="url(#ah3)"/>
+        <line x1="310" y1="305" x2="360" y2="258" stroke="#475569" stroke-width="2.5" marker-end="url(#ah3)"/>
+        <line x1="480" y1="310" x2="410" y2="258" stroke="#475569" stroke-width="2.5" marker-end="url(#ah3)"/>
+        <line x1="385" y1="232" x2="385" y2="195" stroke="#475569" stroke-width="2.5" marker-end="url(#ah3)"/>
+        <line x1="355" y1="160" x2="290" y2="105" stroke="#475569" stroke-width="2.5" marker-end="url(#ah3)"/>
+        <line x1="280" y1="65" x2="470" y2="65" stroke="#475569" stroke-width="2.5" marker-end="url(#ah3)"/>
+        <!-- 反馈循环 -->
+        <path d="M 150,50 C 30,50 30,450 100,430" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="6,3" marker-end="url(#ah3r)"/>
+      </svg>
+      <div class="feedback-label" style="left: 18px; top: 230px; z-index:3;">反馈循环</div>
+      <!-- CLR 审查注解 -->
+      <div class="clr-badge sufficient" style="left: 290px; top: 40px; z-index:3;">充分 ✓</div>
+      <div class="clr-badge insufficient" style="left: 420px; top: 190px; z-index:3;">原因不充分 ⚠️</div>
+      <div class="clr-badge jump" style="left: 510px; top: 370px; z-index:3;">存在性待验 ○</div>
+      <!-- 节点 -->
+      <div class="g-node ude checked" style="left: 170px; top: 50px; z-index:2;" onclick="openDetail('UDE001')">
+        <span class="node-status s-verified">验证中</span>
+        <span class="text-xs font-mono text-slate-400 block">UDE001</span>
+        <span class="text-sm">客户投诉率上升 40%</span>
+        <span class="text-[9px] text-slate-400 block mt-0.5">HYP001 · standing</span>
+      </div>
+      <div class="g-node ude checked" style="left: 450px; top: 50px; z-index:2;">
+        <span class="node-status s-verified">验证中</span>
+        <span class="text-xs font-mono text-slate-400 block">UDE005</span>
+        <span class="text-sm">市场份额下降</span>
+      </div>
+      <div class="g-node ude checked" style="left: 290px; top: 160px; z-index:2;" onclick="openDetail('UDE004')">
+        <span class="node-status s-verified">验证中</span>
+        <span class="text-xs font-mono text-slate-400 block">UDE004</span>
+        <span class="text-sm">发布周期 2→6 周</span>
+      </div>
+      <div class="and-pill" style="left: 367px; top: 235px; z-index:2;">AND</div>
+      <div class="g-node intermediate" style="left: 220px; top: 300px; z-index:2;">
+        <span class="text-xs font-mono text-slate-400 block">IE001</span>
+        <span class="text-sm">上下文切换频繁</span>
+      </div>
+      <div class="g-node intermediate" style="left: 410px; top: 300px; z-index:2;">
+        <span class="text-xs font-mono text-slate-400 block">IE002</span>
+        <span class="text-sm">返工消耗产能</span>
+        <span class="text-[9px] text-amber-600 block">← 占位已确认为事实</span>
+      </div>
+      <div class="g-node ude attention" style="left: 80px; top: 410px; z-index:2;" onclick="openDetail('UDE006')">
+        <span class="node-status s-verified">验证中</span>
+        <span class="text-xs font-mono text-slate-400 block">UDE006</span>
+        <span class="text-sm">优先级频繁变更</span>
+        <span class="text-[9px] text-amber-600 block mt-0.5">根因候选 · corroborated</span>
+      </div>
+      <div class="g-node ude checked" style="left: 410px; top: 410px; z-index:2;" onclick="openDetail('UDE007')">
+        <span class="node-status s-verified">验证中</span>
+        <span class="text-xs font-mono text-slate-400 block">UDE007</span>
+        <span class="text-sm">缺陷密度高</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ 快照 7: 定稿 ═══ -->
+  <div id="view-final" class="snapshot-view">
+    <div class="graph-canvas">
+      <svg class="absolute inset-0 w-full h-full" style="z-index:1; pointer-events:none;">
+        <defs>
+          <marker id="ah4" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#475569"/></marker>
+          <marker id="ah4r" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#dc2626"/></marker>
+        </defs>
+        <line x1="180" y1="430" x2="280" y2="345" stroke="#475569" stroke-width="3" marker-end="url(#ah4)"/>
+        <line x1="480" y1="430" x2="480" y2="355" stroke="#475569" stroke-width="3" marker-end="url(#ah4)"/>
+        <line x1="310" y1="305" x2="360" y2="258" stroke="#475569" stroke-width="3" marker-end="url(#ah4)"/>
+        <line x1="480" y1="310" x2="410" y2="258" stroke="#475569" stroke-width="3" marker-end="url(#ah4)"/>
+        <line x1="385" y1="232" x2="385" y2="195" stroke="#475569" stroke-width="3" marker-end="url(#ah4)"/>
+        <line x1="355" y1="160" x2="290" y2="105" stroke="#475569" stroke-width="3" marker-end="url(#ah4)"/>
+        <line x1="280" y1="55" x2="310" y2="20" stroke="#475569" stroke-width="3" marker-end="url(#ah4)"/>
+        <path d="M 150,15 C 20,15 20,460 100,440" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="6,3" marker-end="url(#ah4r)"/>
+      </svg>
+      <div class="feedback-label" style="left: 18px; top: 220px; z-index:3;">反馈循环<br/>Feedback Loop</div>
+      <!-- 负面结果 -->
+      <div class="g-node core-problem" style="left: 240px; top: 5px; z-index:2;">
+        <span class="text-xs text-slate-400 block">负面结果</span>
+        <span class="text-sm font-bold">市场份额持续下降</span>
+      </div>
+      <!-- 节点 - 全部 final 状态 -->
+      <div class="g-node ude checked" style="left: 170px; top: 55px; z-index:2;" onclick="openDetail('UDE001')">
+        <span class="node-status s-final">定稿 ✓</span>
+        <span class="text-xs font-mono text-slate-400 block">UDE001</span>
+        <span class="text-sm">客户投诉率上升 40%</span>
+      </div>
+      <div class="g-node ude checked" style="left: 290px; top: 160px; z-index:2;" onclick="openDetail('UDE004')">
+        <span class="node-status s-final">定稿 ✓</span>
+        <span class="text-xs font-mono text-slate-400 block">UDE004</span>
+        <span class="text-sm">发布周期 2→6 周</span>
+      </div>
+      <div class="and-pill" style="left: 367px; top: 235px; z-index:2;">AND</div>
+      <div class="g-node intermediate" style="left: 220px; top: 300px; z-index:2;">
+        <span class="node-status s-final">定稿 ✓</span>
+        <span class="text-xs font-mono text-slate-400 block">IE001</span>
+        <span class="text-sm">上下文切换频繁</span>
+      </div>
+      <div class="g-node intermediate" style="left: 410px; top: 300px; z-index:2;">
+        <span class="node-status s-final">定稿 ✓</span>
+        <span class="text-xs font-mono text-slate-400 block">IE002</span>
+        <span class="text-sm">返工消耗产能</span>
+      </div>
+      <!-- 核心问题标记 -->
+      <div class="g-node ude attention" style="left: 80px; top: 420px; z-index:2; background:#fefce8; border: 3px solid #ca8a04;" onclick="openDetail('UDE006')">
+        <span class="node-status s-final">定稿 ✓</span>
+        <span class="text-xs font-mono text-slate-400 block">UDE006 · 核心问题</span>
+        <span class="text-sm font-semibold">优先级频繁变更</span>
+        <span class="text-[9px] text-emerald-700 block mt-0.5">confirmed · 根因</span>
+      </div>
+      <div class="g-node ude checked" style="left: 410px; top: 420px; z-index:2;" onclick="openDetail('UDE007')">
+        <span class="node-status s-final">定稿 ✓</span>
+        <span class="text-xs font-mono text-slate-400 block">UDE007</span>
+        <span class="text-sm">缺陷密度高</span>
+      </div>
+    </div>
+  </div>
+
+<!-- CONTINUE_END_MAIN -->
+</main>
+
+<!-- ═══ 节点详情面板 ═══ -->
+<div id="detail-panel" class="detail-panel">
+  <div class="p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h3 id="dp-title" class="font-semibold text-lg"></h3>
+      <button onclick="closeDetail()" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+    </div>
+    <div id="dp-content"></div>
+  </div>
+</div>
+
+<script>
+const stages = ['collect','check','classify','connect','stitch','verify','final'];
+const stageTitles = {
+  collect: '当前现实图 · 收集阶段 / Collect',
+  check: '当前现实图 · 检查阶段 / Check',
+  classify: '当前现实图 · 分类阶段 / Classify',
+  connect: '当前现实图 · 连接阶段 / Connect',
+  stitch: '当前现实图 · 拼接阶段 / Stitch',
+  verify: '当前现实图 · 验证阶段 / Verify',
+  final: '当前现实图 · 定稿 / Final'
+};
+const stageDescs = {
+  collect: '原始 UDE 收集清单，尚无可视化产物',
+  check: 'UDE 通过关键检查和陈述检查筛选',
+  classify: '通过检查的 UDE 按市场/管理/产品分组',
+  connect: '点击节点查看详情 · 只画"容易看出"的因果关系',
+  stitch: '在相距较远的节点间插入占位中间效果（虚线 = 思考辅助）',
+  verify: 'ECE 逐级验证 + CLR 逻辑审查注解（审查标记浮在箭头旁）',
+  final: '所有节点已确认 · 根因和核心问题已标记 · 反馈循环已画出'
+};
+const currentStage = 'connect';
+
+function switchStage(id) {
+  document.querySelectorAll('.snapshot-view').forEach(v => v.classList.remove('active'));
+  const view = document.getElementById('view-' + id);
+  if (view) view.classList.add('active');
+
+  document.getElementById('stage-title').textContent = stageTitles[id] || '';
+  document.getElementById('stage-desc').textContent = stageDescs[id] || '';
+
+  // Banner for historical view
+  const banner = document.getElementById('viewing-banner');
+  const bannerText = document.getElementById('banner-text');
+  if (id !== currentStage) {
+    banner.classList.remove('hidden');
+    bannerText.textContent = '正在查看历史快照：' + stageTitles[id];
+  } else {
+    banner.classList.add('hidden');
+  }
+
+  // Highlight active button
+  stages.forEach(s => {
+    const btn = document.getElementById('btn-' + s);
+    if (!btn) return;
+    if (s === id) {
+      btn.className = 'rail-node viewing border-2 rounded-full px-3 py-1.5 text-xs';
+    } else if (s === currentStage || stages.indexOf(s) < stages.indexOf(currentStage)) {
+      const isCurrent = (s === currentStage) || (stages.indexOf(s) >= 1 && stages.indexOf(s) <= 4 && stages.indexOf(currentStage) >= 1 && stages.indexOf(currentStage) <= 4);
+      btn.className = stages.indexOf(s) < stages.indexOf(currentStage)
+        ? 'rail-node done border-2 rounded-full px-3 py-1.5 text-xs'
+        : 'rail-node active border-2 rounded-full px-3 py-1.5 text-xs';
+    } else {
+      btn.className = 'rail-node locked border-2 rounded-full px-3 py-1.5 text-xs';
+    }
+  });
+  closeDetail();
+}
+
+function openDetail(nodeId) {
+  const panel = document.getElementById('detail-panel');
+  const title = document.getElementById('dp-title');
+  const content = document.getElementById('dp-content');
+  const data = nodeData[nodeId];
+  if (!data) return;
+  title.textContent = data.id + ': ' + data.label;
+  content.innerHTML = data.detail;
+  panel.classList.add('open');
+  if (event) event.stopPropagation();
+}
+function closeDetail() {
+  document.getElementById('detail-panel').classList.remove('open');
+}
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.g-node') && !e.target.closest('#detail-panel')) closeDetail();
+});
+
+const nodeData = {
+  'UDE001': { id: 'UDE001', label: '客户投诉率同比上升 40%', detail: `
+    <div class="space-y-4 text-sm">
+      <div><p class="text-xs text-slate-500 font-medium mb-1">原始陈述</p><p>客户投诉率同比上升 40%</p></div>
+      <div><p class="text-xs text-slate-500 font-medium mb-1">检查结果</p><p class="text-emerald-700">✓ 通过 — 有量化、可观察</p></div>
+      <div><p class="text-xs text-slate-500 font-medium mb-1">分类</p><p>市场 Market</p></div>
+      <div><p class="text-xs text-slate-500 font-medium mb-1">因果连接</p><p>← UDE004 (发布周期延长) via ASM001<br/>→ UDE005 (市场份额下降)</p></div>
+      <div><p class="text-xs text-slate-500 font-medium mb-1">假设链</p><p class="text-amber-700">ASM001: 延迟交付导致客户不满 — untested</p></div>
+      <div><p class="text-xs text-slate-500 font-medium mb-1">ECE 梯级</p><p>HYP001: standing</p></div>
+    </div>` },
+  'UDE004': { id: 'UDE004', label: '新功能发布周期从 2 周延长到 6 周', detail: `
+    <div class="space-y-4 text-sm">
+      <div><p class="text-xs text-slate-500 font-medium mb-1">原始陈述</p><p>新功能发布周期从 2 周延长到 6 周</p></div>
+      <div><p class="text-xs text-slate-500 font-medium mb-1">检查结果</p><p class="text-emerald-700">✓ 通过</p></div>
+      <div><p class="text-xs text-slate-500 font-medium mb-1">分类</p><p>管理 Management</p></div>
+      <div><p class="text-xs text-slate-500 font-medium mb-1">因果连接</p><p>← UDE006 + IE001 + IE002 (AND)<br/>→ UDE001</p></div>
+      <div><p class="text-xs text-slate-500 font-medium mb-1">拼接</p><p>IE002 (返工消耗产能) 从占位确认为事实</p></div>
+    </div>` },
+  'UDE006': { id: 'UDE006', label: '优先级频繁变更', detail: `
+    <div class="space-y-4 text-sm">
+      <div><p class="text-xs text-slate-500 font-medium mb-1">原始陈述</p><p>产品优先级每周变更 2-3 次</p></div>
+      <div><p class="text-xs text-slate-500 font-medium mb-1">检查结果</p><p class="text-emerald-700">✓ 通过</p></div>
+      <div><p class="text-xs text-slate-500 font-medium mb-1">分类</p><p>管理 Management</p></div>
+      <div><p class="text-xs text-slate-500 font-medium mb-1">因果连接</p><p>→ IE001 (上下文切换) → UDE004</p></div>
+      <div class="p-3 bg-amber-50 border border-amber-200 rounded">
+        <p class="text-xs text-amber-800 font-medium">⚠️ 根因候选</p>
+        <p class="text-amber-700 text-xs mt-1">ECE 验证: corroborated<br/>共生效果"团队抱怨打断"已观察到</p>
+      </div>
+    </div>` },
+  'UDE007': { id: 'UDE007', label: '缺陷密度高', detail: `
+    <div class="space-y-4 text-sm">
+      <div><p class="text-xs text-slate-500 font-medium mb-1">原始陈述</p><p>每千行代码缺陷数 > 行业均值 3x</p></div>
+      <div><p class="text-xs text-slate-500 font-medium mb-1">检查结果</p><p class="text-emerald-700">✓ 通过</p></div>
+      <div><p class="text-xs text-slate-500 font-medium mb-1">分类</p><p>产品 Product</p></div>
+      <div><p class="text-xs text-slate-500 font-medium mb-1">因果连接</p><p>→ IE002 (返工消耗产能) → AND → UDE004</p></div>
+    </div>` }
+};
+</script>
