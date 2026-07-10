@@ -17,7 +17,11 @@
     "decision-making"
   ],
   "scripts": {
-    "test": "node scripts/validate-skills.mjs"
+    "test": "node scripts/validate-skills.mjs && node --test scripts/version.test.mjs && node scripts/version.mjs check",
+    "version:check": "node scripts/version.mjs check",
+    "version:bump": "node scripts/version.mjs bump",
+    "release:check": "npm test",
+    "release:notes": "node scripts/version.mjs notes"
   },
   "packageManager": "npm@10.9.4"
 }

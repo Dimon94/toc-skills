@@ -1,0 +1,35 @@
+# Changelog
+
+All notable changes to D-TOC Kit are recorded here.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Add user-visible changes to `Unreleased` in the same change that introduces them.
+
+## [Unreleased]
+
+### Added
+
+- Global `~/.d-toc/` project libraries with one active case, stable case truth, and openable archived views.
+- A schema-versioned `data.json` contract and fixed global viewer with six visualization templates and a seven-stage rail.
+- Twelve-stage current-reality routing, project-entry recovery, evidence-first guided questions, and the effect-cause-effect hypothesis ladder.
+- Candidate injection, assumption, reservation, and constraint skills connected through one TOC case loop.
+- A three-level problem-definition gate covering the goal gap, unmet needs, conflicting actions, cloud construction orders, and cloud validation.
+- Maintainer version commands, release checks, and automated GitHub Releases from version tags.
+
+### Changed
+
+- Simplified case truth to `PROJECT.md`, `ACTIVE_CASE`, one active `CASE.md`, decision records, and JSON-backed views.
+- Made `toc-thinking` the only reasoning router and kept diagram generation separate from analysis.
+- Replaced stored standalone HTML outputs with viewer-rendered JSON snapshots.
+
+### Fixed
+
+- Made viewer rail stages clickable.
+- Kept local case truth and project-local skill installation artifacts out of the public repository.
+
+## [0.1.0] - 2026-07-05
+
+### Added
+
+- Initial public D-TOC Kit repository with composable TOC Thinking Processes skills, documentation, validation, and MIT licensing.
+
+`0.1.0` predates automated Git tags and GitHub Releases. Tagged releases begin with the next version.
