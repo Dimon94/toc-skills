@@ -5,7 +5,7 @@ Date: 2026-07-05
 
 This design freezes the current D-TOC Kit shape: a small Codex skill suite for TOC / TP clear thinking. The suite collects facts, challenges assumptions, keeps one searchable case truth file, uses temporary diagrams to clarify questions, and writes one project-level current-state map only when the active case is ready to move from diagnosis to constraint-solution discussion.
 
-Primary source calibration lives in [research-toc-thinking-processes.md](./research-toc-thinking-processes.md). Diagram readiness calibration lives in [research-toc-diagram-readiness-gates.md](./research-toc-diagram-readiness-gates.md). Logic mode and reservation ordering live in [toc-suite/LOGIC_CHECKS.md](./toc-suite/LOGIC_CHECKS.md).
+Primary source calibration lives in [research-toc-thinking-processes.md](./research-toc-thinking-processes.md). Diagram readiness calibration lives in [research-toc-diagram-readiness-gates.md](./research-toc-diagram-readiness-gates.md). Problem definition, cloud validation, logic mode, and reservation ordering live in [toc-suite/LOGIC_CHECKS.md](./toc-suite/LOGIC_CHECKS.md).
 
 ## Goals
 
@@ -13,6 +13,7 @@ Primary source calibration lives in [research-toc-thinking-processes.md](./resea
 - Preserve a single local truth source that AI can retrieve quickly across sessions.
 - Run diagnosis as a guided dialogue: resolve uncertain details evidence-first, then ask one option-backed question at a time.
 - Verify every candidate cause on the effect-cause-effect ladder, falsify-first, before the case relies on it.
+- Define a problem through its goal gap, unmet positive needs, and conflicting concrete actions before win-win solution work.
 - Draw temporary thinking aids only to sharpen reasoning and the next question.
 - Save one project-level current-state map when the current constraint, causality, assumptions, and blockers are clear.
 - Keep first version focused on `what-to-change`: current reality, constraint identification, assumptions, conflict analysis, reservations, and candidate injections.
@@ -38,7 +39,7 @@ Model-invoked skills:
 
 | Skill | Role |
 | --- | --- |
-| `toc-theory` | TOC / TP terms, tool selection rules, process gates, display vocabulary, and roadmap. |
+| `toc-theory` | TOC / TP terms, the problem-definition gate, tool selection rules, process gates, display vocabulary, and roadmap. |
 | `toc-case-state` | Read and update `CASE.md`, `DECISIONS/`, temp thinking-aid pointers, and `data.json`. |
 | `toc-intake` | Classify raw material into useful excerpts, observable facts, UDEs, judgments, actions, assumptions, and conflicts. |
 | `toc-ece` | Verify candidate causes on the effect-cause-effect ladder: conjecture, falsify, corroborate, confirm. |
@@ -47,7 +48,7 @@ Model-invoked skills:
 | `toc-reservation` | Apply CLR challenges in order: clarity, existence, then sufficiency. |
 | `toc-crt` | Build a Current Reality Tree skeleton from facts and UDEs. |
 | `toc-constraint` | Test whether a candidate constraint really limits the system goal. |
-| `toc-cloud` | Build an Evaporating Cloud / Conflict Resolution Diagram candidate. |
+| `toc-cloud` | Build and validate an Evaporating Cloud / Conflict Resolution Diagram as one defined problem. |
 | `toc-injection` | Record candidate injections that break named assumptions. |
 | `toc-diagram` | Write project-level `data.json` for the settled current-state map. |
 
@@ -172,9 +173,10 @@ Each render overwrites `views/data.json`. When a case reaches `resolved_verified
 3. Pick exactly one move from the routing table - intake, one `toc-ece` rung, one assumption, one reservation check, CRT, constraint test, cloud, injection, or diagram - and load only that skill.
 4. Keep candidate causes on the `toc-ece` ladder: U-quadrant conjecture, falsify, corroborate, then confirm; a confirmed cause ends that diagnosis branch.
 5. Resolve open questions evidence-first through `toc-grill`; save only reasoning-relevant answers into `CASE.md`.
-6. Record candidate injections only when they break a named assumption and have a negative-branch question.
-7. Write `data.json` only when the current-state map readiness gate passes; the global viewer renders it on demand.
-8. Report with the fixed turn template - where we are, hypothesis board, this turn's moves with sources, plain-language current read - and end with one option-backed question.
+6. Before solution work, pass the problem-definition gate: goal gap, B/C needs, D/D' actions, necessity read-back, mutual exclusion, and cross-pressure.
+7. Record candidate injections only when they break a named assumption and have a negative-branch question.
+8. Write `data.json` only when the current-state map readiness gate passes; the global viewer renders it on demand.
+9. Report with the fixed turn template - where we are, hypothesis board, this turn's moves with sources, plain-language current read - and end with one option-backed question.
 
 ## Grilling Rule
 

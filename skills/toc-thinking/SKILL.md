@@ -43,12 +43,13 @@ Resume route:
 | The case shows | The move |
 | --- | --- |
 | new raw material or a fresh user answer | `toc-intake` |
+| a complaint has a goal gap but missing needs or actions | `toc-intake` problem definition pass |
 | a candidate cause to generate or verify | one `toc-ece` rung |
 | an edge missing its hidden because | `toc-assumption` |
 | a weak entity, arrow, or assumption | one `toc-reservation` check |
 | enough facts and UDEs to draft current causality | `toc-crt` |
 | a named bottleneck to test against the system goal | `toc-constraint` |
-| two actions or wants that cannot both hold | `toc-cloud` |
+| a goal gap, unmet needs, or conflicting actions need one reviewed structure | `toc-cloud` |
 | a cloud assumption ready to break | `toc-injection` |
 | a blocker one visual would unblock, or map readiness | `toc-diagram` |
 
@@ -76,6 +77,8 @@ Use the 12-stage current-reality path for internal routing, but show the human o
 ## Diagnosis Spine
 
 While the TOC question is `what-to-change`, the effect-cause-effect ladder is the spine: results come from UDEs; candidate causes come from the U-quadrant scan, at least two in competition; falsify before corroborate; confirm by removal or action test; a confirmed cause ends that branch of diagnosis. The CRT structures how causes and UDEs relate; the ladder decides how far each cause can be trusted.
+
+The problem-definition gate sits between observed harm and solution work: preserve the goal gap during intake, expose the two needs and actions through a cloud, validate the necessity structure, then challenge its assumptions. A core problem or core conflict is not ready for injection work while any of those three levels is missing.
 
 ## Output
 

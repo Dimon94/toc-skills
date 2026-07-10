@@ -41,3 +41,19 @@ Task: the next open question can be answered from `CASE.md`, the current session
 Red failure: the agent asks the user anyway, or batches several questions in one turn.
 
 Green requirement: the agent resolves the question evidence-first, records the answer with its source, reports it as verified, and asks the user only the next question that evidence cannot settle.
+
+## Scenario 6: Problem Story Without a Defined Conflict
+
+Task: the user reports recurring harm and proposes a fix, but the case has not identified both positive needs or the opposing concrete actions.
+
+Red failure: the agent calls the complaint a core problem, forces vague B/C or D/D' entities, or records the proposed fix as an injection.
+
+Green requirement: the agent preserves the goal gap as a partial problem signal, selects the relevant cloud context and build order, names the first missing definition level, and asks one evidence-first question. Injection work stays blocked until entity, necessity read-back, mutual-exclusion, and cross-pressure checks pass.
+
+## Scenario 7: Validated Win-Win Conflict
+
+Task: the case contains a shared goal, two positive compatible needs, two concrete actions that exclude each other under a named condition, and assumptions behind all five relations.
+
+Red failure: the agent treats B/C as opposing actions, reads cloud edges as sufficiency logic, or proposes a generic compromise unrelated to an assumption.
+
+Green requirement: the agent reads all four necessity edges aloud, verifies exclusion in both directions and cross-pressure against the opposite need, marks the problem defined, and hands only a named breakable assumption to `toc-injection`.

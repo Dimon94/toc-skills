@@ -33,6 +33,19 @@ const requiredDocs = [
   "docs/adr/0004-ece-ladder-and-dialogue-first-grilling.md",
   "docs/adr/0005-context-discipline-for-the-skill-mesh.md",
 ];
+const requiredDocPhrases = {
+  "docs/toc-suite/LOGIC_CHECKS.md": [
+    "Problem Definition Gate",
+    "Cloud Validation",
+    "D -> D' -> B/C -> A",
+    "B -> D -> D'/C -> A",
+    "cross-pressure",
+  ],
+  "docs/toc-suite/TEST_SCENARIOS.md": [
+    "Problem Story Without a Defined Conflict",
+    "Validated Win-Win Conflict",
+  ],
+};
 
 // Global case library anchors (per #16 + #10 Resolution)
 const globalCaseLibAnchors = [
@@ -92,6 +105,7 @@ const requiredSkillPhrases = {
     "Routing Table",
     "evidence-first",
     "option-backed",
+    "problem-definition gate",
   ],
   "toc-grill": [
     "A/B/C/D",
@@ -106,6 +120,10 @@ const requiredSkillPhrases = {
     "Human Display Rules",
     "the current point most limiting progress",
     "current-state map",
+    "Problem Definition",
+    "gap",
+    "needs",
+    "conflicting actions",
   ],
   "toc-reservation": ["Layer 1", "Layer 2", "Layer 3"],
   "toc-ece": [
@@ -126,10 +144,19 @@ const requiredSkillPhrases = {
     "assumption",
   ],
   "toc-crt": ["Current Reality Tree", "UDE"],
-  "toc-cloud": ["cloud", "assumption"],
+  "toc-cloud": [
+    "cloud",
+    "assumption",
+    "Problem Definition Gate",
+    "inner",
+    "daily external",
+    "firefighting",
+    "mutual-exclusion",
+    "cross-pressure",
+  ],
   "toc-injection": ["injection", "assumption"],
   "toc-constraint": ["constraint", "system goal"],
-  "toc-assumption": ["assumption", "edge"],
+  "toc-assumption": ["assumption", "edge", "D-D'", "mutual-exclusion"],
 };
 
 const localUserPath = ["/Users", "dimon"].join("/");
@@ -278,6 +305,13 @@ for (const skill of expectedSkills) {
 for (const doc of requiredDocs) {
   if (!fs.existsSync(path.join(root, doc))) {
     errors.push(`${doc}: missing required document`);
+    continue;
+  }
+  const text = readText(path.join(root, doc));
+  for (const phrase of requiredDocPhrases[doc] ?? []) {
+    if (!text.includes(phrase)) {
+      errors.push(`${doc}: missing required phrase ${phrase}`);
+    }
   }
 }
 

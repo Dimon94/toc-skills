@@ -16,6 +16,7 @@ Turn raw material into case objects without over-analyzing it.
 5. Mark judgments separately when they are explanations, predictions, or evaluations.
 6. Mark actions separately when they are proposed or already taken.
 7. Mark possible assumptions and conflicts as candidates, not confirmed truth.
+8. For a problem story, capture the goal gap, harm or impact, desired action, reason it is not taken, and the action currently compelled. Classify missing pieces instead of completing the conflict by inference.
 
 ## Project Snapshot
 
@@ -42,6 +43,7 @@ Store found fields as facts or source-backed excerpts. Do not turn missing field
 - Action: something someone does or proposes doing.
 - Possible assumption: a hidden "because" behind an edge.
 - Possible conflict: two actions or wants that cannot both hold.
+- Problem signal: a goal gap plus evidence of unmet needs or incompatible actions; it remains partial until `toc-cloud` passes the Problem Definition Gate.
 
 ## Output
 
@@ -49,4 +51,4 @@ Return IDs grouped by class and list gaps. Skip material with no TOC reasoning v
 
 ## Completion
 
-Intake is complete when every reasoning-relevant claim is stored as an object, rejected as duplicate, or listed as one explicit gap, and no chat transcript material has been copied into `CASE.md`.
+Intake is complete when every reasoning-relevant claim is stored as an object, rejected as duplicate, or listed as one explicit gap; every problem story has its known goal gap, impact, actions, needs, and missing definition level classified; and no chat transcript material has been copied into `CASE.md`.
