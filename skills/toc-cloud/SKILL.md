@@ -5,30 +5,27 @@ description: TOC cloud. Use when a conflict needs A/B/C/D/D' structure, edge ass
 
 # TOC Cloud
 
-Build a cloud only when there is a real conflict between actions or wants. A cloud is necessity logic, not sufficiency logic.
+Define a problem as a cloud when the case shows a goal gap sustained by unmet needs and conflicting actions. A cloud is necessity logic, not sufficiency logic. Use the Problem Definition Gate and Cloud Validation in `docs/toc-suite/LOGIC_CHECKS.md`.
 
 ## Required Fields
 
 - A: common goal
 - B: need required for A
 - C: need required for A
-- D: action or want required for B
-- D': conflicting action or want required for C
+- D: concrete action or decision required for B
+- D': conflicting concrete action or decision required for C
 - assumptions behind A-B, A-C, B-D, C-D', and D-D'
+- context: inner, daily external, or firefighting/UDE
 
 ## Process
 
-1. Read facts, UDEs, actions, judgments, and assumptions from `CASE.md`.
-2. Identify D and D' first; if they are not mutually conflicting, do not force a cloud.
-3. Infer B and C as needs, not actions.
-4. Name A as the shared goal both sides protect.
-5. Write edges as "in order to A, we must have B"; do not use `if X then Y` wording.
-6. Name the assumption behind each necessity edge; record missing ones as gaps for the loop.
-7. Check clarity and existence before relying on the conflict.
-8. An emerging injection must invalidate a named assumption; hand it back to the loop.
-9. Store the cloud logic and any new assumptions in `CASE.md` `Logic Under Test`.
-10. If the structure is still partial, use a temporary thinking aid under `$TMPDIR/d-toc/<project-folder>/<case-id>/thinking-aids/`.
+1. **Describe the problem.** Read facts, UDEs, actions, judgments, and assumptions from `CASE.md`. State what happened, its goal impact, the desired action and benefit, why it is not taken, and the action currently compelled. Completion: the known goal gap and both sides of the dilemma are present, or one missing definition level is named.
+2. **Select the context and build order.** For inner or daily external conflict, build `D -> D' -> B/C -> A`. For firefighting or UDE conflict, build `B -> D -> D'/C -> A`. Completion: A/B/C/D/D' are filled or the first blocking field is named; B/C are needs and D/D' are actions or decisions.
+3. **Write the necessity structure.** Record `A-B`, `A-C`, `B-D`, and `C-D'` with necessity wording. Record `D-D'` as mutual exclusion, including the scope, capacity, time, rule, or belief that makes both actions impossible together. Completion: every edge has a named assumption or one blocking question.
+4. **Validate entities.** Apply the one-statement, no-internal-causality, verb, positive-need, and concrete-action checks from Cloud Validation. Completion: every entity passes or owns one reservation.
+5. **Read back and pressure-test.** Read the four necessity edges aloud; test exclusion both ways; verify `D` impairs `C` and `D'` impairs `B`. Completion: every check passes or the cloud remains `draft_partial` with the failed check named.
+6. **Persist and hand off.** Store the cloud, context, assumptions, and reservations in `CASE.md` `Logic Under Test`. A possible injection is handed to `toc-injection` only when it would invalidate a named assumption. Use a temporary thinking aid under `$TMPDIR/d-toc/<project-folder>/<case-id>/thinking-aids/` only when it clarifies the blocker. Completion: the case says whether the conflict is `defined`, `draft_partial`, or `challenged` and why.
 
 ## Completion
 
-Cloud work is complete when A/B/C/D/D' are present or the blocker is named, every edge is marked as necessity logic, every edge has an assumption or a blocking question, and any candidate injection is handed back to the loop.
+Cloud work is complete when the goal gap, needs, and actions pass the Problem Definition Gate; the context and build order are recorded; A/B/C/D/D' pass entity, read-back, mutual-exclusion, and cross-pressure checks or each failure is named; every edge is necessity logic with an assumption or blocking question; and any candidate injection is handed back to the loop.

@@ -32,6 +32,8 @@ Layer 3, sufficiency. Use only after Layers 1 and 2 are clear enough:
 
 For necessity edges, do not ask sufficiency questions. Use `necessity challenge`: is the stated need really required for the goal?
 
+For a cloud, clarity also applies to entity roles: one statement per entity, positive needs in B/C, concrete actions in D/D', and no internal cause-effect chain. Existence includes mutual exclusion in both directions and the cross-pressure claims that D impairs C and D' impairs B.
+
 ## Process
 
 1. Read the active diagram, logic edges, facts, and assumptions.
@@ -39,9 +41,10 @@ For necessity edges, do not ask sufficiency questions. Use `necessity challenge`
 3. Check Layer 1 first. If the entity or relation is unclear, record that reservation and stop.
 4. Check Layer 2 next. If existence is unsupported, record that reservation and stop.
 5. Check Layer 3 only for sufficiency logic.
-6. Record the reservation against one target ID.
-7. If the reservation can be resolved from stored facts, update the target.
-8. If not, return one grilling question.
+6. For a cloud, run its entity, necessity read-back, mutual-exclusion, and cross-pressure checks before accepting it as a defined problem.
+7. Record the reservation against one target ID.
+8. If the reservation can be resolved from stored facts, update the target.
+9. If not, return one grilling question.
 
 ## ECE Alignment
 

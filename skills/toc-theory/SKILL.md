@@ -13,6 +13,19 @@ Use this skill as the suite's theory source. Keep case-specific facts out of it.
 - `what-to-change-to`: find candidate injections and prepare effect validation. V1 records candidate injections; FRT/NBR validation is later.
 - `how-to-cause-the-change`: plan obstacles, IOs, and actions. V1 records this as later.
 
+## Problem Definition
+
+A TOC problem is one structure at three levels: a factor creating a gap from the goal, legitimate needs that cannot both be met under current conditions, and an unresolved conflict between concrete actions or decisions. A bad result describes the harm; a defined problem also exposes the two sides sustaining it.
+
+Use the Problem Definition Gate in `docs/toc-suite/LOGIC_CHECKS.md`. Before calling something a core problem, require:
+
+- the goal or expected result being blocked
+- two positive needs that matter to that goal
+- two concrete conflicting actions or decisions
+- the missing level named explicitly when evidence cannot yet supply it
+
+This gate preserves raw complaints as incomplete problem signals in `toc-intake`; `toc-cloud` completes and validates the conflict structure only when evidence supports it.
+
 ## Process Gates
 
 - Do not jump from vague complaint to injection.
@@ -26,6 +39,8 @@ Use this skill as the suite's theory source. Keep case-specific facts out of it.
 - Classify the edge mode first: clouds use necessity logic; future prerequisite trees use necessity logic; other TOC diagrams use sufficiency logic.
 - Run reservations in order: clarity, existence, then sufficiency. Layer 3 sufficiency checks are useless before the first two layers pass.
 - A cloud's B/C are needs; D/D' are conflicting actions or wants.
+- A cloud may represent an inner conflict, a daily external conflict, or a firefighting/UDE conflict; select its build order from `docs/toc-suite/LOGIC_CHECKS.md`.
+- Treat a conflict as defined only after the entity, necessity read-back, mutual-exclusion, and cross-pressure checks pass.
 - An injection is only a candidate when it breaks a named assumption, names expected effects, and asks one negative-branch question.
 - Do not call a candidate injection a solution until effect and negative-branch checks are done.
 - CRT output is a skeleton until reviewed or challenged.
@@ -46,6 +61,7 @@ Use this skill as the suite's theory source. Keep case-specific facts out of it.
 - Effect-cause-effect ladder: `conjectured`, `standing` after a falsification attempt, `corroborated` after one observed co-effect, `confirmed` after a removal or action test; `refuted` at any rung.
 - Removal test: eliminate the cause; if the cause is real, the result must disappear.
 - U-quadrant scan: candidate search order - known-attended, known-ignored, then unknown.
+- Defined problem: a goal gap, two unmet positive needs, and two conflicting concrete actions connected in one reviewed structure.
 
 ## Display Language
 

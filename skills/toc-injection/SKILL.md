@@ -17,11 +17,12 @@ Turn one selected conflict assumption into one candidate injection. An injection
 ## Process
 
 1. Read the active cloud, assumptions, reservations, and candidate constraint.
-2. Pick one assumption that has passed clarity and existence checks and, if invalidated, would dissolve D versus D' or a major current-causality link.
-3. Name the smallest real-world change that could invalidate it.
-4. Record why the change is feasible now: owner, first action, or evidence path.
-5. List expected effects and one feared negative branch question.
-6. Store the candidate in `CASE.md` `Logic Under Test`.
+2. Verify the cloud is a defined problem: goal gap, B/C needs, D/D' actions, necessity read-back, mutual exclusion, and cross-pressure checks have passed. Otherwise return its first failed check to the loop.
+3. Pick one assumption that has passed clarity and existence checks and, if invalidated, would dissolve D versus D' or a major current-causality link.
+4. Name the smallest real-world change that could invalidate it.
+5. Record why the change is feasible now: owner, first action, or evidence path.
+6. List expected effects and one feared negative branch question.
+7. Store the candidate in `CASE.md` `Logic Under Test`.
 
 ## Rules
 

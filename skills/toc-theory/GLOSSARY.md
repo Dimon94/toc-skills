@@ -9,6 +9,7 @@ Use these explanations before or instead of jargon when the reader may not know 
 - Constraint: the current point most limiting progress toward the system goal.
 - Current Reality Tree: why several current problems are showing up together.
 - Conflict cloud: two reasonable choices that cannot both win with the current time, money, or rules.
+- Defined problem: a goal gap sustained by two unmet positive needs and two conflicting concrete actions.
 - Assumption: the hidden "because" that makes an arrow believable.
 - Reservation: the reason we cannot trust the current conclusion yet.
 - Injection: a candidate change that breaks a named assumption; it is not a solution until later checks pass.
@@ -28,6 +29,7 @@ Use the user's working language for human-facing output. Keep ID prefixes stable
 | TP | Thinking Processes | TOC tools for what to change, what to change to, and how to cause the change. | 思维流程, TOC 里用来回答改变什么、改成什么、如何改变的一组工具。 |
 | CRT | Current Reality Tree | Map of why current problems coexist. | 当前现实树, 解释多个当前问题为什么同时存在。 |
 | EC / CRD / cloud | Evaporating Cloud / Conflict Resolution Diagram | Shared goal, two needs, and conflicting actions. | 冲突云, 把二选一冲突拆成共同目标、两侧需要和互斥行动。 |
+| defined problem | Defined Problem | A goal gap, two unmet positive needs, and two conflicting concrete actions in one reviewed structure. | 已定义问题, 把目标差距、两侧未满足需求和两个互斥行动放进一个已检查的结构。 |
 | UDE | Undesirable Effect | Current negative effect relative to the goal. | 不良效应, 相对系统目标的当前负面现象。 |
 | DE | Desired Effect | Positive result expected after a validated change. | 期望效应, 改变成功后应出现的正向结果。 |
 | PUDE | Possible Undesirable Effect | New negative effect a change may create. | 可能不良效应, 方案可能引发的新负面结果。 |

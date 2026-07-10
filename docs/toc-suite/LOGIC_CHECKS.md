@@ -2,6 +2,34 @@
 
 This is the shared reference for logic mode and reservation ordering across the TOC skill suite.
 
+## Problem Definition Gate
+
+For win-win work, treat a problem as one structure seen at three levels:
+
+1. **Gap factor**: something blocks an expected result or system goal.
+2. **Unmet needs**: two legitimate needs cannot currently be satisfied together.
+3. **Unresolved conflict**: two concrete actions or decisions appear mutually exclusive.
+
+A complaint, UDE, bottleneck, accident, or suspected cause may enter the case before all three levels are known. It becomes a defined TOC problem only when the case can name the goal gap, both needs, and the conflicting actions. If a level is missing, record that blocker and keep the problem signal partial. This gate separates describing harm from defining the conflict that sustains it.
+
+The cloud contains five entities plus two discovery layers:
+
+- `A`: the common goal.
+- `B`, `C`: distinct, compatible positive needs required for `A`.
+- `D`, `D'`: concrete actions or decisions currently treated as prerequisites for `B` and `C`; they conflict.
+- Assumptions: one or more hidden claims behind `A-B`, `A-C`, `B-D`, `C-D'`, and `D-D'`.
+- Candidate injections: possible changes discovered by invalidating a named assumption; they remain outside the cloud until recorded by `toc-injection`.
+
+Use three conflict contexts but only two build orders:
+
+| Context | Signal | Build order |
+| --- | --- | --- |
+| inner conflict | one person is stuck between two choices | `D -> D' -> B/C -> A` |
+| daily external conflict | people or groups advocate incompatible actions | `D -> D' -> B/C -> A` |
+| firefighting or UDE conflict | recurring emergency or system bad effects hide the opposing actions | `B -> D -> D'/C -> A` |
+
+For the last row, start from the need currently being protected, identify its action, surface the opposing action and need, then recover the shared goal. The order is a discovery aid; every completed cloud has the same `A/B/C/D/D'` contract.
+
 ## Logic Mode
 
 Classify every diagram edge before reviewing it.
@@ -11,7 +39,32 @@ Classify every diagram edge before reviewing it.
 
 In the TOC Thinking Processes, only clouds and prerequisite trees use necessity logic. Other diagrams use sufficiency logic. V1 includes clouds now and records prerequisite trees as later work.
 
-Use necessity wording for cloud edges: A needs B, A needs C, B needs D, and C needs D'. Do not rewrite these as "if B then A". Use sufficiency wording for CRT-style causal edges: if the cause or jointly sufficient causes exist, then the effect follows.
+Use necessity wording for cloud edges: A needs B, A needs C, B needs D, and C needs D'. Use sufficiency wording for CRT-style causal edges: if the cause or jointly sufficient causes exist, then the effect follows.
+
+## Cloud Validation
+
+Validate a cloud before using it as the core problem or generating an injection.
+
+### Entity statements
+
+- Each entity states one thing and contains no internal cause-effect chain.
+- Prefer one verb in each statement.
+- `D` and `D'` are concrete actions or decisions.
+- `B` and `C` are positive needs, not actions, decisions, or negations.
+- `B` and `C` are distinct but compatible.
+
+### Necessity read-back
+
+Read all four edges aloud:
+
+1. In order to achieve `A`, we must satisfy `B`.
+2. In order to satisfy `B`, we must take `D`.
+3. In order to achieve `A`, we must satisfy `C`.
+4. In order to satisfy `C`, we must take `D'`.
+
+Then test the conflict both ways: taking `D` blocks `D'`, and taking `D'` blocks `D`. Name the scope or scarce condition that creates the exclusion. Finally run the cross-pressure check: `D` must impair `C`, and `D'` must impair `B`; otherwise the structure may be two preferences rather than a conflict.
+
+Every failed check becomes a named blocker or reservation. A cloud passes only when every entity check, read-back, mutual-exclusion check, and cross-pressure check passes, with an assumption or blocking question on every edge.
 
 ## Check Ladder
 
