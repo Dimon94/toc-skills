@@ -147,6 +147,14 @@ The validator checks that the repo contains only the expected TOC skills, that f
 
 It also checks the JSON-output contract, global case-library anchors, and stale contract phrases that would pull the suite back to older storage or HTML-output models.
 
+The same command verifies that the package version and changelog history are consistent and that the required release files are present.
+
+## Versioning and releases
+
+D-TOC Kit follows Semantic Versioning and Keep a Changelog. `package.json` records the current released version, [CHANGELOG.md](CHANGELOG.md) records released and unreleased changes, and version tags drive GitHub Releases.
+
+Maintainers should add observable changes to `Unreleased` as part of the same change. The release procedure and version commands are documented in [RELEASING.md](RELEASING.md).
+
 ## License
 
 MIT

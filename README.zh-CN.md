@@ -136,6 +136,14 @@ npm test
 
 校验脚本会检查 14 个 TOC skills、必要文档、frontmatter、用户入口标记、JSON 输出契约、全局案例库锚点，以及会把套件拉回旧存储或旧 HTML 输出模型的过期短语。
 
+同一个命令也会检查包版本与 CHANGELOG 历史是否一致，并确认必要的发布文件存在。
+
+## 版本与发布
+
+D-TOC Kit 使用语义化版本和 Keep a Changelog。`package.json` 记录当前已发布版本，[CHANGELOG.md](CHANGELOG.md) 记录已发布和待发布变更，版本标签会触发 GitHub Release。
+
+维护者应在引入可观察变更的同时，把变更写入 `Unreleased`。完整的版本提升命令和发布步骤见 [RELEASING.md](RELEASING.md)。
+
 ## 许可证
 
 MIT
