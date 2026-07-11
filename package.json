@@ -1,12 +1,12 @@
 {
-  "name": "d-toc-kit",
+  "name": "toc-skills",
   "version": "0.1.0",
   "description": "TOC Thinking Processes skill suite for AI agents.",
   "license": "MIT",
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Dimon94/d-toc-kit"
+    "url": "https://github.com/Dimon94/toc-skills"
   },
   "keywords": [
     "toc",
