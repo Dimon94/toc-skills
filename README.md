@@ -84,10 +84,16 @@ Case truth is local and Markdown-first. The default shape is:
   views/
     index.html         # symlink to ~/.d-toc/viewer/index.html
     data.json          # current active-case view data
+    solution/          # only when a real solution-trail artifact exists
+      index.html       # symlink to the same fixed viewer
+      data.json        # current solution-trail view data
     archive/
       <case-id>/
         index.html     # symlink to ~/.d-toc/viewer/index.html
         data.json      # closed-case final view data
+        solution/      # only when the active case had a solution artifact
+          index.html   # symlink to the same fixed viewer
+          data.json    # archived trail with recorded status unchanged
   cases/
     <case-id>/
       CASE.md
@@ -98,7 +104,9 @@ Case truth is local and Markdown-first. The default shape is:
 
 `CASE.md` is the fact and current-thinking file. It stores `Current`, `Source Material`, `Facts`, `Logic Under Test`, `Thinking Aids`, and `Open Questions`. It must not become a chat record or timeline journal. Decision files under `DECISIONS/` use ADR-style numbering and are updated by topic.
 
-`views/data.json` is the current active-case visualization data (schema `docs/data-json-schema.md`, version `"1.0"`). It drives six template types (`collect`, `check-table`, `classification-board`, `crt-graph`, `pipeline`, `ece-branch`) across the seven-stage rail (`collect`, `check`, `classify`, `connect`, `stitch`, `verify`, `final`). The global viewer at `~/.d-toc/viewer/index.html` renders it on demand through the project `views/index.html` symlink. When a case is closed, copy `views/data.json` to `views/archive/<case-id>/data.json` and create `views/archive/<case-id>/index.html` so the final map remains directly openable.
+`views/data.json` is the current active-case visualization data (schema `docs/data-json-schema.md`, version `"1.0"`). It drives six template types (`collect`, `check-table`, `classification-board`, `crt-graph`, `pipeline`, `ece-branch`) across the seven-stage rail (`collect`, `check`, `classify`, `connect`, `stitch`, `verify`, `final`). A real solution trail stays separate at `views/solution/data.json`; the two views use fixed relative links and the same global viewer. When a case closes, archive the current-state view and copy the paired solution view only if that artifact exists. Archive copies recorded trail status exactly, including `blocked`, and never creates an empty solution view.
+
+At 390x844 the solution trail becomes a collapsible audit dossier: the candidate-only warning stays visible, route trace scrolling remains local, B/C coverage stays separate and stacks vertically, and the page has no horizontal overflow.
 
 Early cases may write partial snapshots. A complete map is written only after enough interrogation has clarified the goal, current or candidate constraint, main causality, key assumptions, open blockers, and handoff to solution discussion.
 

@@ -18,17 +18,23 @@ Cases live in a global case library outside the repo:
   views/
     index.html         # Symlink to global viewer (created by toc-map)
     data.json          # Current active project view data (written by toc-diagram)
+    solution/          # Exists only when a real solution artifact exists
+      index.html       # Symlink to global viewer
+      data.json        # Current active solution-trail projection
     archive/
       <case-id>/
         index.html     # Symlink to global viewer
         data.json      # Closed-case final view data
+        solution/      # Exists only when the active case had a solution artifact
+          index.html   # Symlink to global viewer
+          data.json    # Archived solution trail with recorded status unchanged
   cases/
     <case-id>/
       CASE.md
       DECISIONS/
 ```
 
-The viewer is a global singleton at `~/.d-toc/viewer/index.html`; `views/index.html` and each archived `views/archive/<case-id>/index.html` symlink to it. The viewer reads `./data.json`, so every openable view directory must keep `index.html` and `data.json` side by side.
+The viewer is a global singleton at `~/.d-toc/viewer/index.html`; every current-state or solution view symlinks to it. The viewer reads `./data.json`, so every openable view directory must keep `index.html` and a real `data.json` side by side.
 
 `PROJECT.md` lives once at the project-library root and points back to the source project (repo path, remote URL if available).
 `ACTIVE_CASE` stores the active case ID. A project has at most one active case; competing bottlenecks are hypotheses inside that case, not separate cases.
@@ -93,7 +99,10 @@ Do not read temporary thinking-aid diagrams or `views/archive/` by default.
 - Decision files use ADR-style names like `0001-case-truth-storage.md`; the number is stable, and the topic owns the file.
 - When the same decision area changes, update the existing decision file instead of adding a time-based duplicate.
 - Write/update project current-view `views/data.json` (via `toc-diagram`) only when the system goal, current or candidate constraint, main causality, key assumptions, and handoff to solution discussion are clear.
-- Archive the current view when the case reaches `resolved_verified` or `archived` by copying `views/data.json` to `views/archive/<case-id>/data.json` and creating `views/archive/<case-id>/index.html` as a symlink to the global viewer. Do not archive on every map render.
+- Write `views/solution/data.json` only when canonical `CASE.md` contains a complete solution-trail projection that passes semantic validation. Once it exists, pair the artifacts with fixed navigation: current-state `navigation.solution` is `./solution/index.html`, and solution `navigation.currentState` is `../index.html`.
+- If no real `views/solution/data.json` exists, omit current-state solution navigation and never create an empty solution view, solution directory, or solution symlink. The pair helper removes its generated stale solution symlink and removes the solution directory only when nothing else remains in it.
+- `scripts/case-views.mjs` is the only file-operation owner for paired navigation, symlink depths, and archive copying. Run `pair <library-root>` after projection and `archive <library-root> <case-id>` only when the case reaches `resolved_verified` or `archived`; do not duplicate its shell sequence in another skill.
+- The archive command always copies current-state data and only copies `views/solution/data.json` when that source artifact exists. It copies recorded bytes without recomputing semantic state: preserve trail.status exactly, including `blocked`; close/archive must never promote it to `decision_ready`.
 
 ## Record Shapes
 

@@ -23,6 +23,7 @@ export const ERROR_CODES = Object.freeze({
   PROOF_LANGUAGE: "E_PROOF_LANGUAGE",
   ALTERNATIVE_ISOLATION: "E_ALTERNATIVE_ISOLATION",
   DISPOSITION: "E_DISPOSITION",
+  VIEW_NAVIGATION: "E_VIEW_NAVIGATION",
   INVALID_JSON: "E_INVALID_JSON",
   IO: "E_IO",
   USAGE: "E_USAGE",
@@ -73,6 +74,30 @@ function sameMembers(left, right) {
   if (!Array.isArray(left) || !Array.isArray(right)) return false;
   return left.length === right.length && new Set(left).size === left.length
     && left.every((item) => right.includes(item));
+}
+
+function validateViewNavigation(data, family) {
+  if (!("navigation" in data)) return null;
+
+  const expected = family === DATA_FAMILIES.CURRENT_STATE
+    ? ["solution", "./solution/index.html"]
+    : ["currentState", "../index.html"];
+  const [key, value] = expected;
+  if (
+    !isObject(data.navigation)
+    || Object.keys(data.navigation).length !== 1
+    || data.navigation[key] !== value
+  ) {
+    return failure([
+      error(
+        ERROR_CODES.VIEW_NAVIGATION,
+        "navigation",
+        `${family} navigation must contain only ${key}: ${value}`,
+      ),
+    ]);
+  }
+
+  return null;
 }
 
 function indexById(errors, items, path) {
@@ -1270,6 +1295,12 @@ function validateLegacyCurrentState(data) {
   requireObject(errors, data.snapshots, "snapshots");
   if (errors.length > 0) return failure(errors);
 
+  const navigationFailure = validateViewNavigation(
+    data,
+    DATA_FAMILIES.CURRENT_STATE,
+  );
+  if (navigationFailure) return navigationFailure;
+
   return {
     ok: true,
     family: DATA_FAMILIES.CURRENT_STATE,
@@ -1388,6 +1419,12 @@ function validateSolutionTrail(data) {
     const candidateFailure = validateCandidatePackages(data);
     if (candidateFailure) return candidateFailure;
   }
+
+  const navigationFailure = validateViewNavigation(
+    data,
+    DATA_FAMILIES.SOLUTION_TRAIL,
+  );
+  if (navigationFailure) return navigationFailure;
 
   return {
     ok: true,

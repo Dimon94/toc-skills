@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # TOC Map
 
-Render the active TOC case as `views/data.json` and ensure the viewer symlink exists. The viewer at `~/.d-toc/viewer/index.html` is a fixed frontend that reads `./data.json` from whichever view directory is opened.
+Render the active TOC case as `views/data.json` and ensure the viewer symlink exists. When canonical case truth already contains a real solution-trail artifact, render it separately at `views/solution/data.json`. The viewer at `~/.d-toc/viewer/index.html` is a fixed frontend that reads `./data.json` from whichever view directory is opened.
 
 ## Process
 
@@ -16,8 +16,9 @@ Render the active TOC case as `views/data.json` and ensure the viewer symlink ex
 4. If a partial visual would help answer the next blocker, write a partial `data.json` with only populated snapshots; the viewer will show what's available.
 5. If one missing detail blocks the map, ask one option-backed question through `toc-grill` and stop.
 6. Call `toc-diagram` to write `data.json` (with `schemaVersion: "1.0"`) only when the canonical current-state map is ready.
-7. Ensure the project view symlink exists: `views/index.html -> ../../viewer/index.html`.
-8. Ask `toc-case-state` to update `CASE.md` to record the `data.json` path (not HTML, which is auto-derived from data).
+7. Run the `toc-case-state/scripts/case-views.mjs pair <library-root>` helper. It validates the available projections, adds the fixed navigation only when `views/solution/data.json` exists, and materializes the required symlink or symlinks.
+8. Read back the project current-state symlink `views/index.html -> ../../viewer/index.html` and, when paired, `views/solution/index.html -> ../../../viewer/index.html`.
+9. Ask `toc-case-state` to update `CASE.md` to record each real `data.json` path (not HTML, which is auto-derived from data).
 
 ## Rules
 
@@ -28,7 +29,10 @@ Render the active TOC case as `views/data.json` and ensure the viewer symlink ex
 - Every snapshot must use one of the 6 template types from `docs/data-json-schema.md`.
 - Graph positions are relative (0-1 range), not pixel offsets.
 - `views/index.html` is the single rendered view for the current active case, with `views/data.json` beside it.
-- Archive `data.json` only when the active case closes: create `views/archive/<case-id>/`, copy `views/data.json` to `views/archive/<case-id>/data.json`, and create `views/archive/<case-id>/index.html -> ../../../../viewer/index.html`.
+- `views/solution/index.html` is an optional paired view. Do not create its directory, symlink, navigation fields, or data unless `views/solution/data.json` contains a real validated solution-trail projection; never create an empty solution view. If an artifact is removed, the pair helper removes the generated stale symlink and removes the solution directory when it is empty.
+- Archive only when the active case closes by running `toc-case-state/scripts/case-views.mjs archive <library-root> <case-id>`, then read back its files and symlinks.
+- The archive helper always copies current-state data and creates `views/archive/<case-id>/index.html -> ../../../../viewer/index.html`. Only when active `views/solution/data.json` exists does it copy the paired solution data and create `views/archive/<case-id>/solution/index.html -> ../../../../../viewer/index.html`.
+- Archive by copying recorded projection data; preserve trail.status exactly. A blocked trail stays blocked and must never be upgraded to `decision_ready` during close, copy, or archive.
 
 ## Completion
 

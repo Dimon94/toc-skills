@@ -38,6 +38,48 @@ Unknown schema identities or versions, missing top-level core, and semantic cont
 - `E_PROOF_LANGUAGE`
 - `E_ALTERNATIVE_ISOLATION`
 - `E_DISPOSITION`
+- `E_VIEW_NAVIGATION`
+
+## Paired Active and Archive Views
+
+Current-state and solution-trail data remain separate schema families and separate files rendered by the same fixed viewer:
+
+```text
+views/
+  index.html
+  data.json
+  solution/                 # only when solution/data.json really exists
+    index.html
+    data.json
+  archive/<case-id>/
+    index.html
+    data.json
+    solution/               # only when the active pair had a solution artifact
+      index.html
+      data.json
+```
+
+A paired current-state projection may add exactly:
+
+```json
+{"navigation": {"solution": "./solution/index.html"}}
+```
+
+Its paired solution projection may add exactly:
+
+```json
+{"navigation": {"currentState": "../index.html"}}
+```
+
+The paths are identical for active and archived pairs. Other keys or paths fail with `E_VIEW_NAVIGATION`. Without a real solution artifact, omit `navigation` from current-state data and do not create a solution directory, symlink, or empty `data.json`. When a formerly paired artifact is removed, pairing removes the generated stale solution symlink and removes the solution directory only if it is empty.
+
+Archiving copies recorded data. It does not recompute semantic state: `blocked` remains `blocked`, and archive/close never promotes a trail to `decision_ready`.
+
+`skills/toc-case-state/scripts/case-views.mjs` is the single file-operation owner for adding the fixed navigation, creating symlinks, and copying archives. Its `pair` and `archive` commands validate through the global viewer's shared semantic validator before writing.
+
+The fixed viewer treats navigation and disclosure as local presentation state. It freezes loaded JSON, never writes view interaction back into data, and never derives gate, winner, validity, evidence, disposition, or archive status from a click.
+
+At 390x844, solution trails use a collapsible audit dossier. The candidate-only warning remains sticky, the four-route trace owns its local horizontal scroll, the document itself has no horizontal overflow, and the B and C coverage objects stack vertically as two independently labelled regions.
 
 ### Minimal Blocked Solution Trail
 

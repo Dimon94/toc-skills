@@ -85,10 +85,16 @@ npx skills@latest add Dimon94/d-toc-kit
   views/
     index.html         # 软链到 ~/.d-toc/viewer/index.html
     data.json          # 当前 active case 的视图数据
+    solution/          # 仅在真实 solution-trail artifact 存在时创建
+      index.html       # 软链到同一个 fixed viewer
+      data.json        # 当前 solution-trail 视图数据
     archive/
       <case-id>/
         index.html     # 软链到 ~/.d-toc/viewer/index.html
         data.json      # 已关闭 case 的最终视图数据
+        solution/      # 仅在 active case 存在 solution artifact 时创建
+          index.html   # 软链到同一个 fixed viewer
+          data.json    # 保持原 recorded status 的归档 trail
   cases/
     <case-id>/
       CASE.md
@@ -99,7 +105,9 @@ npx skills@latest add Dimon94/d-toc-kit
 
 `CASE.md` 是事实和当前推理文件，包含 `Current`、`Source Material`、`Facts`、`Logic Under Test`、`Thinking Aids`、`Open Questions`。它不能变成聊天记录或时间流水账。`DECISIONS/` 使用 ADR 风格编号，但同一类决策后续更新同一个文件。
 
-`views/data.json` 是当前 active case 的可视化数据（schema 见 `docs/data-json-schema.md`，版本 `"1.0"`）。它用 6 种模板（`collect`、`check-table`、`classification-board`、`crt-graph`、`pipeline`、`ece-branch`）支撑 7 阶段导航轨（`collect`、`check`、`classify`、`connect`、`stitch`、`verify`、`final`）。全局 viewer 通过项目级 `views/index.html` 软链按需渲染。case 关闭时，把 `views/data.json` 复制到 `views/archive/<case-id>/data.json`，并创建 `views/archive/<case-id>/index.html`，这样最终图后续可以直接打开。
+`views/data.json` 是当前 active case 的可视化数据（schema 见 `docs/data-json-schema.md`，版本 `"1.0"`）。它用 6 种模板（`collect`、`check-table`、`classification-board`、`crt-graph`、`pipeline`、`ece-branch`）支撑 7 阶段导航轨（`collect`、`check`、`classify`、`connect`、`stitch`、`verify`、`final`）。真实 solution trail 独立保存到 `views/solution/data.json`；两份视图用固定相对链接双向导航，并由同一个全局 viewer 渲染。case 关闭时始终归档 current-state，但只有真实 solution artifact 存在时才复制配对 solution view；归档保留包括 `blocked` 在内的 recorded status，不创建空 solution view。
+
+在 390x844 下，solution trail 会退化为可折叠 audit dossier：candidate-only warning 保持可见，route trace 只在自身横向滚动，B/C coverage 仍是两个独立区域并纵向堆叠，页面本身没有横向 overflow。
 
 早期案例可以只写入部分快照。完整地图只在目标、当前/候选约束、主因果链、关键假设、开放 blocker 和下一阶段解决约束的交接都明确后写入。
 

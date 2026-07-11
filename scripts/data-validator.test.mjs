@@ -252,6 +252,25 @@ test("preserves explicit retained and rejected dispositions", () => {
   expectMutationErrors(fixture, mutations, ERROR_CODES.DISPOSITION);
 });
 
+test("accepts only the fixed relative links for paired current and solution views", () => {
+  const current = readJson(legacyFixturePath);
+  current.navigation = { solution: "./solution/index.html" };
+  assert.equal(validateData(current).ok, true);
+
+  const solution = readJson(singleCandidateFixturePath);
+  solution.navigation = { currentState: "../index.html" };
+  assert.equal(validateData(solution).ok, true);
+
+  for (const [fixture, navigation] of [
+    [readJson(legacyFixturePath), { solution: "../missing/index.html" }],
+    [readJson(singleCandidateFixturePath), { currentState: "javascript:alert(1)" }],
+    [readJson(singleCandidateFixturePath), { solution: "./solution/index.html" }],
+  ]) {
+    fixture.navigation = navigation;
+    expectErrorCode(fixture, ERROR_CODES.VIEW_NAVIGATION);
+  }
+});
+
 test("requires single composition to contain exactly one injection", () => {
   const fixture = readJson(singleCandidateFixturePath);
   for (const memberRefs of [[], ["INJ001", "INJ002"]]) {

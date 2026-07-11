@@ -46,11 +46,14 @@ const requiredDocPhrases = {
     "Validated Win-Win Conflict",
     "Single Candidate with Independent Coverage",
     "Flat Composition and Isolated Alternatives",
+    "Paired Active and Archive Audit",
   ],
   "docs/data-json-schema.md": [
     "Single Candidate with Independent B/C Coverage",
     "E_CANDIDATE_COMPOSITION",
     "E_ALTERNATIVE_ISOLATION",
+    "Paired Active and Archive Views",
+    "E_VIEW_NAVIGATION",
   ],
 };
 
@@ -210,8 +213,26 @@ requiredSkillPhrases["toc-thinking"].push(
   "route/challenge",
   "authorized break",
 );
+requiredSkillPhrases["toc-map"].push(
+  "views/solution/data.json",
+  "never create an empty solution view",
+  "preserve trail.status exactly",
+  "case-views.mjs",
+);
+requiredSkillPhrases["toc-case-state"].push(
+  "views/solution/data.json",
+  "never create an empty solution view",
+  "preserve trail.status exactly",
+  "case-views.mjs",
+);
+requiredSkillPhrases["toc-diagram"].push(
+  "navigation.solution",
+  "navigation.currentState",
+  "views/solution/data.json",
+);
 
 const fourRouteReference = "skills/toc-assumption/FOUR_ROUTES.md";
+const caseViewsScript = "skills/toc-case-state/scripts/case-views.mjs";
 const fourRouteReferencePhrases = [
   "Change++",
   "cross_pressure:D->C",
@@ -276,6 +297,10 @@ const forbiddenOldPaths = [
 ];
 
 const errors = [];
+
+if (!fs.existsSync(path.join(root, caseViewsScript))) {
+  errors.push(`${caseViewsScript}: missing paired-view file-operation owner`);
+}
 
 function readText(file) {
   return fs.readFileSync(file, "utf8");

@@ -5,7 +5,9 @@
   <title>TOC 当前现实视图 - 模板目录</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    * { box-sizing: border-box; }
+    html.solution-trail-page, html.solution-trail-page body { max-width: 100%; overflow-x: clip; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
     .rail-node { transition: all 0.2s; cursor: pointer; }
     .rail-node.done { background: #dcfce7; border-color: #16a34a; color: #166534; }
     .rail-node.active { background: #dbeafe; border-color: #2563eb; color: #1e40af; font-weight: 600; box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
@@ -47,7 +49,11 @@
     .detail-panel.open { transform: translateX(0); }
     .viewing-banner { background: #ede9fe; border: 1px solid #c4b5fd; border-radius: 0.5rem; padding: 0.5rem 1rem; }
     .candidate-warning { position: sticky; top: 0; z-index: 50; background: #fffbeb; border-bottom: 1px solid #f59e0b; color: #92400e; }
-    .trail-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 0.75rem; padding: 1rem; }
+    .trail-card { min-width: 0; background: #fff; border: 1px solid #e2e8f0; border-radius: 0.75rem; padding: 1rem; overflow-wrap: anywhere; }
+    .route-trace { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
+    .route-trace table { min-width: 44rem; }
+    [data-audit-toggle] { width: 100%; margin-bottom: 0.75rem; border: 0; border-bottom: 1px solid #e2e8f0; background: transparent; color: #475569; padding: 0 0 0.65rem; text-align: right; font: inherit; cursor: pointer; }
+    .audit-collapsed > :not([data-audit-toggle]) { display: none; }
   </style>
 </head>
 <body class="bg-stone-50 text-slate-900">
@@ -64,7 +70,9 @@ async function loadValidator() {
   const relativeCandidates = [
     './data-validator.mjs',
     '../../viewer/data-validator.mjs',
+    '../../../viewer/data-validator.mjs',
     '../../../../viewer/data-validator.mjs',
+    '../../../../../viewer/data-validator.mjs',
   ];
   const candidateUrls = [...new Set(
     relativeCandidates.map(candidate => new URL(candidate, window.location.href).href),
@@ -98,7 +106,7 @@ async function init() {
   try {
     const response = await fetch('./data.json');
     if (!response.ok) throw new Error('HTTP ' + response.status);
-    caseData = await response.json();
+    caseData = deepFreeze(await response.json());
 
     const validation = validator.validateData(caseData);
     if (!validation.ok) {
@@ -130,7 +138,18 @@ function escapeHtml(value) {
     .replaceAll("'", '&#039;');
 }
 
+function deepFreeze(value) {
+  if (!value || typeof value !== 'object' || Object.isFrozen(value)) return value;
+  Object.values(value).forEach(deepFreeze);
+  return Object.freeze(value);
+}
+
+function setPageMode(mode) {
+  document.documentElement.classList.toggle('solution-trail-page', mode === 'solution-trail');
+}
+
 function renderError(errors) {
+  setPageMode('error');
   const items = errors.map(error => `<li>
     <code class="font-mono font-semibold">${escapeHtml(error.code)}</code>
     <span class="text-red-700">${escapeHtml(error.path)}: ${escapeHtml(error.message)}</span>
@@ -143,7 +162,24 @@ function renderError(errors) {
     </div></main>`;
 }
 
+function renderViewNavigation() {
+  const navigation = caseData.navigation;
+  if (!navigation) return '';
+
+  const links = [];
+  if (navigation.currentState) {
+    links.push(`<a data-view-link="current-state" href="${escapeHtml(navigation.currentState)}" class="font-semibold text-blue-700 hover:underline">← Current state / 当前状态</a>`);
+  }
+  if (navigation.solution) {
+    links.push(`<a data-view-link="solution" href="${escapeHtml(navigation.solution)}" class="font-semibold text-blue-700 hover:underline">Solution trail / 解决路径 →</a>`);
+  }
+  if (links.length === 0) return '';
+
+  return `<nav aria-label="Paired case views" class="flex flex-wrap items-center justify-between gap-3 mb-5 text-sm">${links.join('')}</nav>`;
+}
+
 function renderSolutionTrail() {
+  setPageMode('solution-trail');
   const meta = caseData.meta;
   const trail = caseData.trail;
   const boundary = trail.candidateBoundary;
@@ -168,6 +204,7 @@ function renderSolutionTrail() {
         Candidate only / 仅为候选：效果验证与负面分支验证均未完成。
       </aside>
       <main class="max-w-4xl mx-auto px-6 py-8">
+        ${renderViewNavigation()}
         <header class="mb-6">
           <p class="text-xs text-slate-500 uppercase tracking-wider">Solution Trail / 冲突解决路径</p>
           <div class="flex items-center gap-3 mt-2">
@@ -193,6 +230,30 @@ function renderSolutionTrail() {
         </section>
       </main>
     </div>`;
+  attachAuditDossier();
+}
+
+function attachAuditDossier() {
+  if (!window.matchMedia('(max-width: 640px)').matches) return;
+
+  document.querySelector('[data-view="solution-trail"]').dataset.auditDossier = 'collapsible';
+  document.querySelectorAll('.trail-card').forEach((card, index) => {
+    card.dataset.auditSection = String(index + 1);
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.dataset.auditToggle = '';
+    toggle.setAttribute('aria-expanded', 'true');
+    toggle.textContent = 'Collapse section / 收起此节';
+    toggle.addEventListener('click', () => {
+      const expanded = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', String(!expanded));
+      toggle.textContent = expanded
+        ? 'Expand section / 展开此节'
+        : 'Collapse section / 收起此节';
+      card.classList.toggle('audit-collapsed', expanded);
+    });
+    card.prepend(toggle);
+  });
 }
 
 function renderCandidatePackages() {
@@ -405,7 +466,7 @@ function renderRouteChallenge() {
     <section data-section="route-matrix" class="trail-card mb-5" aria-labelledby="routes-heading">
       <h2 id="routes-heading" class="font-semibold text-lg">Four-route evidence matrix / 四路线证据矩阵</h2>
       <p class="mt-2 text-sm text-slate-600">Selected means the strongest current scope-matched evidence; all four branches remain visible.</p>
-      <div class="overflow-x-auto mt-4">
+      <div data-route-scroll="local" class="route-trace mt-4">
         <table class="w-full text-left text-sm">
           <thead><tr><th class="px-3 py-2">Branch</th><th class="px-3 py-2">Route</th><th class="px-3 py-2">Attack target</th><th class="px-3 py-2">State</th><th class="px-3 py-2">Isolation</th></tr></thead>
           <tbody>${routeRows}</tbody>
@@ -425,11 +486,10 @@ function renderRouteChallenge() {
 }
 
 function render() {
+  setPageMode('current-state');
   if (!currentStage) {
     currentStage = caseData.rail.stages.find(s => s.viewing) || caseData.rail.stages[0];
   }
-  // Sync the viewing flag in data so visual state matches active selection
-  caseData.rail.stages.forEach(s => { s.viewing = (s.id === currentStage.id); });
   document.getElementById('app-root').innerHTML = `<div data-view="current-state">
     ${renderRail()}
     ${renderMain()}
@@ -493,7 +553,7 @@ function renderRail() {
 }
 
 function renderRailButton(stage) {
-  const cls = stage.viewing ? 'viewing' : stage.status;
+  const cls = stage.id === currentStage.id ? 'viewing' : stage.status;
   return `<button type="button" data-stage-id="${stage.id}" id="btn-${stage.id}" class="rail-node ${cls} border-2 rounded-full px-3 py-1.5 text-xs">${stage.label}</button>`;
 }
 
@@ -507,6 +567,7 @@ function renderMain() {
   const meta = caseData.meta;
 
   return `<main class="max-w-6xl mx-auto px-6 py-8">
+    ${renderViewNavigation()}
     <div class="mb-4">
       <div class="flex items-center gap-2 mb-2">
         <span class="inline-flex items-center px-2.5 py-0.5 rounded text-sm font-medium ${meta.status === 'final' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${meta.status}</span>

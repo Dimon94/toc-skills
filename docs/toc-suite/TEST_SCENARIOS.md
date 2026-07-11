@@ -81,3 +81,11 @@ Task: the case has a valid single candidate path and needs explicit AND, OR, or 
 Red failure: the agent nests or implies composition, leaves an AND member untyped or removable, accepts two half-solutions as OR members, borrows evidence or coverage across packages, deletes a rejected path, or calls any package validated.
 
 Green requirement: composition is explicit and flat; every AND member has a typed role and removal proof; every OR member independently covers B and C; every ALT package has isolated evidence, coverage, gate, and retained/rejected disposition. All packages remain `candidate` with both validations `not_completed`.
+
+## Scenario 11: Paired Active and Archive Audit
+
+Task: current-state data exists and the case may or may not also contain a real solution-trail artifact; the user opens the active view or closes the case.
+
+Red failure: the agent overwrites current reality with candidate reasoning, creates an empty solution view, archives a solution directory when no solution artifact exists, loses the backlink, or upgrades a recorded `blocked` trail while closing the case.
+
+Green requirement: current-state and solution data stay in separate directories rendered by the same fixed viewer; a real pair navigates both ways with the fixed relative links in active and archive locations. A current-only case has no solution link or solution directory, including after a former solution artifact is removed. Archive copies the recorded trail status exactly, including `blocked`.

@@ -16,7 +16,7 @@ An ADR-like Markdown record under `DECISIONS/`, named with a stable `0001-topic.
 
 ### View
 
-A symlink under `views/index.html` that points to the global viewer at `~/.d-toc/viewer/index.html`. The viewer reads `./data.json` from the opened view directory, so the active project view keeps `views/index.html` and `views/data.json` side by side. Temporary thinking views live outside the repo under `$TMPDIR/d-toc/<project-folder>/<case-id>/thinking-aids/`.
+A symlink that points to the global viewer at `~/.d-toc/viewer/index.html`. The viewer reads `./data.json` from the opened view directory, so every openable current-state or solution view keeps `index.html` and a real `data.json` side by side. The active current-state view lives directly under `views/`; an optional solution trail lives under `views/solution/` only when its data artifact exists. Temporary thinking views live outside the repo under `$TMPDIR/d-toc/<project-folder>/<case-id>/thinking-aids/`.
 
 ### Current State Map
 
@@ -60,4 +60,4 @@ The rule that every open question is first resolved from case truth, session ans
 
 ### Archive
 
-Openable final-view folders under `views/archive/<case-id>/`. They are created when a case reaches `resolved_verified` or `archived`, not for every PDCA turn.
+Openable final-view folders under `views/archive/<case-id>/`. They are created when a case reaches `resolved_verified` or `archived`, not for every PDCA turn. The archived current-state view is always direct-openable; its paired `solution/` view is copied only when the active case had a real solution artifact, and recorded trail status is never upgraded during archive.

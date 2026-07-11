@@ -18,6 +18,9 @@ The active project view lives at the project-library root outside the repo:
   ACTIVE_CASE          # Case ID rendered by the current view
   views/index.html     # Symlink to global viewer
   views/data.json      # Structured visualization data (this skill's output)
+  views/solution/
+    index.html         # Optional symlink; only beside a real solution artifact
+    data.json          # Optional solution-trail projection (this skill's output)
   views/archive/       # Closed-case openable snapshots
   cases/<case-id>/CASE.md
 ```
@@ -28,11 +31,7 @@ The viewer is a global singleton:
 ~/.d-toc/viewer/index.html
 ```
 
-After writing `data.json`, create a symlink so the current project view can be opened directly:
-
-```bash
-ln -sf ../../viewer/index.html ~/.d-toc/<slug>-<hash8>/views/index.html
-```
+This skill writes projections only. After writing, return their paths to `toc-map`; `toc-map` invokes the `toc-case-state` `case-views.mjs` helper that owns all paired navigation and symlink operations.
 
 The project library and active case must already exist (create them via `toc-case-state` first).
 
@@ -89,6 +88,22 @@ Only when case truth already contains candidate packages, append this projection
 ```
 
 Every recorded package keeps its status, composition, gate, evidence, coverage, and disposition exactly as stored. An AND includes every member-removal check; an OR includes independent B/C coverage for every member; an ALT never merges package evidence or coverage. Both validation boundaries remain `not_completed`.
+
+Keep current reality and candidate reasoning as separate artifacts. Write current-state data to `views/data.json`; write a semantically valid solution trail to `views/solution/data.json`. Only when both real artifacts exist, project the fixed pair:
+
+Current-state `views/data.json`:
+
+```json
+{"navigation": {"solution": "./solution/index.html"}}
+```
+
+Solution-trail `views/solution/data.json`:
+
+```json
+{"navigation": {"currentState": "../index.html"}}
+```
+
+These are projection links, not semantic truth. `navigation.solution` and `navigation.currentState` never authorize a gate, select a winner, or change recorded status. Do not write an empty solution projection merely to create a backlink. After writing the real projection or projections, let the `toc-case-state` `case-views.mjs pair` helper materialize these fields and symlinks.
 
 ### Positioning
 
@@ -152,4 +167,4 @@ Match the user's working language for human-facing text; keep stable IDs in Engl
 
 ## Completion
 
-Diagram data is complete when `views/data.json` exists, has `schemaVersion: "1.0"`, includes `meta`, `rail`, and at least one populated `snapshots.*`, all node IDs referenced by edges exist, and the project-root symlink `views/index.html` points to the global viewer. `CASE.md` records the `views/data.json` path in `Thinking Aids` or `Current` (not the HTML, which is auto-derived).
+Diagram data is complete when `views/data.json` exists, has `schemaVersion: "1.0"`, includes `meta`, `rail`, and at least one populated `snapshots.*`, and all node IDs referenced by edges exist. `CASE.md` records the `views/data.json` path in `Thinking Aids` or `Current` (not the HTML, which is auto-derived). Direct-open symlink read-back belongs to `toc-map` after it runs `case-views.mjs`.
