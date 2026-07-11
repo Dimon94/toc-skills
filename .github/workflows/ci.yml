@@ -21,5 +21,11 @@ jobs:
         with:
           node-version: 22
 
+      - name: Install pinned test dependencies
+        run: npm ci
+
+      - name: Install pinned Chromium runtime
+        run: npx playwright install --with-deps chromium
+
       - name: Validate skills and version metadata
         run: npm test

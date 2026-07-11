@@ -1,0 +1,24 @@
+{
+  "schema": "d-toc.solution-trail",
+  "schemaVersion": "1.0",
+  "meta": {
+    "caseId": "blocked-conflict-trail-2026-07",
+    "title": "冲突解决路径等待证据",
+    "updatedAt": "2026-07-11",
+    "language": "zh-CN"
+  },
+  "trail": {
+    "status": "blocked",
+    "blocker": {
+      "id": "BLK001",
+      "summary": "尚未取得足以挑战冲突假设的证据。",
+      "nextQuestion": "哪一条可核查证据最可能推翻当前互斥条件？"
+    },
+    "candidateBoundary": {
+      "status": "candidate",
+      "gate": "blocked",
+      "effectValidation": "not_completed",
+      "negativeBranchValidation": "not_completed"
+    }
+  }
+}

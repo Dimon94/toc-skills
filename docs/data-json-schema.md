@@ -2,13 +2,58 @@
 
 Version: **1.0**  
 Status: **Active**  
-Last Updated: 2026-07-09
+Last Updated: 2026-07-11
 
 ## Overview
 
-`data.json` is the structured data source for the active TOC case visualization. The fixed viewer (`viewer/index.html`) loads this file and renders 6 template types across a 7-stage analysis rail.
+`data.json` is the structured data source for TOC case visualization. The fixed viewer (`viewer/index.html`) loads this file, validates it, and dispatches by schema family.
 
-**Architecture**: Fixed frontend + dynamic data (JSON). Each project library has one current `views/data.json` for its active case. Closing a case archives an openable folder under `views/archive/<case-id>/` with `index.html` and `data.json` side by side. The viewer is a global singleton.
+**Architecture**: Fixed frontend + dynamic data (JSON). Each project library has one current `views/data.json` for its active case. Closing a case archives an openable folder under `views/archive/<case-id>/` with `index.html` and `data.json` side by side. The viewer is a global singleton, with `index.html` and its shared `data-validator.mjs` companion kept together under the global `viewer/` directory.
+
+## Schema Family Dispatch
+
+V1.0 accepts two additive families:
+
+- Legacy current-state data has no `schema` identity and keeps the existing `schemaVersion: "1.0"`, `meta`, `rail`, and `snapshots` contract unchanged.
+- Solution-trail data uses `schema: "d-toc.solution-trail"` and `schemaVersion: "1.0"`. The first supported slice is a blocked trail only.
+
+Unknown schema identities or versions, missing top-level core, and semantic contradictions fail closed. The viewer shows only an error state and does not render partial case content. Stable validator codes are:
+
+- `E_SCHEMA_IDENTITY`
+- `E_SCHEMA_VERSION`
+- `E_MISSING_CORE`
+- `E_SEMANTIC_CONTRADICTION`
+
+### Minimal Blocked Solution Trail
+
+```json
+{
+  "schema": "d-toc.solution-trail",
+  "schemaVersion": "1.0",
+  "meta": {
+    "caseId": "blocked-conflict-trail-2026-07",
+    "title": "冲突解决路径等待证据",
+    "updatedAt": "2026-07-11",
+    "language": "zh-CN"
+  },
+  "trail": {
+    "status": "blocked",
+    "blocker": {
+      "id": "BLK001",
+      "summary": "尚未取得足以挑战冲突假设的证据。",
+      "nextQuestion": "哪一条可核查证据最可能推翻当前互斥条件？"
+    },
+    "candidateBoundary": {
+      "status": "candidate",
+      "gate": "blocked",
+      "effectValidation": "not_completed",
+      "negativeBranchValidation": "not_completed"
+    }
+  }
+}
+```
+
+All shown values are closed for this blocked-only slice. In particular, a blocked trail cannot claim a passing gate, `decision_ready`, or completed effect/negative-branch validation. Route selection and candidate composition are outside this schema slice.
 
 ## Top-Level Structure
 
@@ -376,11 +421,13 @@ Conflict cloud with assumptions and injections.
 The viewer (`viewer/index.html`) must:
 
 1. Load `./data.json` from the same directory
-2. Check `schemaVersion === "1.0"` and display error banner if mismatch
-3. Render rail from `data.rail`
-4. Render active snapshot from `data.snapshots[viewingStageId]`
-5. Convert relative coordinates to pixels: `left: ${x * canvasWidth}px; top: ${y * canvasHeight}px`
-6. Preserve all prototype interactions: rail clicks, details panel, status badges, CLR annotations
+2. Validate and dispatch legacy current-state or `d-toc.solution-trail/1.0` data
+3. Display only an error state when validation fails
+4. Render the blocked trail's blocker and candidate-only boundary without a passing gate
+5. Render the legacy rail from `data.rail`
+6. Render the legacy active snapshot from `data.snapshots[viewingStageId]`
+7. Convert relative coordinates to pixels: `left: ${x * canvasWidth}px; top: ${y * canvasHeight}px`
+8. Preserve legacy rail clicks, details panel, status badges, and CLR annotations
 
 ---
 

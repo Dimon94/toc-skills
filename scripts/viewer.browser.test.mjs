@@ -1,0 +1,126 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+
+import { chromium } from "playwright";
+
+const repoRoot = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const viewerPath = path.join(repoRoot, "viewer/index.html");
+const validatorPath = path.join(repoRoot, "viewer/data-validator.mjs");
+const packageManifest = readJson("package.json");
+const legacyFixture = readJson("docs/examples/sample-case-data.json");
+const solutionFixture = readJson("docs/examples/blocked-solution-trail.json");
+
+function readJson(relativePath) {
+  return JSON.parse(fs.readFileSync(path.join(repoRoot, relativePath), "utf8"));
+}
+
+function clone(value) {
+  return structuredClone(value);
+}
+
+function startViewerServer() {
+  let activeData = legacyFixture;
+  const server = http.createServer((request, response) => {
+    response.setHeader("Cache-Control", "no-store");
+    if (
+      request.url?.startsWith("/viewer/index.html") ||
+      request.url?.startsWith("/project/views/index.html")
+    ) {
+      response.setHeader("Content-Type", "text/html; charset=utf-8");
+      response.end(fs.readFileSync(viewerPath));
+      return;
+    }
+    if (request.url === "/viewer/data-validator.mjs") {
+      response.setHeader("Content-Type", "text/javascript; charset=utf-8");
+      response.end(fs.readFileSync(validatorPath));
+      return;
+    }
+    if (request.url === "/viewer/data.json" || request.url === "/project/views/data.json") {
+      response.setHeader("Content-Type", "application/json; charset=utf-8");
+      response.end(JSON.stringify(activeData));
+      return;
+    }
+    response.statusCode = 404;
+    response.end("Not found");
+  });
+
+  return {
+    server,
+    setData(data) {
+      activeData = data;
+    },
+  };
+}
+
+test("fixed viewer dispatches legacy and blocked solution data fail closed", async (t) => {
+  assert.equal(packageManifest.devDependencies.playwright, "1.61.1");
+  assert.match(
+    chromium.executablePath(),
+    /ms-playwright\/(?:chromium|chromium_headless_shell)-1228\//,
+  );
+  const viewer = startViewerServer();
+  await new Promise((resolve, reject) => {
+    viewer.server.once("error", reject);
+    viewer.server.listen(0, "127.0.0.1", resolve);
+  });
+  t.after(() => new Promise((resolve) => viewer.server.close(resolve)));
+
+  const address = viewer.server.address();
+  assert.notEqual(address, null);
+  assert.equal(typeof address, "object");
+  const baseUrl = `http://127.0.0.1:${address.port}/viewer/index.html`;
+  const currentViewUrl = `http://127.0.0.1:${address.port}/project/views/index.html`;
+
+  const browser = await chromium.launch({ headless: true });
+  t.after(() => browser.close());
+  assert.equal(browser.version(), "149.0.7827.55");
+  const page = await browser.newPage();
+  await page.route("https://cdn.tailwindcss.com/**", (route) => route.abort());
+
+  async function load(data, caseName, viewerUrl = baseUrl) {
+    viewer.setData(data);
+    await page.goto(`${viewerUrl}?case=${caseName}`, { waitUntil: "domcontentloaded" });
+    await page.locator("[data-view]").waitFor();
+  }
+
+  await load(legacyFixture, "legacy-current-view-symlink", currentViewUrl);
+  assert.equal(await page.locator('[data-view="current-state"]').count(), 1);
+  assert.match(await page.locator("body").innerText(), /交付瓶颈分析/);
+  assert.equal(await page.locator('[data-view="error"]').count(), 0);
+
+  await load(solutionFixture, "blocked-solution");
+  assert.equal(await page.locator('[data-view="solution-trail"]').count(), 1);
+  const solutionText = await page.locator("body").innerText();
+  assert.match(solutionText, /blocked/i);
+  assert.match(solutionText, /candidate/i);
+  assert.match(solutionText, /not_completed/);
+  assert.match(solutionText, /尚未取得足以挑战冲突假设的证据/);
+  assert.match(solutionText, /哪一条可核查证据最可能推翻当前互斥条件/);
+  assert.doesNotMatch(solutionText, /gate pass|decision[_ -]?ready/i);
+
+  const invalidCases = [];
+  invalidCases.push(["unknown-schema", { ...solutionFixture, schema: "d-toc.unknown" }, "E_SCHEMA_IDENTITY"]);
+  invalidCases.push(["unknown-version", { ...solutionFixture, schemaVersion: "9.9" }, "E_SCHEMA_VERSION"]);
+
+  const missingCore = clone(solutionFixture);
+  delete missingCore.trail;
+  invalidCases.push(["missing-core", missingCore, "E_MISSING_CORE"]);
+
+  const contradiction = clone(solutionFixture);
+  contradiction.trail.candidateBoundary.gate = "pass";
+  invalidCases.push(["contradiction", contradiction, "E_SEMANTIC_CONTRADICTION"]);
+
+  for (const [name, data, errorCode] of invalidCases) {
+    await load(data, name);
+    assert.equal(await page.locator('[data-view="error"]').count(), 1);
+    const errorText = await page.locator("body").innerText();
+    assert.match(errorText, new RegExp(errorCode));
+    assert.doesNotMatch(errorText, /冲突解决路径等待证据/);
+    assert.equal(await page.locator('[data-view="solution-trail"]').count(), 0);
+    assert.equal(await page.locator('[data-view="current-state"]').count(), 0);
+  }
+});
