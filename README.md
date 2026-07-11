@@ -108,6 +108,8 @@ Case truth is local and Markdown-first. The default shape is:
 
 At 390x844 the solution trail becomes a collapsible audit dossier: the candidate-only warning stays visible, route trace scrolling remains local, B/C coverage stays separate and stacks vertically, and the page has no horizontal overflow.
 
+The solution trail uses one ownership vocabulary across skills and data. `toc-assumption` owns four-route challenge work, `toc-injection` owns candidate packages, coverage, gates, and dispositions, `toc-case-state` owns pointers and status-faithful archives, `toc-diagram` projects recorded truth, and `toc-thinking` owns the human-authority boundary. A trail may become `decision_ready` only when at least one retained package independently passes, every considered branch and package has a disposition, the retained path has no open blocker, and one concrete next-validation question is recorded. It still displays `candidate` with effect and negative-branch validation `not_completed`; no later validation or planning starts without a separate explicit human commitment.
+
 Early cases may write partial snapshots. A complete map is written only after enough interrogation has clarified the goal, current or candidate constraint, main causality, key assumptions, open blockers, and handoff to solution discussion.
 
 Temporary thinking-aid diagrams live under `$TMPDIR/d-toc/<project-folder>/<case-id>/thinking-aids/`.

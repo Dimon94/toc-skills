@@ -241,6 +241,30 @@ test("fixed viewer dispatches legacy, blocked, route, and candidate data fail cl
     /validated solution|final solution|proven solution|implemented solution|decision[_ -]?ready/i,
   );
 
+  const decisionReady = clone(composedCandidateFixture);
+  decisionReady.trail.status = "decision_ready";
+  decisionReady.trail.hitlCommitment = {
+    status: "required",
+    authority: "human",
+    scope: "enter_next_validation_stage",
+  };
+  await load(decisionReady, "decision-ready-hitl-boundary");
+  const decisionSummary = page.locator('[data-decision-ready-summary]');
+  assert.equal(await decisionSummary.count(), 1);
+  const decisionText = await decisionSummary.innerText();
+  for (const expected of [
+    "decision_ready",
+    "candidate",
+    "not_completed",
+    "required",
+  ]) {
+    assert.match(decisionText, new RegExp(expected));
+  }
+  assert.equal(await page.locator('[data-hitl-authority="human"]').count(), 1);
+  assert.equal(await page.locator('[data-effect-validation="not_completed"]').count(), 1);
+  assert.equal(await page.locator('[data-negative-branch-validation="not_completed"]').count(), 1);
+  assert.equal(await page.locator('[data-hitl-commitment="required"]').count(), 1);
+
   const invalidRoute = clone(routeChallengeFixture);
   invalidRoute.branches[0].target = "mutual_exclusion:condition";
   await load(invalidRoute, "invalid-route-target");
@@ -271,6 +295,9 @@ test("fixed viewer dispatches legacy, blocked, route, and candidate data fail cl
     invalidAlternative,
     "E_ALTERNATIVE_ISOLATION",
   ]);
+  const proofImplyingReadback = clone(composedCandidateFixture);
+  proofImplyingReadback.meta.title = "Proven win-win release solution";
+  invalidCases.push(["proof-implying-readback", proofImplyingReadback, "E_PROOF_LANGUAGE"]);
   const invalidNavigation = clone(singleCandidateFixture);
   invalidNavigation.navigation = { currentState: "javascript:alert(1)" };
   invalidCases.push(["invalid-navigation", invalidNavigation, "E_VIEW_NAVIGATION"]);

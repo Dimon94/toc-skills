@@ -109,6 +109,8 @@ npx skills@latest add Dimon94/d-toc-kit
 
 在 390x844 下，solution trail 会退化为可折叠 audit dossier：candidate-only warning 保持可见，route trace 只在自身横向滚动，B/C coverage 仍是两个独立区域并纵向堆叠，页面本身没有横向 overflow。
 
+solution trail 在 skill 与数据之间使用同一套 ownership 词汇：`toc-assumption` 拥有四路线 challenge，`toc-injection` 拥有候选包、coverage、gate 与 disposition，`toc-case-state` 拥有 pointer 和保真 archive，`toc-diagram` 只投影已记录真相，`toc-thinking` 拥有人类授权边界。只有至少一个 retained package 独立通过、所有 considered branch/package 都有 disposition、retained path 没有 open blocker，并记录一条具体 next-validation question 时，trail 才能进入 `decision_ready`。它仍同屏显示 `candidate`，effect 与 negative-branch validation 仍为 `not_completed`；没有一次独立且明确的人类 commitment，不得启动后续验证或实施规划。
+
 早期案例可以只写入部分快照。完整地图只在目标、当前/候选约束、主因果链、关键假设、开放 blocker 和下一阶段解决约束的交接都明确后写入。
 
 临时思考草图放在 `$TMPDIR/d-toc/<project-folder>/<case-id>/thinking-aids/`，不进入仓库。

@@ -46,6 +46,7 @@ To expand beyond the single path:
 4. For `OR`, give every member its own B and C coverage objects. Two members that each cover only one need form neither a valid OR nor an implicit AND.
 5. When packages are alternatives, create one `ALT` object. Each package keeps its own evidence refs, coverage refs, gate, and disposition; no package may borrow another package's proof.
 6. Preserve `retained_for_validation` and evidence-backed `rejected` dispositions for every considered package, plus retained/rejected dispositions for considered branches.
+7. Return the mechanical gate, disposition, blocker, and next-question facts to `toc-thinking`. Do not choose among evidence-equivalent viable packages or grant authority to enter another stage.
 
 ## Rules
 
@@ -65,6 +66,7 @@ To expand beyond the single path:
 - Do not claim validated, final, proven, or implemented solution status.
 - Preserve route/challenge truth; this skill consumes it and does not redefine it.
 - Do not build FRT, NBR, PRT, or Transition Tree here.
+- A complete candidate trail may support `decision_ready`, but every injection/package stays `candidate`, both validations stay `not_completed`, and a separate explicit human commitment is still required before any later validation or implementation planning.
 
 ## Output Shape
 
@@ -130,4 +132,4 @@ Rejected packages:
 
 ## Completion
 
-Injection work is complete when every retained package has an explicit flat composition, traceable typed members, the required AND removal or OR per-member B/C proof, isolated evidence and coverage, an explicit disposition, and a passing gate that remains visibly candidate-only with both validations `not_completed`.
+Injection work is complete when every retained package has an explicit flat composition, traceable typed members, the required AND removal or OR per-member B/C proof, isolated evidence and coverage, an explicit disposition, and a passing gate that remains visibly candidate-only with both validations `not_completed`. `toc-thinking`, not this skill, owns the HITL commitment boundary.

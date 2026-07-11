@@ -37,6 +37,10 @@ const ROUTE_TARGETS = Object.freeze({
   "When+When Not": "mutual_exclusion:condition",
   "Another Change": "joint_needs:no_action_exists",
 });
+const PROOF_IMPLYING_LANGUAGE = [
+  /\b(?:(?:validated|final|proven|implemented)\s+(?:solution|win[- ]win|effect)|(?:solution|win[- ]win|effect)\s+(?:is\s+)?(?:validated|final|proven|implemented))\b/i,
+  /(?:已验证|最终|已证明|已实施)(?:的)?(?:解决方案|方案|双赢|效果)|(?:解决方案|方案|双赢|效果)(?:已经|已)?(?:验证|定稿|证明|实施)/,
+];
 
 function isObject(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -1229,6 +1233,25 @@ function validateCandidatePackages(data) {
       }
     }
 
+  }
+
+  if (alternatives.size === 0 && data.trail.status === "decision_ready") {
+    const [candidate] = data.candidates;
+    if (
+      candidate?.disposition?.status !== "retained_for_validation"
+      || !hasText(candidate.disposition?.basis)
+    ) {
+      errors.push(
+        error(
+          ERROR_CODES.DISPOSITION,
+          `candidates.${candidate?.id ?? "?"}.disposition`,
+          "A decision-ready single package must be retained for validation",
+        ),
+      );
+    }
+  }
+
+  if (alternatives.size > 0 || data.trail.status === "decision_ready") {
     for (const branch of data.branches) {
       const dispositionEvidenceRefs = branch.disposition?.evidenceRefs;
       const expectedKind = branch.disposition?.status === "retained_for_validation"
@@ -1254,18 +1277,8 @@ function validateCandidatePackages(data) {
     }
   }
 
-  const proofText = JSON.stringify({
-    trail: data.trail,
-    injections: data.injections,
-    candidates: data.candidates,
-    supportAssumptions: data.supportAssumptions,
-    coverages: data.coverages,
-    alternatives: data.alternatives,
-    branchDispositions: data.branches.map((branch) => branch.disposition),
-  });
-  if (
-    /\b(?:validated|final|proven|implemented)\b|已验证(?:的)?(?:方案|解决方案|效果)|最终(?:方案|解决方案)|已证明|已实施/i.test(proofText)
-  ) {
+  const proofText = JSON.stringify(data);
+  if (PROOF_IMPLYING_LANGUAGE.some((pattern) => pattern.test(proofText))) {
     errors.push(
       error(
         ERROR_CODES.PROOF_LANGUAGE,
@@ -1371,8 +1384,21 @@ function validateSolutionTrail(data) {
 
   const contradictions = [];
   const boundary = data.trail.candidateBoundary;
+  const allowedTrailStatuses = hasCandidate
+    ? ["in_progress", "decision_ready"]
+    : ["blocked"];
+  if (!allowedTrailStatuses.includes(data.trail.status)) {
+    contradictions.push(
+      error(
+        hasCandidate
+          ? ERROR_CODES.CANDIDATE_GATE
+          : ERROR_CODES.SEMANTIC_CONTRADICTION,
+        "trail.status",
+        `${hasCandidate ? "Candidate" : "Blocked"} solution trails require trail.status to be ${allowedTrailStatuses.join(" or ")}`,
+      ),
+    );
+  }
   const requiredBoundaryValues = [
-    [data.trail.status, hasCandidate ? "in_progress" : "blocked", "trail.status"],
     [boundary.status, "candidate", "trail.candidateBoundary.status"],
     [boundary.gate, hasCandidate ? "pass" : "blocked", "trail.candidateBoundary.gate"],
     [
@@ -1418,6 +1444,24 @@ function validateSolutionTrail(data) {
   if (hasCandidate) {
     const candidateFailure = validateCandidatePackages(data);
     if (candidateFailure) return candidateFailure;
+
+    if (data.trail.status === "decision_ready") {
+      const commitment = data.trail.hitlCommitment;
+      if (
+        !isObject(commitment)
+        || commitment.status !== "required"
+        || commitment.authority !== "human"
+        || commitment.scope !== "enter_next_validation_stage"
+      ) {
+        return failure([
+          error(
+            ERROR_CODES.CANDIDATE_GATE,
+            "trail.hitlCommitment",
+            "Decision-ready trails must stop at an explicit human commitment boundary",
+          ),
+        ]);
+      }
+    }
   }
 
   const navigationFailure = validateViewNavigation(

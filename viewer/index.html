@@ -186,6 +186,18 @@ function renderSolutionTrail() {
   const routeChallenge = caseData.cloud ? renderRouteChallenge() : '';
   const candidatePackages = caseData.candidates ? renderCandidatePackages() : '';
   const alternatives = caseData.alternatives ? renderAlternativeSets() : '';
+  const decisionReadySummary = trail.status === 'decision_ready' ? `
+    <section data-decision-ready-summary data-hitl-authority="${escapeHtml(trail.hitlCommitment.authority)}" class="trail-card mb-5" aria-labelledby="decision-ready-heading">
+      <h2 id="decision-ready-heading" class="font-semibold text-lg">Decision-ready handoff / 待人类决策交接</h2>
+      <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 text-sm">
+        <div><dt class="text-slate-500">Trail</dt><dd data-trail-status="${escapeHtml(trail.status)}" class="font-mono font-semibold">${escapeHtml(trail.status)}</dd></div>
+        <div><dt class="text-slate-500">Package status</dt><dd data-package-status="${escapeHtml(boundary.status)}" class="font-mono font-semibold">${escapeHtml(boundary.status)}</dd></div>
+        <div><dt class="text-slate-500">Effect validation</dt><dd data-effect-validation="${escapeHtml(boundary.effectValidation)}" class="font-mono font-semibold">${escapeHtml(boundary.effectValidation)}</dd></div>
+        <div><dt class="text-slate-500">Negative-branch validation</dt><dd data-negative-branch-validation="${escapeHtml(boundary.negativeBranchValidation)}" class="font-mono font-semibold">${escapeHtml(boundary.negativeBranchValidation)}</dd></div>
+        <div class="sm:col-span-2"><dt class="text-slate-500">Human authority</dt><dd data-hitl-commitment="${escapeHtml(trail.hitlCommitment.status)}" class="font-mono font-semibold">${escapeHtml(trail.hitlCommitment.status)}</dd></div>
+      </dl>
+      <p class="mt-4 text-sm text-amber-800">No later validation or planning stage starts without a separate explicit human commitment.</p>
+    </section>` : '';
   const currentBoundary = trail.blocker ? `
     <section class="trail-card mb-5" aria-labelledby="blocker-heading">
       <p class="text-xs font-mono text-amber-700">${escapeHtml(trail.blocker.id)}</p>
@@ -214,6 +226,7 @@ function renderSolutionTrail() {
           <p class="text-xs text-slate-500 mt-2">${escapeHtml(meta.caseId)} · ${escapeHtml(meta.updatedAt)}</p>
         </header>
 
+        ${decisionReadySummary}
         ${routeChallenge}
         ${candidatePackages}
         ${alternatives}

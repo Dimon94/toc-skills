@@ -96,6 +96,7 @@ Do not read temporary thinking-aid diagrams or `views/archive/` by default.
 - `Thinking Aids` stores only summaries and temp paths for draft diagrams kept outside the repo. When `views/data.json` exists, record its path here (not the HTML, which the viewer auto-renders).
 - `Current` stays short and uses this order: `TOC question`, `TP tool`, `Goal`, optional `Project status`, optional `Project stage`, `Current read`, `Active hypothesis`, `Biggest blocker`, `Next question`, optional `Cycle`.
 - During conflict resolution, `Current` may additionally carry `Conflict trail`, `Active cloud`, `Active branches`, `Selected branches`, `Active alternatives`, and `Retained candidates`; these are pointers to semantic objects, not an event log.
+- `Conflict trail` is only `decision_ready` when at least one retained package independently passes, every considered branch/package has a disposition, the retained path has no open reservation or question blocker, and one concrete next-validation question exists. Record `HITL commitment: required`; do not record agent-granted authority or a later validation result.
 - Decision files use ADR-style names like `0001-case-truth-storage.md`; the number is stable, and the topic owns the file.
 - When the same decision area changes, update the existing decision file instead of adding a time-based duplicate.
 - Write/update project current-view `views/data.json` (via `toc-diagram`) only when the system goal, current or candidate constraint, main causality, key assumptions, and handoff to solution discussion are clear.
@@ -123,6 +124,9 @@ Active hypothesis:
 Biggest blocker:
 Next question:
 Cycle: optional
+Conflict trail: in_progress | blocked | decision_ready, optional
+Retained candidates: CNDxxx, optional
+HITL commitment: required | none, optional
 
 ## Source Material
 

@@ -37,6 +37,17 @@ function clone(value) {
   return structuredClone(value);
 }
 
+function makeDecisionReady(fixture) {
+  const data = clone(fixture);
+  data.trail.status = "decision_ready";
+  data.trail.hitlCommitment = {
+    status: "required",
+    authority: "human",
+    scope: "enter_next_validation_stage",
+  };
+  return data;
+}
+
 function expectErrorCode(data, code) {
   const result = validateData(data);
   assert.equal(result.ok, false);
@@ -172,6 +183,73 @@ test("validates flat AND and OR packages as evidence-isolated alternatives", () 
     family: DATA_FAMILIES.SOLUTION_TRAIL,
     version: "1.0",
   });
+});
+
+test("allows a complete candidate trail to stop at decision ready", () => {
+  const fixture = makeDecisionReady(readJson(composedCandidateFixturePath));
+
+  const result = validateData(fixture);
+  assert.deepEqual(result, {
+    ok: true,
+    family: DATA_FAMILIES.SOLUTION_TRAIL,
+    version: "1.0",
+  });
+});
+
+test("requires every considered branch and package disposition for decision ready", () => {
+  const fixture = makeDecisionReady(readJson(singleCandidateFixturePath));
+
+  expectErrorCode(fixture, ERROR_CODES.DISPOSITION);
+});
+
+test("fails closed when any solution-trail readback implies proof", () => {
+  const fixture = readJson(composedCandidateFixturePath);
+  fixture.meta.title = "Final solution for the release conflict";
+
+  expectErrorCode(fixture, ERROR_CODES.PROOF_LANGUAGE);
+});
+
+test("allows ordinary final wording that does not claim solution proof", () => {
+  const fixture = readJson(composedCandidateFixturePath);
+  fixture.evidence[0].summary = "The final release window still needs validation.";
+
+  assert.equal(validateData(fixture).ok, true);
+});
+
+test("keeps decision ready fail closed at the HITL commitment boundary", () => {
+  const fixture = makeDecisionReady(readJson(composedCandidateFixturePath));
+
+  const cases = [
+    [ERROR_CODES.CANDIDATE_GATE, (data) => { delete data.trail.hitlCommitment; }],
+    [ERROR_CODES.CANDIDATE_GATE, (data) => { data.trail.hitlCommitment.status = "granted"; }],
+    [ERROR_CODES.CANDIDATE_GATE, (data) => { data.trail.hitlCommitment.authority = "agent"; }],
+    [ERROR_CODES.DISPOSITION, (data) => { delete data.branches[3].disposition; }],
+    [ERROR_CODES.DISPOSITION, (data) => { data.alternatives[0].retainedPackageRefs = []; }],
+    [ERROR_CODES.ALTERNATIVE_ISOLATION, (data) => { data.candidates[0].gate = "blocked"; }],
+    [ERROR_CODES.OPEN_BLOCKER, (data) => {
+      data.trail.openBlockerRefs = ["Q001"];
+      data.candidates[0].openBlockerRefs = ["R001"];
+    }],
+    [ERROR_CODES.MISSING_CORE, (data) => { data.trail.nextValidationQuestion = ""; }],
+  ];
+
+  for (const [code, mutate] of cases) {
+    const invalid = clone(fixture);
+    mutate(invalid);
+    expectErrorCode(invalid, code);
+  }
+});
+
+test("leaves viable retained package preference to the human", () => {
+  const fixture = makeDecisionReady(readJson(composedCandidateFixturePath));
+  fixture.alternatives[0].retainedPackageRefs = ["CND001", "CND002"];
+  fixture.alternatives[0].rejectedPackageRefs = [];
+  fixture.candidates[1].disposition = {
+    status: "retained_for_validation",
+    basis: "Both viable packages remain available for human preference.",
+  };
+
+  assert.equal(validateData(fixture).ok, true);
 });
 
 test("accepts only explicit flat single, AND, or OR composition", () => {
@@ -332,7 +410,6 @@ test("keeps passing candidates candidate-only with both validations not complete
     (data) => { data.candidates[0].status = "final"; },
     (data) => { data.trail.candidateBoundary.effectValidation = "completed"; },
     (data) => { data.trail.candidateBoundary.negativeBranchValidation = "completed"; },
-    (data) => { data.trail.status = "decision_ready"; },
   ];
   expectMutationErrors(fixture, mutations, ERROR_CODES.CANDIDATE_GATE);
 });
@@ -555,6 +632,25 @@ test("CLI returns stable JSON and exit status for valid and invalid data", (t) =
   );
   assert.equal(validComposed.status, 0, validComposed.stderr);
   assert.deepEqual(JSON.parse(validComposed.stdout), {
+    ok: true,
+    family: DATA_FAMILIES.SOLUTION_TRAIL,
+    version: "1.0",
+  });
+
+  const decisionReadyPath = path.join(
+    os.tmpdir(),
+    `d-toc-decision-ready-${process.pid}.json`,
+  );
+  t.after(() => fs.rmSync(decisionReadyPath, { force: true }));
+  const decisionReady = makeDecisionReady(readJson(composedCandidateFixturePath));
+  fs.writeFileSync(decisionReadyPath, `${JSON.stringify(decisionReady, null, 2)}\n`);
+  const validDecisionReady = spawnSync(
+    process.execPath,
+    [cliPath, decisionReadyPath],
+    { cwd: repoRoot, encoding: "utf8" },
+  );
+  assert.equal(validDecisionReady.status, 0, validDecisionReady.stderr);
+  assert.deepEqual(JSON.parse(validDecisionReady.stdout), {
     ok: true,
     family: DATA_FAMILIES.SOLUTION_TRAIL,
     version: "1.0",

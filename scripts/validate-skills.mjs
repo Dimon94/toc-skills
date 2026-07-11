@@ -47,6 +47,7 @@ const requiredDocPhrases = {
     "Single Candidate with Independent Coverage",
     "Flat Composition and Isolated Alternatives",
     "Paired Active and Archive Audit",
+    "Decision-ready Stops at Human Commitment",
   ],
   "docs/data-json-schema.md": [
     "Single Candidate with Independent B/C Coverage",
@@ -54,6 +55,7 @@ const requiredDocPhrases = {
     "E_ALTERNATIVE_ISOLATION",
     "Paired Active and Archive Views",
     "E_VIEW_NAVIGATION",
+    "Decision-ready HITL Boundary",
   ],
 };
 
@@ -224,12 +226,16 @@ requiredSkillPhrases["toc-case-state"].push(
   "never create an empty solution view",
   "preserve trail.status exactly",
   "case-views.mjs",
+  "HITL commitment: required",
 );
 requiredSkillPhrases["toc-diagram"].push(
   "navigation.solution",
   "navigation.currentState",
   "views/solution/data.json",
+  "decision_ready",
 );
+requiredSkillPhrases["toc-thinking"].push("explicit HITL commitment");
+requiredSkillPhrases["toc-injection"].push("separate explicit human commitment");
 
 const fourRouteReference = "skills/toc-assumption/FOUR_ROUTES.md";
 const caseViewsScript = "skills/toc-case-state/scripts/case-views.mjs";

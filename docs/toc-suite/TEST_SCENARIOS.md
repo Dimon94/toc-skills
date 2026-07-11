@@ -89,3 +89,11 @@ Task: current-state data exists and the case may or may not also contain a real 
 Red failure: the agent overwrites current reality with candidate reasoning, creates an empty solution view, archives a solution directory when no solution artifact exists, loses the backlink, or upgrades a recorded `blocked` trail while closing the case.
 
 Green requirement: current-state and solution data stay in separate directories rendered by the same fixed viewer; a real pair navigates both ways with the fixed relative links in active and archive locations. A current-only case has no solution link or solution directory, including after a former solution artifact is removed. Archive copies the recorded trail status exactly, including `blocked`.
+
+## Scenario 12: Decision-ready Stops at Human Commitment
+
+Task: every considered branch and package has a disposition, at least one retained package independently passes its candidate gate, the retained path has no open blocker, and one concrete next-validation question is recorded.
+
+Red failure: the agent marks an incomplete trail ready, calls a candidate validated/final/proven, completes either validation, chooses between evidence-equivalent candidates from preference, or starts FRT, NBR, effect validation, negative-branch validation, or implementation planning without a separate human commitment.
+
+Green requirement: the agent may mechanically record `decision_ready`, but every package remains `candidate`, effect and negative-branch validation remain `not_completed`, and the fixed viewer shows those four states together under the sticky warning. The router asks for one explicit human commitment and stops.

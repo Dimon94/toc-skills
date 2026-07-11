@@ -15,7 +15,7 @@ Last Updated: 2026-07-11
 V1.0 accepts two additive families:
 
 - Legacy current-state data has no `schema` identity and keeps the existing `schemaVersion: "1.0"`, `meta`, `rail`, and `snapshots` contract unchanged.
-- Solution-trail data uses `schema: "d-toc.solution-trail"` and `schemaVersion: "1.0"`. It supports the minimal #30 skeleton, the additive defined-cloud four-route challenge, the #32 single-candidate form, and #33 flat AND/OR packages with isolated alternatives. Earlier forms stay valid without the later fields.
+- Solution-trail data uses `schema: "d-toc.solution-trail"` and `schemaVersion: "1.0"`. It supports the minimal #30 skeleton, the additive defined-cloud four-route challenge, the #32 single-candidate form, #33 flat AND/OR packages with isolated alternatives, and the #35 decision-ready HITL boundary. Earlier forms stay valid without the later fields.
 
 Unknown schema identities or versions, missing top-level core, and semantic contradictions fail closed. The viewer shows only an error state and does not render partial case content. Stable validator codes are:
 
@@ -265,6 +265,42 @@ Contract:
 - Every package and ALT stays `candidate`; effect and negative-branch validation stay `not_completed`. This form does not implement `decision_ready` or any later validation.
 
 See `docs/examples/composed-candidate-trail.json` for the green fixture.
+
+### Decision-ready HITL Boundary
+
+A complete candidate trail may advance from `in_progress` to `decision_ready` without changing any package into a solution:
+
+```json
+{
+  "trail": {
+    "status": "decision_ready",
+    "retainedCandidateRef": "CND001",
+    "openBlockerRefs": [],
+    "nextValidationQuestion": "Can the retained package preserve both needs for three release windows?",
+    "hitlCommitment": {
+      "status": "required",
+      "authority": "human",
+      "scope": "enter_next_validation_stage"
+    },
+    "candidateBoundary": {
+      "status": "candidate",
+      "gate": "pass",
+      "effectValidation": "not_completed",
+      "negativeBranchValidation": "not_completed"
+    }
+  }
+}
+```
+
+Contract:
+
+- At least one package is `retained_for_validation`, has `gate: "pass"`, and is referenced by the trail. Every retained package in an ALT independently passes; no package borrows evidence or coverage.
+- Every considered branch and package has an explicit retained/rejected disposition. Rejected items retain their own concise basis and evidence; no considered item disappears silently.
+- `openBlockerRefs` covers every open reservation or question that blocks the retained path and must be empty. `nextValidationQuestion` names one concrete effect or negative-branch check.
+- `hitlCommitment` records that a separate human commitment is still `required`. Agent evidence may compute classifications, mechanical gates, and `decision_ready`; it may not grant itself authority to enter another stage.
+- The package remains `candidate`. Effect and negative-branch validation remain `not_completed`. The fixed viewer shows all four values together and keeps the candidate-only warning sticky.
+- Text anywhere in a solution-trail projection that implies a validated/final solution or proven win-win fails with `E_PROOF_LANGUAGE` before any trail content renders.
+- This boundary does not define or execute FRT, NBR, effect validation, negative-branch validation, or implementation planning.
 
 ## Top-Level Structure
 
@@ -637,10 +673,11 @@ The viewer (`viewer/index.html`) must:
 4. Render the blocked trail's blocker and candidate-only boundary without a passing gate
 5. When route-challenge objects exist, read back the defined cloud, all four branches, assumption clarity/existence, and falsify-first challenge evidence without inferring a winner, validity, or candidate package
 6. When candidate packages exist, read back every explicit single/AND/OR composition, typed member role, AND removal check, OR per-member B/C coverage, ALT isolation, and disposition without inferring semantic truth
-7. Render the legacy rail from `data.rail`
-8. Render the legacy active snapshot from `data.snapshots[viewingStageId]`
-9. Convert relative coordinates to pixels: `left: ${x * canvasWidth}px; top: ${y * canvasHeight}px`
-10. Preserve legacy rail clicks, details panel, status badges, and CLR annotations
+7. For `decision_ready`, show one summary containing `decision_ready`, `candidate`, both `not_completed` validations, and the required human commitment boundary
+8. Render the legacy rail from `data.rail`
+9. Render the legacy active snapshot from `data.snapshots[viewingStageId]`
+10. Convert relative coordinates to pixels: `left: ${x * canvasWidth}px; top: ${y * canvasHeight}px`
+11. Preserve legacy rail clicks, details panel, status badges, and CLR annotations
 
 ---
 

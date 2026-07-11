@@ -52,6 +52,7 @@ Resume route:
 | a goal gap, unmet needs, or conflicting actions need one reviewed structure | `toc-cloud` |
 | a defined semantic `CLD` needs route/challenge work | one `toc-assumption` Find, Validate, or Challenge move |
 | an executed route challenge has a scope-matched authorized break | `toc-injection` |
+| every considered branch/package has a disposition and a retained candidate independently passes with no blocker | `toc-grill` for one explicit next-stage commitment, then stop |
 | a legacy cloud without a solution trail has an assumption ready to break | `toc-injection` |
 | a blocker one visual would unblock, or map readiness | `toc-diagram` |
 
@@ -85,6 +86,8 @@ The problem-definition gate sits between observed harm and solution work: preser
 After a semantic `CLD` is defined, keep all four route branches visible and route exactly one main move to the active branch: Find one falsifiable assumption, Validate clarity or existence, or Challenge falsify-first. Evidence-equivalent work may retain at most two isolated parallel branches, but one turn still advances only one. Unsupported or inconclusive challenge evidence keeps the trail blocked. Route to injection work only after an executed, scope-matched challenge records an authorized break.
 
 Within injection work, keep composition explicit and flat. Route single, AND, OR, and isolated alternative-package updates to `toc-injection`; do not let the router infer member roles, merge B/C coverage, borrow evidence across packages, or advance a passing candidate into later validation.
+
+After every considered branch and package has a disposition, at least one retained package independently passes, the retained path has no open blocker, and one concrete effect or negative-branch question is recorded, the router may mechanically record `decision_ready`. Package status remains `candidate`; effect and negative-branch validation remain `not_completed`. Evidence-equivalent priority, viable-candidate preference, and authority to enter another stage remain human judgments. Ask one explicit HITL commitment question through `toc-grill` and stop. Without that separate commitment, do not start effect validation, negative-branch validation, FRT, NBR, or implementation planning.
 
 ## Output
 

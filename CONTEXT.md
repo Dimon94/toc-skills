@@ -61,3 +61,7 @@ The rule that every open question is first resolved from case truth, session ans
 ### Archive
 
 Openable final-view folders under `views/archive/<case-id>/`. They are created when a case reaches `resolved_verified` or `archived`, not for every PDCA turn. The archived current-state view is always direct-openable; its paired `solution/` view is copied only when the active case had a real solution artifact, and recorded trail status is never upgraded during archive.
+
+### Decision-ready Trail
+
+A candidate-only conflict trail whose retained package gate, every considered branch/package disposition, blocker check, and concrete next-validation question all pass mechanically. `decision_ready` is not solution proof: package status remains `candidate`, effect and negative-branch validation remain `not_completed`, and `toc-thinking` stops at a separate explicit human commitment before any later validation or planning stage.

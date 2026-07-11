@@ -89,6 +89,8 @@ Only when case truth already contains candidate packages, append this projection
 
 Every recorded package keeps its status, composition, gate, evidence, coverage, and disposition exactly as stored. An AND includes every member-removal check; an OR includes independent B/C coverage for every member; an ALT never merges package evidence or coverage. Both validation boundaries remain `not_completed`.
 
+When case truth records a mechanically valid `decision_ready` trail, project that exact status plus `hitlCommitment.status: required`, `authority: human`, and `scope: enter_next_validation_stage`. Keep `decision_ready`, package `candidate`, effect `not_completed`, and negative-branch `not_completed` together in the projection. This skill does not infer readiness, grant commitment, or create any later validation/planning artifact.
+
 Keep current reality and candidate reasoning as separate artifacts. Write current-state data to `views/data.json`; write a semantically valid solution trail to `views/solution/data.json`. Only when both real artifacts exist, project the fixed pair:
 
 Current-state `views/data.json`:
