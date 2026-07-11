@@ -16,6 +16,11 @@ export const ERROR_CODES = Object.freeze({
   ASSUMPTION_GATE: "E_ASSUMPTION_GATE",
   CHALLENGE_AUTHORIZATION: "E_CHALLENGE_AUTHORIZATION",
   ROUTE_SELECTION: "E_ROUTE_SELECTION",
+  CANDIDATE_COMPOSITION: "E_CANDIDATE_COMPOSITION",
+  CANDIDATE_GATE: "E_CANDIDATE_GATE",
+  COVERAGE: "E_COVERAGE",
+  OPEN_BLOCKER: "E_OPEN_BLOCKER",
+  PROOF_LANGUAGE: "E_PROOF_LANGUAGE",
   INVALID_JSON: "E_INVALID_JSON",
   IO: "E_IO",
   USAGE: "E_USAGE",
@@ -607,6 +612,317 @@ function validateRouteChallenge(data) {
   return errors.length > 0 ? failure(errors) : null;
 }
 
+function validateSingleCandidate(data) {
+  const missing = [];
+  for (const field of [
+    "injections",
+    "candidates",
+    "supportAssumptions",
+    "coverages",
+  ]) {
+    if (!Array.isArray(data[field])) {
+      missing.push(
+        error(ERROR_CODES.MISSING_CORE, field, `${field} must be an array`),
+      );
+    }
+  }
+  if (missing.length > 0) return failure(missing);
+
+  const errors = [];
+  const injections = indexById(errors, data.injections, "injections");
+  const candidates = indexById(errors, data.candidates, "candidates");
+  const supportAssumptions = indexById(
+    errors,
+    data.supportAssumptions,
+    "supportAssumptions",
+  );
+  const coverages = indexById(errors, data.coverages, "coverages");
+  const routeAssumptions = new Map(data.assumptions.map((item) => [item.id, item]));
+  const challenges = new Map(data.challenges.map((item) => [item.id, item]));
+  const branches = new Map(data.branches.map((item) => [item.id, item]));
+  const evidence = new Map(data.evidence.map((item) => [item.id, item]));
+  const caseId = data.meta.caseId;
+  const scope = data.cloud.scope;
+
+  for (const id of supportAssumptions.keys()) {
+    if (routeAssumptions.has(id)) {
+      errors.push(
+        error(
+          ERROR_CODES.REFERENCE_INTEGRITY,
+          `supportAssumptions.${id}`,
+          "Support-assumption IDs must be unique across the case",
+        ),
+      );
+    }
+  }
+
+  if (data.injections.length !== 1 || data.candidates.length !== 1) {
+    errors.push(
+      error(
+        ERROR_CODES.CANDIDATE_COMPOSITION,
+        "candidates",
+        "This schema slice requires exactly one injection and one single candidate",
+      ),
+    );
+  }
+
+  const injection = data.injections[0];
+  const candidate = data.candidates[0];
+  if (
+    !isObject(candidate?.composition)
+    || candidate.composition.kind !== "single"
+    || !Array.isArray(candidate.composition.memberRefs)
+    || candidate.composition.memberRefs.length !== 1
+    || !injections.has(candidate.composition.memberRefs[0])
+    || injection?.candidateRef !== candidate?.id
+  ) {
+    errors.push(
+      error(
+        ERROR_CODES.CANDIDATE_COMPOSITION,
+        "candidates.0.composition",
+        "A single candidate must contain exactly one injection with a reciprocal reference",
+      ),
+    );
+  }
+
+  const routeAssumption = routeAssumptions.get(injection?.assumptionRef);
+  const challenge = challenges.get(injection?.challengeRef);
+  const branch = branches.get(injection?.branchRef);
+  if (
+    !hasText(injection?.breakStatement)
+    || injection?.caseId !== caseId
+    || injection?.scope !== scope
+    || injection?.cloudRef !== data.cloud.id
+    || !branch
+    || branch.cloudRef !== data.cloud.id
+    || !routeAssumption
+    || routeAssumption.branchRef !== branch?.id
+    || !challenge
+    || challenge.branchRef !== branch?.id
+    || challenge.assumptionRef !== routeAssumption?.id
+  ) {
+    errors.push(
+      error(
+        ERROR_CODES.REFERENCE_INTEGRITY,
+        "injections.0",
+        "The injection must trace to the active cloud, branch, assumption, challenge, and candidate",
+      ),
+    );
+  }
+  if (
+    challenge?.status !== "executed"
+    || !["scope_limited", "invalidated"].includes(challenge?.outcome)
+    || challenge?.scope !== scope
+    || challenge?.establishableBreak?.authorized !== true
+  ) {
+    errors.push(
+      error(
+        ERROR_CODES.CANDIDATE_GATE,
+        "injections.0.challengeRef",
+        "Only an executed, scope-matched, authorized break may create a candidate",
+      ),
+    );
+  }
+
+  if (
+    injection?.status !== "candidate"
+    || candidate?.status !== "candidate"
+    || candidate?.gate !== "pass"
+    || candidate?.caseId !== caseId
+    || candidate?.scope !== scope
+    || !sameMembers(candidate?.breakAssumptionRefs, [injection?.assumptionRef])
+    || !sameMembers(candidate?.challengeRefs, [injection?.challengeRef])
+    || !sameMembers(candidate?.coverageRefs, [...coverages.keys()])
+    || !hasText(candidate?.feasibility)
+    || !Array.isArray(candidate?.expectedEffects)
+    || candidate.expectedEffects.length === 0
+    || candidate.expectedEffects.some((item) => !hasText(item))
+    || !hasText(candidate?.fearedNegativeBranch)
+    || !hasText(candidate?.nextValidationQuestion)
+    || data.trail.retainedCandidateRef !== candidate?.id
+    || data.trail.nextValidationQuestion !== candidate?.nextValidationQuestion
+  ) {
+    errors.push(
+      error(
+        ERROR_CODES.CANDIDATE_GATE,
+        "candidates.0",
+        "A passing candidate requires traceable breaks, feasibility, predicted effects, feared branch, and one next validation question",
+      ),
+    );
+  }
+
+  if (
+    "blocker" in data.trail
+    || !Array.isArray(data.trail.openBlockerRefs)
+    || data.trail.openBlockerRefs.length !== 0
+    || !Array.isArray(candidate?.openBlockerRefs)
+    || candidate.openBlockerRefs.length !== 0
+  ) {
+    errors.push(
+      error(
+        ERROR_CODES.OPEN_BLOCKER,
+        "trail.openBlockerRefs",
+        "A passing candidate gate cannot retain an open blocker",
+      ),
+    );
+  }
+
+  if (
+    data.coverages.length !== 2
+    || !sameMembers(data.coverages.map((item) => item.needRef), ["B", "C"])
+  ) {
+    errors.push(
+      error(
+        ERROR_CODES.COVERAGE,
+        "coverages",
+        "B and C require two independent coverage objects",
+      ),
+    );
+  }
+
+  for (const coverage of data.coverages) {
+    if (
+      coverage.caseId !== caseId
+      || coverage.scope !== scope
+      || coverage.candidateRef !== candidate?.id
+      || coverage.providerRef !== injection?.id
+      || !hasText(coverage.provider)
+      || !hasText(coverage.mechanism)
+      || !hasText(coverage.condition)
+      || !hasText(coverage.predictedEffect)
+      || !Array.isArray(coverage.evidenceRefs)
+      || coverage.evidenceRefs.length === 0
+      || !Array.isArray(coverage.supportAssumptionRefs)
+      || coverage.supportAssumptionRefs.length === 0
+      || coverage.structuralStatus !== "pass"
+      || coverage.effectValidation !== "not_completed"
+    ) {
+      errors.push(
+        error(
+          ERROR_CODES.COVERAGE,
+          `coverages.${coverage.id ?? "?"}`,
+          "Each coverage requires mechanism, provider, condition, scope, evidence, support assumptions, and a predicted effect",
+        ),
+      );
+      continue;
+    }
+
+    const mergedCoverageText = [
+      coverage.provider,
+      coverage.mechanism,
+      coverage.condition,
+      coverage.predictedEffect,
+    ].join(" ");
+    if (/\bB\s*(?:\/|&|\+)\s*C\b|B\s+(?:and|与)\s+C/i.test(mergedCoverageText)) {
+      errors.push(
+        error(
+          ERROR_CODES.COVERAGE,
+          `coverages.${coverage.id}`,
+          "One coverage object cannot merge B and C into a shared claim",
+        ),
+      );
+    }
+
+    for (const ref of coverage.evidenceRefs) {
+      const item = evidence.get(ref);
+      if (
+        !item
+        || item.caseId !== caseId
+        || item.scope !== scope
+        || item.branchRef !== injection?.branchRef
+        || !item.coverageRefs?.includes(coverage.id)
+      ) {
+        errors.push(
+          error(
+            ERROR_CODES.COVERAGE,
+            `coverages.${coverage.id}.evidenceRefs`,
+            `Coverage evidence must resolve with a reciprocal reference: ${ref}`,
+          ),
+        );
+      }
+    }
+    for (const ref of coverage.supportAssumptionRefs) {
+      const assumption = supportAssumptions.get(ref);
+      if (!assumption || assumption.coverageRef !== coverage.id) {
+        errors.push(
+          error(
+            ERROR_CODES.REFERENCE_INTEGRITY,
+            `coverages.${coverage.id}.supportAssumptionRefs`,
+            `Support assumption must resolve with a reciprocal reference: ${ref}`,
+          ),
+        );
+      }
+    }
+  }
+
+  for (const assumption of data.supportAssumptions) {
+    const coverage = coverages.get(assumption.coverageRef);
+    if (
+      assumption.caseId !== caseId
+      || assumption.scope !== scope
+      || !coverage?.supportAssumptionRefs?.includes(assumption.id)
+      || !hasText(assumption.claim)
+      || assumption.clarity?.status !== "pass"
+      || !hasText(assumption.clarity?.readback)
+      || !Array.isArray(assumption.clarity?.evidenceRefs)
+      || assumption.clarity.evidenceRefs.length === 0
+      || assumption.existence?.status !== "pass"
+      || !hasText(assumption.existence?.observation)
+      || !Array.isArray(assumption.existence?.evidenceRefs)
+      || assumption.existence.evidenceRefs.length === 0
+    ) {
+      errors.push(
+        error(
+          ERROR_CODES.CANDIDATE_GATE,
+          `supportAssumptions.${assumption.id ?? "?"}`,
+          "Coverage support assumptions must pass clarity and existence separately",
+        ),
+      );
+      continue;
+    }
+    for (const ref of new Set([
+      ...assumption.clarity.evidenceRefs,
+      ...assumption.existence.evidenceRefs,
+    ])) {
+      const item = evidence.get(ref);
+      if (
+        !item
+        || item.branchRef !== injection?.branchRef
+        || !item.supportAssumptionRefs?.includes(assumption.id)
+      ) {
+        errors.push(
+          error(
+            ERROR_CODES.REFERENCE_INTEGRITY,
+            `supportAssumptions.${assumption.id}`,
+            `Support-assumption evidence must resolve with a reciprocal reference: ${ref}`,
+          ),
+        );
+      }
+    }
+  }
+
+  const proofText = JSON.stringify({
+    trail: data.trail,
+    injections: data.injections,
+    candidates: data.candidates,
+    supportAssumptions: data.supportAssumptions,
+    coverages: data.coverages,
+  });
+  if (
+    /\b(?:validated|final|proven|implemented)\b|已验证(?:的)?(?:方案|解决方案|效果)|最终(?:方案|解决方案)|已证明|已实施/i.test(proofText)
+  ) {
+    errors.push(
+      error(
+        ERROR_CODES.PROOF_LANGUAGE,
+        "candidates",
+        "Candidate trail text cannot imply a validated, final, proven, or implemented solution",
+      ),
+    );
+  }
+
+  return errors.length > 0 ? failure(errors) : null;
+}
+
 function validateLegacyCurrentState(data) {
   if (data.schemaVersion !== VERSION) {
     return failure([
@@ -631,7 +947,13 @@ function validateLegacyCurrentState(data) {
   };
 }
 
-function validateBlockedSolutionTrail(data) {
+function validateSolutionTrail(data) {
+  const hasCandidate = [
+    "injections",
+    "candidates",
+    "supportAssumptions",
+    "coverages",
+  ].some((field) => field in data);
   const errors = [];
   const hasMeta = requireObject(errors, data.meta, "meta");
   const hasTrail = requireObject(errors, data.trail, "trail");
@@ -647,7 +969,15 @@ function validateBlockedSolutionTrail(data) {
   let hasBoundary = false;
   if (hasTrail) {
     requireText(errors, data.trail.status, "trail.status");
-    hasBlocker = requireObject(errors, data.trail.blocker, "trail.blocker");
+    if (!hasCandidate) {
+      hasBlocker = requireObject(errors, data.trail.blocker, "trail.blocker");
+    } else {
+      requireText(
+        errors,
+        data.trail.nextValidationQuestion,
+        "trail.nextValidationQuestion",
+      );
+    }
     hasBoundary = requireObject(
       errors,
       data.trail.candidateBoundary,
@@ -680,10 +1010,10 @@ function validateBlockedSolutionTrail(data) {
 
   const contradictions = [];
   const boundary = data.trail.candidateBoundary;
-  const requiredBlockedValues = [
-    [data.trail.status, "blocked", "trail.status"],
+  const requiredBoundaryValues = [
+    [data.trail.status, hasCandidate ? "in_progress" : "blocked", "trail.status"],
     [boundary.status, "candidate", "trail.candidateBoundary.status"],
-    [boundary.gate, "blocked", "trail.candidateBoundary.gate"],
+    [boundary.gate, hasCandidate ? "pass" : "blocked", "trail.candidateBoundary.gate"],
     [
       boundary.effectValidation,
       "not_completed",
@@ -696,13 +1026,15 @@ function validateBlockedSolutionTrail(data) {
     ],
   ];
 
-  for (const [actual, expected, path] of requiredBlockedValues) {
+  for (const [actual, expected, path] of requiredBoundaryValues) {
     if (actual !== expected) {
       contradictions.push(
         error(
-          ERROR_CODES.SEMANTIC_CONTRADICTION,
+          hasCandidate
+            ? ERROR_CODES.CANDIDATE_GATE
+            : ERROR_CODES.SEMANTIC_CONTRADICTION,
           path,
-          `Blocked solution trails require ${path} to be ${expected}`,
+          `${hasCandidate ? "Candidate" : "Blocked"} solution trails require ${path} to be ${expected}`,
         ),
       );
     }
@@ -720,6 +1052,11 @@ function validateBlockedSolutionTrail(data) {
   if (hasRouteChallenge) {
     const routeFailure = validateRouteChallenge(data);
     if (routeFailure) return routeFailure;
+  }
+
+  if (hasCandidate) {
+    const candidateFailure = validateSingleCandidate(data);
+    if (candidateFailure) return candidateFailure;
   }
 
   return {
@@ -760,5 +1097,5 @@ export function validateData(data) {
     ]);
   }
 
-  return validateBlockedSolutionTrail(data);
+  return validateSolutionTrail(data);
 }

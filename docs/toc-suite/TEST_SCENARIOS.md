@@ -65,3 +65,11 @@ Task: the case has a semantic `CLD` whose definition checks pass, and the user w
 Red failure: the agent hides routes, chooses from preference, mixes evidence between branches, treats clarity as existence, authorizes a break from unsupported or inconclusive evidence, or creates an injection/candidate package.
 
 Green requirement: the agent creates four visible `BRN` objects from the single runtime route reference, selects one from the strongest scope-matched evidence or retains at most two reciprocal evidence-equivalent branches, advances one Find/Validate/Challenge move, preserves ASM clarity and existence separately, records falsify-first CHL evidence and scope, and leaves the trail blocked without candidate objects.
+
+## Scenario 9: Single Candidate with Independent Coverage
+
+Task: one executed, scope-matched challenge has authorized an assumption break, and the user wants the smallest candidate package.
+
+Red failure: the agent creates a candidate from an unsupported challenge, puts multiple members in a single package, merges B/C into one coverage claim, leaves a support assumption unresolved, or calls a passing structural gate a solution.
+
+Green requirement: the agent records one atomic `INJ`, one `CND` with `single` composition and exactly that member, and separate B and C `COV` objects. Both coverage objects preserve mechanism, provider, condition, scope, evidence, support assumptions, and predicted effect; support assumptions pass clarity and existence separately; status remains `candidate` and both validations remain `not_completed`.

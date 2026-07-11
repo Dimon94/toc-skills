@@ -79,7 +79,7 @@ Do not read temporary thinking-aid diagrams or `views/archive/` by default.
 
 - Save only material that changes TOC case logic. Do not build a chat record or chronological journal.
 - Store reasoning-relevant user/source excerpts under `Source Material` before deriving facts, assumptions, or questions.
-- Use stable IDs: `QTE001`, `F001`, `UDE001`, `HYP001`, `ASM001`, `L001`, `CLD001`, `BRN001`, `CHL001`, `INJ001`, `DGM001`, `Q001`.
+- Use stable IDs: `QTE001`, `F001`, `UDE001`, `HYP001`, `ASM001`, `L001`, `CLD001`, `BRN001`, `CHL001`, `INJ001`, `CND001`, `COV001`, `DGM001`, `Q001`.
 - Keep stable IDs as anchors inside `CASE.md`; do not split files by object type.
 - Keep records short and searchable.
 - Update cross-references both ways when practical.
@@ -177,6 +177,36 @@ Branch: BRN001
 Assumption: ASM001
 Evidence: F001
 Scope:
+
+### INJ001: Atomic candidate injection
+
+Status: candidate
+Cloud: CLD001
+Branch: BRN001
+Breaks assumption: ASM001
+Authorized by: CHL001
+
+### CND001: Single candidate package
+
+Status: candidate
+Composition: single
+Members: INJ001
+Coverage: COV001, COV002
+Gate: pass | blocked
+Effect validation: not_completed
+Negative-branch validation: not_completed
+
+### COV001: Need B coverage
+
+Candidate: CND001
+Provider: INJ001
+Mechanism:
+Condition:
+Scope:
+Evidence:
+Support assumptions:
+Predicted effect:
+Effect validation: not_completed
 
 ### HYP001: Short candidate cause
 

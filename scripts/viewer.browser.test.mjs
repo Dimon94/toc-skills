@@ -14,6 +14,7 @@ const packageManifest = readJson("package.json");
 const legacyFixture = readJson("docs/examples/sample-case-data.json");
 const solutionFixture = readJson("docs/examples/blocked-solution-trail.json");
 const routeChallengeFixture = readJson("docs/examples/four-route-challenge.json");
+const singleCandidateFixture = readJson("docs/examples/single-candidate-trail.json");
 
 function readJson(relativePath) {
   return JSON.parse(fs.readFileSync(path.join(repoRoot, relativePath), "utf8"));
@@ -57,7 +58,7 @@ function startViewerServer() {
   };
 }
 
-test("fixed viewer dispatches legacy and blocked solution data fail closed", async (t) => {
+test("fixed viewer dispatches legacy, blocked, route, and candidate data fail closed", async (t) => {
   assert.equal(packageManifest.devDependencies.playwright, "1.61.1");
   assert.match(
     chromium.executablePath(),
@@ -131,6 +132,33 @@ test("fixed viewer dispatches legacy and blocked solution data fail closed", asy
   assert.doesNotMatch(routeText, /winner|candidate package created/i);
   assert.equal(await page.locator('[data-candidate-package]').count(), 0);
 
+  await load(singleCandidateFixture, "single-candidate-coverage");
+  assert.equal(await page.locator('[data-view="solution-trail"]').count(), 1);
+  assert.equal(await page.locator('[data-candidate-package="CND001"]').count(), 1);
+  assert.equal(await page.locator('[data-injection-id="INJ001"]').count(), 1);
+  assert.equal(await page.locator('[data-coverage-region]').count(), 2);
+  assert.equal(await page.locator('[data-coverage-need="B"]').count(), 1);
+  assert.equal(await page.locator('[data-coverage-need="C"]').count(), 1);
+  assert.equal(await page.locator('[data-support-assumption]').count(), 2);
+  const candidateText = await page.locator("body").innerText();
+  for (const expected of [
+    "single",
+    "candidate",
+    "pass",
+    "not_completed",
+    "低风险灰度与自动回滚",
+    "保留完整评审，并用自动回滚限制灰度质量暴露",
+    "变更被标记为低风险且可回滚",
+    "发布质量保护保持在已接受阈值内",
+    "低风险灰度在连续三个发布窗口中是否同时保持发布质量并获得同周真实反馈",
+  ]) {
+    assert.match(candidateText, new RegExp(expected));
+  }
+  assert.doesNotMatch(
+    candidateText,
+    /validated solution|final solution|proven solution|implemented solution|decision[_ -]?ready/i,
+  );
+
   const invalidRoute = clone(routeChallengeFixture);
   invalidRoute.branches[0].target = "mutual_exclusion:condition";
   await load(invalidRoute, "invalid-route-target");
@@ -150,6 +178,10 @@ test("fixed viewer dispatches legacy and blocked solution data fail closed", asy
   contradiction.trail.candidateBoundary.gate = "pass";
   invalidCases.push(["contradiction", contradiction, "E_SEMANTIC_CONTRADICTION"]);
 
+  const invalidCandidate = clone(singleCandidateFixture);
+  invalidCandidate.supportAssumptions[0].existence.status = "blocked";
+  invalidCases.push(["invalid-candidate-gate", invalidCandidate, "E_CANDIDATE_GATE"]);
+
   for (const [name, data, errorCode] of invalidCases) {
     await load(data, name);
     assert.equal(await page.locator('[data-view="error"]').count(), 1);
@@ -158,5 +190,6 @@ test("fixed viewer dispatches legacy and blocked solution data fail closed", asy
     assert.doesNotMatch(errorText, /冲突解决路径等待证据/);
     assert.equal(await page.locator('[data-view="solution-trail"]').count(), 0);
     assert.equal(await page.locator('[data-view="current-state"]').count(), 0);
+    assert.equal(await page.locator('[data-candidate-package]').count(), 0);
   }
 });

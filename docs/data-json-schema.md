@@ -15,7 +15,7 @@ Last Updated: 2026-07-11
 V1.0 accepts two additive families:
 
 - Legacy current-state data has no `schema` identity and keeps the existing `schemaVersion: "1.0"`, `meta`, `rail`, and `snapshots` contract unchanged.
-- Solution-trail data uses `schema: "d-toc.solution-trail"` and `schemaVersion: "1.0"`. Supported blocked forms are the minimal #30 skeleton and the additive defined-cloud four-route challenge; neither form contains a candidate package.
+- Solution-trail data uses `schema: "d-toc.solution-trail"` and `schemaVersion: "1.0"`. It supports the minimal #30 skeleton, the additive defined-cloud four-route challenge, and the #32 single-candidate form. Earlier forms stay blocked and contain no candidate package.
 
 Unknown schema identities or versions, missing top-level core, and semantic contradictions fail closed. The viewer shows only an error state and does not render partial case content. Stable validator codes are:
 
@@ -31,6 +31,11 @@ Unknown schema identities or versions, missing top-level core, and semantic cont
 - `E_ASSUMPTION_GATE`
 - `E_CHALLENGE_AUTHORIZATION`
 - `E_ROUTE_SELECTION`
+- `E_CANDIDATE_COMPOSITION`
+- `E_CANDIDATE_GATE`
+- `E_COVERAGE`
+- `E_OPEN_BLOCKER`
+- `E_PROOF_LANGUAGE`
 
 ### Minimal Blocked Solution Trail
 
@@ -94,6 +99,48 @@ Contract:
 - No `injections`, `packages`, `coverages`, or `alternatives` are created by this form. Its trail remains `blocked` even when one establishable break is authorized.
 
 See `docs/examples/four-route-challenge.json` for the green fixture.
+
+### Single Candidate with Independent B/C Coverage
+
+The additive candidate form consumes the same defined cloud and four-route objects, then adds one atomic injection, one single candidate, support assumptions, and two coverage objects:
+
+```json
+{
+  "trail": {
+    "status": "in_progress",
+    "retainedCandidateRef": "CND001",
+    "openBlockerRefs": [],
+    "nextValidationQuestion": "one concrete effect or negative-branch check",
+    "candidateBoundary": {
+      "status": "candidate",
+      "gate": "pass",
+      "effectValidation": "not_completed",
+      "negativeBranchValidation": "not_completed"
+    }
+  },
+  "injections": [{ "id": "INJ001", "status": "candidate" }],
+  "candidates": [{
+    "id": "CND001",
+    "status": "candidate",
+    "composition": { "kind": "single", "memberRefs": ["INJ001"] },
+    "coverageRefs": ["COV001", "COV002"],
+    "gate": "pass"
+  }],
+  "supportAssumptions": [],
+  "coverages": []
+}
+```
+
+Contract:
+
+- `INJ001` traces to the active `CLD`, selected `BRN`, broken route `ASM`, and executed authorizing `CHL`. Only `scope_limited` or `invalidated` with scope-matched evidence can authorize the break.
+- The single candidate has exactly one member and reciprocal refs. It records feasibility, expected effects, feared negative branch, and one concrete next validation question.
+- `COV001` and `COV002` independently cover B and C. Each records mechanism, provider and provider ref, condition, scope, evidence refs, support-assumption refs, predicted effect, structural status, and effect-validation status.
+- Every support assumption has separate passing clarity and existence evidence with reciprocal refs.
+- Missing fields/evidence, merged B/C claims, invalid refs, open blockers, unresolved support assumptions, or proof-implying language fail closed.
+- A passing gate never changes injection/package status from `candidate`; effect and negative-branch validation remain `not_completed`, and `decision_ready` is not part of this form.
+
+See `docs/examples/single-candidate-trail.json` for the green fixture.
 
 ## Top-Level Structure
 

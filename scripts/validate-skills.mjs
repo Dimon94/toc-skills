@@ -44,6 +44,11 @@ const requiredDocPhrases = {
   "docs/toc-suite/TEST_SCENARIOS.md": [
     "Problem Story Without a Defined Conflict",
     "Validated Win-Win Conflict",
+    "Single Candidate with Independent Coverage",
+  ],
+  "docs/data-json-schema.md": [
+    "Single Candidate with Independent B/C Coverage",
+    "E_CANDIDATE_COMPOSITION",
   ],
 };
 
@@ -154,7 +159,15 @@ const requiredSkillPhrases = {
     "mutual-exclusion",
     "cross-pressure",
   ],
-  "toc-injection": ["injection", "assumption"],
+  "toc-injection": [
+    "injection",
+    "assumption",
+    "single candidate",
+    "CND",
+    "COV",
+    "candidate win-win gate",
+    "not_completed",
+  ],
   "toc-constraint": ["constraint", "system goal"],
   "toc-assumption": ["assumption", "edge", "D-D'", "mutual-exclusion"],
 };
@@ -166,9 +179,26 @@ requiredSkillPhrases["toc-assumption"].push(
   "one main move",
 );
 requiredSkillPhrases["toc-cloud"].push("CLD", "view pointer", "defined");
-requiredSkillPhrases["toc-case-state"].push("CLD", "BRN", "CHL", "branch evidence");
-requiredSkillPhrases["toc-diagram"].push("solution-trail", "projection", "route winner");
-requiredSkillPhrases["toc-thinking"].push("CLD", "route/challenge");
+requiredSkillPhrases["toc-case-state"].push(
+  "CLD",
+  "BRN",
+  "CHL",
+  "CND",
+  "COV",
+  "branch evidence",
+);
+requiredSkillPhrases["toc-diagram"].push(
+  "solution-trail",
+  "projection",
+  "route winner",
+  "candidate package",
+  "B/C coverage",
+);
+requiredSkillPhrases["toc-thinking"].push(
+  "CLD",
+  "route/challenge",
+  "authorized break",
+);
 
 const fourRouteReference = "skills/toc-assumption/FOUR_ROUTES.md";
 const fourRouteReferencePhrases = [

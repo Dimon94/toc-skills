@@ -19,6 +19,10 @@ const routeChallengeFixturePath = path.join(
   repoRoot,
   "docs/examples/four-route-challenge.json",
 );
+const singleCandidateFixturePath = path.join(
+  repoRoot,
+  "docs/examples/single-candidate-trail.json",
+);
 const cliPath = path.join(repoRoot, "scripts/validate-data.mjs");
 
 function readJson(filePath) {
@@ -138,6 +142,128 @@ test("validates a defined cloud with four evidence-led route branches", () => {
     family: DATA_FAMILIES.SOLUTION_TRAIL,
     version: "1.0",
   });
+});
+
+test("validates one single candidate with independent B and C coverage", () => {
+  const result = validateData(readJson(singleCandidateFixturePath));
+  assert.deepEqual(result, {
+    ok: true,
+    family: DATA_FAMILIES.SOLUTION_TRAIL,
+    version: "1.0",
+  });
+});
+
+test("requires single composition to contain exactly one injection", () => {
+  const fixture = readJson(singleCandidateFixturePath);
+  for (const memberRefs of [[], ["INJ001", "INJ002"]]) {
+    const invalid = clone(fixture);
+    invalid.candidates[0].composition.memberRefs = memberRefs;
+    expectErrorCode(invalid, ERROR_CODES.CANDIDATE_COMPOSITION);
+  }
+});
+
+test("requires an executed scope-matched challenge to authorize the injection break", () => {
+  const fixture = readJson(singleCandidateFixturePath);
+
+  const missingAuthorization = clone(fixture);
+  missingAuthorization.challenges[0].establishableBreak.authorized = false;
+  expectErrorCode(missingAuthorization, ERROR_CODES.CANDIDATE_GATE);
+
+  const wrongAssumption = clone(fixture);
+  wrongAssumption.injections[0].assumptionRef = "ASM999";
+  expectErrorCode(wrongAssumption, ERROR_CODES.REFERENCE_INTEGRITY);
+});
+
+test("requires two independent and complete B/C coverage objects", () => {
+  const fixture = readJson(singleCandidateFixturePath);
+
+  const merged = clone(fixture);
+  merged.coverages[0].needRef = "B/C";
+  merged.coverages.pop();
+  merged.candidates[0].coverageRefs = ["COV001"];
+  expectErrorCode(merged, ERROR_CODES.COVERAGE);
+
+  for (const field of [
+    "mechanism",
+    "provider",
+    "condition",
+    "scope",
+    "evidenceRefs",
+    "supportAssumptionRefs",
+    "predictedEffect",
+  ]) {
+    const incomplete = clone(fixture);
+    delete incomplete.coverages[0][field];
+    expectErrorCode(incomplete, ERROR_CODES.COVERAGE);
+  }
+});
+
+test("fails the gate when a support assumption is unresolved", () => {
+  const fixture = readJson(singleCandidateFixturePath);
+  for (const field of ["clarity", "existence"]) {
+    const unresolved = clone(fixture);
+    unresolved.supportAssumptions[0][field].status = "blocked";
+    expectErrorCode(unresolved, ERROR_CODES.CANDIDATE_GATE);
+  }
+});
+
+test("keeps passing candidates candidate-only with both validations not completed", () => {
+  const fixture = readJson(singleCandidateFixturePath);
+  const mutations = [
+    (data) => { data.injections[0].status = "validated"; },
+    (data) => { data.candidates[0].status = "final"; },
+    (data) => { data.trail.candidateBoundary.effectValidation = "completed"; },
+    (data) => { data.trail.candidateBoundary.negativeBranchValidation = "completed"; },
+    (data) => { data.trail.status = "decision_ready"; },
+  ];
+  for (const mutate of mutations) {
+    const invalid = clone(fixture);
+    mutate(invalid);
+    expectErrorCode(invalid, ERROR_CODES.CANDIDATE_GATE);
+  }
+});
+
+test("rejects open candidate blockers and proof-implying language", () => {
+  const fixture = readJson(singleCandidateFixturePath);
+
+  const blocked = clone(fixture);
+  blocked.candidates[0].openBlockerRefs = ["BLK003"];
+  blocked.trail.openBlockerRefs = ["BLK003"];
+  expectErrorCode(blocked, ERROR_CODES.OPEN_BLOCKER);
+
+  const staleBlocker = clone(fixture);
+  staleBlocker.trail.blocker = {
+    id: "BLK003",
+    summary: "A stale candidate blocker remains open.",
+    nextQuestion: "What resolves it?",
+  };
+  expectErrorCode(staleBlocker, ERROR_CODES.OPEN_BLOCKER);
+
+  const proofClaim = clone(fixture);
+  proofClaim.candidates[0].expectedEffects[0] = "This is a validated solution.";
+  expectErrorCode(proofClaim, ERROR_CODES.PROOF_LANGUAGE);
+});
+
+test("keeps candidate evidence on its branch and support-assumption IDs unique", () => {
+  const fixture = readJson(singleCandidateFixturePath);
+
+  const mixedBranch = clone(fixture);
+  mixedBranch.branches[0].evidenceRefs = mixedBranch.branches[0].evidenceRefs.filter(
+    (ref) => ref !== "F003",
+  );
+  mixedBranch.branches[1].evidenceRefs = ["F003"];
+  mixedBranch.evidence[2].branchRef = "BRN002";
+  expectErrorCode(mixedBranch, ERROR_CODES.COVERAGE);
+
+  const duplicateId = clone(fixture);
+  duplicateId.supportAssumptions[0].id = "ASM001";
+  duplicateId.coverages[0].supportAssumptionRefs = ["ASM001"];
+  for (const item of duplicateId.evidence) {
+    item.supportAssumptionRefs = item.supportAssumptionRefs.map((ref) =>
+      ref === "ASM002" ? "ASM001" : ref,
+    );
+  }
+  expectErrorCode(duplicateId, ERROR_CODES.REFERENCE_INTEGRITY);
 });
 
 test("rejects route and attack-target drift with a stable code", () => {
@@ -291,6 +417,18 @@ test("CLI returns stable JSON and exit status for valid and invalid data", (t) =
   });
   assert.equal(valid.status, 0, valid.stderr);
   assert.deepEqual(JSON.parse(valid.stdout), {
+    ok: true,
+    family: DATA_FAMILIES.SOLUTION_TRAIL,
+    version: "1.0",
+  });
+
+  const validCandidate = spawnSync(
+    process.execPath,
+    [cliPath, singleCandidateFixturePath],
+    { cwd: repoRoot, encoding: "utf8" },
+  );
+  assert.equal(validCandidate.status, 0, validCandidate.stderr);
+  assert.deepEqual(JSON.parse(validCandidate.stdout), {
     ok: true,
     family: DATA_FAMILIES.SOLUTION_TRAIL,
     version: "1.0",

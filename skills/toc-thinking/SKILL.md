@@ -51,6 +51,7 @@ Resume route:
 | a named bottleneck to test against the system goal | `toc-constraint` |
 | a goal gap, unmet needs, or conflicting actions need one reviewed structure | `toc-cloud` |
 | a defined semantic `CLD` needs route/challenge work | one `toc-assumption` Find, Validate, or Challenge move |
+| an executed route challenge has a scope-matched authorized break | `toc-injection` |
 | a legacy cloud without a solution trail has an assumption ready to break | `toc-injection` |
 | a blocker one visual would unblock, or map readiness | `toc-diagram` |
 
@@ -81,7 +82,7 @@ While the TOC question is `what-to-change`, the effect-cause-effect ladder is th
 
 The problem-definition gate sits between observed harm and solution work: preserve the goal gap during intake, expose the two needs and actions through a cloud, validate the necessity structure, then challenge its assumptions. A core problem or core conflict is not ready for injection work while any of those three levels is missing.
 
-After a semantic `CLD` is defined, keep all four route branches visible and route exactly one main move to the active branch: Find one falsifiable assumption, Validate clarity or existence, or Challenge falsify-first. Evidence-equivalent work may retain at most two isolated parallel branches, but one turn still advances only one. Unsupported or inconclusive challenge evidence keeps the trail blocked and never routes to injection work.
+After a semantic `CLD` is defined, keep all four route branches visible and route exactly one main move to the active branch: Find one falsifiable assumption, Validate clarity or existence, or Challenge falsify-first. Evidence-equivalent work may retain at most two isolated parallel branches, but one turn still advances only one. Unsupported or inconclusive challenge evidence keeps the trail blocked. Route to injection work only after an executed, scope-matched challenge records an authorized break.
 
 ## Output
 
