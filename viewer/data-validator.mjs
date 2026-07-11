@@ -21,6 +21,8 @@ export const ERROR_CODES = Object.freeze({
   COVERAGE: "E_COVERAGE",
   OPEN_BLOCKER: "E_OPEN_BLOCKER",
   PROOF_LANGUAGE: "E_PROOF_LANGUAGE",
+  ALTERNATIVE_ISOLATION: "E_ALTERNATIVE_ISOLATION",
+  DISPOSITION: "E_DISPOSITION",
   INVALID_JSON: "E_INVALID_JSON",
   IO: "E_IO",
   USAGE: "E_USAGE",
@@ -612,7 +614,7 @@ function validateRouteChallenge(data) {
   return errors.length > 0 ? failure(errors) : null;
 }
 
-function validateSingleCandidate(data) {
+function validateCandidatePackages(data) {
   const missing = [];
   for (const field of [
     "injections",
@@ -626,6 +628,15 @@ function validateSingleCandidate(data) {
       );
     }
   }
+  if ("alternatives" in data && !Array.isArray(data.alternatives)) {
+    missing.push(
+      error(
+        ERROR_CODES.MISSING_CORE,
+        "alternatives",
+        "alternatives must be an array when present",
+      ),
+    );
+  }
   if (missing.length > 0) return failure(missing);
 
   const errors = [];
@@ -637,6 +648,7 @@ function validateSingleCandidate(data) {
     "supportAssumptions",
   );
   const coverages = indexById(errors, data.coverages, "coverages");
+  const alternatives = indexById(errors, data.alternatives ?? [], "alternatives");
   const routeAssumptions = new Map(data.assumptions.map((item) => [item.id, item]));
   const challenges = new Map(data.challenges.map((item) => [item.id, item]));
   const branches = new Map(data.branches.map((item) => [item.id, item]));
@@ -656,107 +668,287 @@ function validateSingleCandidate(data) {
     }
   }
 
-  if (data.injections.length !== 1 || data.candidates.length !== 1) {
+  if (data.injections.length === 0 || data.candidates.length === 0) {
     errors.push(
       error(
         ERROR_CODES.CANDIDATE_COMPOSITION,
         "candidates",
-        "This schema slice requires exactly one injection and one single candidate",
+        "Candidate trails require at least one injection and one candidate package",
       ),
     );
   }
 
-  const injection = data.injections[0];
-  const candidate = data.candidates[0];
-  if (
-    !isObject(candidate?.composition)
-    || candidate.composition.kind !== "single"
-    || !Array.isArray(candidate.composition.memberRefs)
-    || candidate.composition.memberRefs.length !== 1
-    || !injections.has(candidate.composition.memberRefs[0])
-    || injection?.candidateRef !== candidate?.id
-  ) {
-    errors.push(
-      error(
-        ERROR_CODES.CANDIDATE_COMPOSITION,
-        "candidates.0.composition",
-        "A single candidate must contain exactly one injection with a reciprocal reference",
-      ),
-    );
+  const candidateCoverages = new Map(
+    data.candidates.map((candidate) => [
+      candidate.id,
+      data.coverages.filter((coverage) => coverage.candidateRef === candidate.id),
+    ]),
+  );
+
+  function validateAuthorizedBreak(injection, role, path) {
+    const routeAssumption = routeAssumptions.get(role.assumptionRef);
+    const challenge = challenges.get(role.challengeRef);
+    const branch = branches.get(injection?.branchRef);
+    if (
+      !hasText(injection?.breakStatement)
+      || injection.assumptionRef !== role.assumptionRef
+      || injection.challengeRef !== role.challengeRef
+      || !branch
+      || !routeAssumption
+      || routeAssumption.branchRef !== branch.id
+      || !challenge
+      || challenge.branchRef !== branch.id
+      || challenge.assumptionRef !== routeAssumption.id
+    ) {
+      errors.push(
+        error(
+          ERROR_CODES.REFERENCE_INTEGRITY,
+          path,
+          "A break member must trace to its branch, assumption, and challenge",
+        ),
+      );
+      return;
+    }
+    if (
+      challenge.status !== "executed"
+      || !["scope_limited", "invalidated"].includes(challenge.outcome)
+      || challenge.scope !== scope
+      || challenge.establishableBreak?.authorized !== true
+    ) {
+      errors.push(
+        error(
+          ERROR_CODES.CANDIDATE_GATE,
+          path,
+          "Only an executed, scope-matched, authorized break may create a candidate",
+        ),
+      );
+      return;
+    }
   }
 
-  const routeAssumption = routeAssumptions.get(injection?.assumptionRef);
-  const challenge = challenges.get(injection?.challengeRef);
-  const branch = branches.get(injection?.branchRef);
-  if (
-    !hasText(injection?.breakStatement)
-    || injection?.caseId !== caseId
-    || injection?.scope !== scope
-    || injection?.cloudRef !== data.cloud.id
-    || !branch
-    || branch.cloudRef !== data.cloud.id
-    || !routeAssumption
-    || routeAssumption.branchRef !== branch?.id
-    || !challenge
-    || challenge.branchRef !== branch?.id
-    || challenge.assumptionRef !== routeAssumption?.id
-  ) {
-    errors.push(
-      error(
-        ERROR_CODES.REFERENCE_INTEGRITY,
-        "injections.0",
-        "The injection must trace to the active cloud, branch, assumption, challenge, and candidate",
-      ),
-    );
-  }
-  if (
-    challenge?.status !== "executed"
-    || !["scope_limited", "invalidated"].includes(challenge?.outcome)
-    || challenge?.scope !== scope
-    || challenge?.establishableBreak?.authorized !== true
-  ) {
-    errors.push(
-      error(
-        ERROR_CODES.CANDIDATE_GATE,
-        "injections.0.challengeRef",
-        "Only an executed, scope-matched, authorized break may create a candidate",
-      ),
-    );
+  for (const candidate of data.candidates) {
+    const composition = candidate.composition;
+    const memberRefs = composition?.memberRefs;
+    const packageCoverages = candidateCoverages.get(candidate.id) ?? [];
+    const allowedKinds = new Set(["single", "AND", "OR"]);
+    const allowedCompositionFields = {
+      single: new Set(["kind", "memberRefs"]),
+      AND: new Set(["kind", "memberRefs", "memberRoles", "removalChecks"]),
+      OR: new Set(["kind", "memberRefs", "memberRoles"]),
+    };
+    const flatMembers = Array.isArray(memberRefs)
+      && memberRefs.length > 0
+      && new Set(memberRefs).size === memberRefs.length
+      && memberRefs.every((ref) => hasText(ref) && injections.has(ref));
+    if (
+      !isObject(composition)
+      || !allowedKinds.has(composition.kind)
+      || !flatMembers
+      || Object.keys(composition ?? {}).some(
+        (field) => !allowedCompositionFields[composition.kind]?.has(field),
+      )
+    ) {
+      errors.push(
+        error(
+          ERROR_CODES.CANDIDATE_COMPOSITION,
+          `candidates.${candidate.id}.composition`,
+          "Composition must be explicit, flat, and one of single, AND, or OR",
+        ),
+      );
+      continue;
+    }
+
+    const roles = composition.kind === "single"
+      ? [{
+        memberRef: memberRefs[0],
+        type: "break",
+        assumptionRef: injections.get(memberRefs[0])?.assumptionRef,
+        challengeRef: injections.get(memberRefs[0])?.challengeRef,
+      }]
+      : composition.memberRoles;
+    if (
+      composition.kind === "single"
+        ? memberRefs.length !== 1
+        : !Array.isArray(roles)
+          || roles.length !== memberRefs.length
+          || !sameMembers(roles.map((role) => role?.memberRef), memberRefs)
+    ) {
+      errors.push(
+        error(
+          ERROR_CODES.CANDIDATE_COMPOSITION,
+          `candidates.${candidate.id}.composition.memberRoles`,
+          "Each non-single member requires exactly one typed role",
+        ),
+      );
+      continue;
+    }
+
+    const breakRoles = [];
+    for (const role of roles) {
+      const injection = injections.get(role.memberRef);
+      const path = `candidates.${candidate.id}.composition.${role.memberRef}`;
+      if (
+        injection?.caseId !== caseId
+        || injection.scope !== scope
+        || injection.cloudRef !== data.cloud.id
+        || !branches.has(injection.branchRef)
+        || injection.candidateRef !== candidate.id
+      ) {
+        errors.push(
+          error(
+            ERROR_CODES.REFERENCE_INTEGRITY,
+            path,
+            "Every member must resolve reciprocally inside the active case, cloud, branch, and package",
+          ),
+        );
+        continue;
+      }
+      if (injection.status !== "candidate") {
+        errors.push(
+          error(
+            ERROR_CODES.CANDIDATE_GATE,
+            path,
+            "Every injection member must remain candidate",
+          ),
+        );
+      }
+      if (role.type === "break") {
+        breakRoles.push(role);
+        validateAuthorizedBreak(injection, role, path);
+      } else if (
+        !["support", "enabler"].includes(role.type)
+        || !hasText(role.supportsRef)
+        || role.supportsRef === role.memberRef
+        || (![...memberRefs, candidate.id].includes(role.supportsRef))
+        || !hasText(injection.changeStatement)
+      ) {
+        errors.push(
+          error(
+            ERROR_CODES.CANDIDATE_COMPOSITION,
+            path,
+            "Support and enabler members require a typed role and a named supported object",
+          ),
+        );
+      }
+    }
+
+    if (
+      breakRoles.length === 0
+      || !sameMembers(
+        candidate.breakAssumptionRefs,
+        [...new Set(breakRoles.map((role) => role.assumptionRef))],
+      )
+      || !sameMembers(
+        candidate.challengeRefs,
+        [...new Set(breakRoles.map((role) => role.challengeRef))],
+      )
+    ) {
+      errors.push(
+        error(
+          ERROR_CODES.CANDIDATE_COMPOSITION,
+          `candidates.${candidate.id}.composition`,
+          "Every package needs a traceable break role naming its ASM and CHL",
+        ),
+      );
+    }
+
+    if (composition.kind === "AND") {
+      const checks = composition.removalChecks;
+      if (
+        !Array.isArray(checks)
+        || checks.length !== memberRefs.length
+        || !sameMembers(checks.map((check) => check?.memberRef), memberRefs)
+        || checks.some((check) =>
+          check.outcome !== "required"
+          || !hasText(check.statement)
+          || !Array.isArray(check.lostCoverageRefs)
+          || check.lostCoverageRefs.length === 0
+          || check.lostCoverageRefs.some((ref) =>
+            !candidate.coverageRefs?.includes(ref)
+            || coverages.get(ref)?.providerRef !== check.memberRef
+          ))
+      ) {
+        errors.push(
+          error(
+            ERROR_CODES.CANDIDATE_COMPOSITION,
+            `candidates.${candidate.id}.composition.removalChecks`,
+            "Every AND member must have a removal check proving it is required",
+          ),
+        );
+      }
+    }
+
+    if (composition.kind === "OR") {
+      for (const memberRef of memberRefs) {
+        const needs = packageCoverages
+          .filter((coverage) => coverage.providerRef === memberRef)
+          .map((coverage) => coverage.needRef);
+        if (!sameMembers(needs, ["B", "C"])) {
+          errors.push(
+            error(
+              ERROR_CODES.COVERAGE,
+              `candidates.${candidate.id}.composition.${memberRef}`,
+              "Every OR member must independently provide one B and one C coverage object",
+            ),
+          );
+        }
+      }
+    } else if (!sameMembers(packageCoverages.map((coverage) => coverage.needRef), ["B", "C"])) {
+      errors.push(
+        error(
+          ERROR_CODES.COVERAGE,
+          `candidates.${candidate.id}.coverageRefs`,
+          "Single and AND packages require two independent B and C coverage objects",
+        ),
+      );
+    }
+
+    if (
+      candidate.status !== "candidate"
+      || candidate.gate !== "pass"
+      || candidate.caseId !== caseId
+      || candidate.scope !== scope
+      || !sameMembers(candidate.coverageRefs, packageCoverages.map((coverage) => coverage.id))
+      || !hasText(candidate.feasibility)
+      || !Array.isArray(candidate.expectedEffects)
+      || candidate.expectedEffects.length === 0
+      || candidate.expectedEffects.some((item) => !hasText(item))
+      || !hasText(candidate.fearedNegativeBranch)
+      || !hasText(candidate.nextValidationQuestion)
+    ) {
+      errors.push(
+        error(
+          ERROR_CODES.CANDIDATE_GATE,
+          `candidates.${candidate.id}`,
+          "A passing candidate requires complete traceability, feasibility, predicted effects, feared branch, and one next validation question",
+        ),
+      );
+    }
   }
 
-  if (
-    injection?.status !== "candidate"
-    || candidate?.status !== "candidate"
-    || candidate?.gate !== "pass"
-    || candidate?.caseId !== caseId
-    || candidate?.scope !== scope
-    || !sameMembers(candidate?.breakAssumptionRefs, [injection?.assumptionRef])
-    || !sameMembers(candidate?.challengeRefs, [injection?.challengeRef])
-    || !sameMembers(candidate?.coverageRefs, [...coverages.keys()])
-    || !hasText(candidate?.feasibility)
-    || !Array.isArray(candidate?.expectedEffects)
-    || candidate.expectedEffects.length === 0
-    || candidate.expectedEffects.some((item) => !hasText(item))
-    || !hasText(candidate?.fearedNegativeBranch)
-    || !hasText(candidate?.nextValidationQuestion)
-    || data.trail.retainedCandidateRef !== candidate?.id
-    || data.trail.nextValidationQuestion !== candidate?.nextValidationQuestion
-  ) {
-    errors.push(
-      error(
-        ERROR_CODES.CANDIDATE_GATE,
-        "candidates.0",
-        "A passing candidate requires traceable breaks, feasibility, predicted effects, feared branch, and one next validation question",
-      ),
-    );
+  if (alternatives.size === 0) {
+    const [candidate] = data.candidates;
+    if (
+      data.candidates.length !== 1
+      || data.trail.retainedCandidateRef !== candidate?.id
+      || data.trail.nextValidationQuestion !== candidate?.nextValidationQuestion
+    ) {
+      errors.push(
+        error(
+          ERROR_CODES.CANDIDATE_GATE,
+          "trail.retainedCandidateRef",
+          "A non-alternative candidate trail must retain its only package and next question",
+        ),
+      );
+    }
   }
 
   if (
     "blocker" in data.trail
     || !Array.isArray(data.trail.openBlockerRefs)
     || data.trail.openBlockerRefs.length !== 0
-    || !Array.isArray(candidate?.openBlockerRefs)
-    || candidate.openBlockerRefs.length !== 0
+    || data.candidates.some((candidate) =>
+      !Array.isArray(candidate.openBlockerRefs) || candidate.openBlockerRefs.length !== 0)
   ) {
     errors.push(
       error(
@@ -767,25 +959,16 @@ function validateSingleCandidate(data) {
     );
   }
 
-  if (
-    data.coverages.length !== 2
-    || !sameMembers(data.coverages.map((item) => item.needRef), ["B", "C"])
-  ) {
-    errors.push(
-      error(
-        ERROR_CODES.COVERAGE,
-        "coverages",
-        "B and C require two independent coverage objects",
-      ),
-    );
-  }
-
   for (const coverage of data.coverages) {
+    const candidate = candidates.get(coverage.candidateRef);
+    const injection = injections.get(coverage.providerRef);
     if (
       coverage.caseId !== caseId
       || coverage.scope !== scope
-      || coverage.candidateRef !== candidate?.id
-      || coverage.providerRef !== injection?.id
+      || !candidate
+      || !candidate.coverageRefs?.includes(coverage.id)
+      || !injection
+      || injection.candidateRef !== candidate.id
       || !hasText(coverage.provider)
       || !hasText(coverage.mechanism)
       || !hasText(coverage.condition)
@@ -829,7 +1012,7 @@ function validateSingleCandidate(data) {
         !item
         || item.caseId !== caseId
         || item.scope !== scope
-        || item.branchRef !== injection?.branchRef
+        || item.branchRef !== injection.branchRef
         || !item.coverageRefs?.includes(coverage.id)
       ) {
         errors.push(
@@ -857,6 +1040,7 @@ function validateSingleCandidate(data) {
 
   for (const assumption of data.supportAssumptions) {
     const coverage = coverages.get(assumption.coverageRef);
+    const provider = injections.get(coverage?.providerRef);
     if (
       assumption.caseId !== caseId
       || assumption.scope !== scope
@@ -887,7 +1071,7 @@ function validateSingleCandidate(data) {
       const item = evidence.get(ref);
       if (
         !item
-        || item.branchRef !== injection?.branchRef
+        || item.branchRef !== provider?.branchRef
         || !item.supportAssumptionRefs?.includes(assumption.id)
       ) {
         errors.push(
@@ -901,12 +1085,158 @@ function validateSingleCandidate(data) {
     }
   }
 
+  if (alternatives.size > 0) {
+    if (data.candidates.length < 2 || data.trail.activeAlternativeRef === undefined) {
+      errors.push(
+        error(
+          ERROR_CODES.ALTERNATIVE_ISOLATION,
+          "alternatives",
+          "Alternative mode requires at least two packages and one active ALT reference",
+        ),
+      );
+    }
+    for (const alternative of data.alternatives) {
+      const packageRefs = alternative.packageRefs;
+      const retained = Array.isArray(alternative.retainedPackageRefs)
+        ? alternative.retainedPackageRefs
+        : [];
+      const rejected = Array.isArray(alternative.rejectedPackageRefs)
+        ? alternative.rejectedPackageRefs
+        : [];
+      if (
+        alternative.caseId !== caseId
+        || alternative.scope !== scope
+        || alternative.status !== "candidate"
+        || !hasText(alternative.comparisonScope)
+        || !Array.isArray(packageRefs)
+        || packageRefs.length < 2
+        || packageRefs.some((ref) => !candidates.has(ref))
+        || alternative.evidenceIsolation !== "pass"
+        || alternative.coverageIsolation !== "pass"
+        || alternative.gateIsolation !== "pass"
+        || data.trail.activeAlternativeRef !== alternative.id
+      ) {
+        errors.push(
+          error(
+            ERROR_CODES.ALTERNATIVE_ISOLATION,
+            `alternatives.${alternative.id ?? "?"}`,
+            "ALT packages require isolated evidence, coverage, passing gates, and reciprocal refs",
+          ),
+        );
+        continue;
+      }
+
+      if (
+        !sameMembers([...retained, ...rejected], packageRefs)
+        || retained.some((ref) => rejected.includes(ref))
+        || !retained.includes(data.trail.retainedCandidateRef)
+      ) {
+        errors.push(
+          error(
+            ERROR_CODES.DISPOSITION,
+            `alternatives.${alternative.id}`,
+            "Retained and rejected package refs must partition the alternative set",
+          ),
+        );
+      }
+
+      const seenEvidence = new Set();
+      const seenCoverage = new Set();
+      for (const ref of packageRefs) {
+        const candidate = candidates.get(ref);
+        const memberBranches = new Set(
+          candidate.composition.memberRefs.map(
+            (memberRef) => injections.get(memberRef)?.branchRef,
+          ),
+        );
+        const packageCoverage = candidateCoverages.get(ref) ?? [];
+        const coverageEvidence = [...new Set(packageCoverage.flatMap((coverage) => coverage.evidenceRefs ?? []))];
+        if (
+          candidate.alternativeRef !== alternative.id
+          || candidate.gate !== "pass"
+          || !Array.isArray(candidate.evidenceRefs)
+          || coverageEvidence.some(
+            (evidenceRef) => !candidate.evidenceRefs.includes(evidenceRef),
+          )
+          || candidate.evidenceRefs.some((evidenceRef) => {
+            const item = evidence.get(evidenceRef);
+            return !item
+              || item.caseId !== caseId
+              || item.scope !== scope
+              || !memberBranches.has(item.branchRef);
+          })
+          || candidate.evidenceRefs.some((evidenceRef) => seenEvidence.has(evidenceRef))
+          || candidate.coverageRefs.some((coverageRef) => seenCoverage.has(coverageRef))
+        ) {
+          errors.push(
+            error(
+              ERROR_CODES.ALTERNATIVE_ISOLATION,
+              `candidates.${candidate.id}`,
+              "Each alternative package must pass independently without borrowed evidence or coverage",
+            ),
+          );
+        }
+        candidate.evidenceRefs?.forEach((evidenceRef) => seenEvidence.add(evidenceRef));
+        candidate.coverageRefs?.forEach((coverageRef) => seenCoverage.add(coverageRef));
+
+        const expectedDisposition = retained.includes(ref)
+          ? "retained_for_validation"
+          : "rejected";
+        if (
+          candidate.disposition?.status !== expectedDisposition
+          || !hasText(candidate.disposition?.basis)
+          || (expectedDisposition === "rejected" && (
+            !Array.isArray(candidate.disposition.evidenceRefs)
+            || candidate.disposition.evidenceRefs.length === 0
+            || candidate.disposition.evidenceRefs.some(
+              (evidenceRef) => !candidate.evidenceRefs.includes(evidenceRef),
+            )
+          ))
+        ) {
+          errors.push(
+            error(
+              ERROR_CODES.DISPOSITION,
+              `candidates.${candidate.id}.disposition`,
+              "Every alternative package keeps a retained or evidence-backed rejected disposition",
+            ),
+          );
+        }
+      }
+    }
+
+    for (const branch of data.branches) {
+      const dispositionEvidenceRefs = branch.disposition?.evidenceRefs;
+      const expectedKind = branch.disposition?.status === "retained_for_validation"
+        ? "strongest_scope_matched_challenge"
+        : "no_scope_matched_evidence";
+      if (
+        !["retained_for_validation", "rejected"].includes(branch.disposition?.status)
+        || !hasText(branch.disposition?.basis)
+        || branch.disposition?.kind !== expectedKind
+        || !Array.isArray(dispositionEvidenceRefs)
+        || dispositionEvidenceRefs.some((ref) => !branch.evidenceRefs.includes(ref))
+        || (branch.disposition.status === "retained_for_validation"
+          && dispositionEvidenceRefs.length === 0)
+      ) {
+        errors.push(
+          error(
+            ERROR_CODES.DISPOSITION,
+            `branches.${branch.id}.disposition`,
+            "Every considered branch keeps an explicit retained or rejected disposition",
+          ),
+        );
+      }
+    }
+  }
+
   const proofText = JSON.stringify({
     trail: data.trail,
     injections: data.injections,
     candidates: data.candidates,
     supportAssumptions: data.supportAssumptions,
     coverages: data.coverages,
+    alternatives: data.alternatives,
+    branchDispositions: data.branches.map((branch) => branch.disposition),
   });
   if (
     /\b(?:validated|final|proven|implemented)\b|已验证(?:的)?(?:方案|解决方案|效果)|最终(?:方案|解决方案)|已证明|已实施/i.test(proofText)
@@ -1055,7 +1385,7 @@ function validateSolutionTrail(data) {
   }
 
   if (hasCandidate) {
-    const candidateFailure = validateSingleCandidate(data);
+    const candidateFailure = validateCandidatePackages(data);
     if (candidateFailure) return candidateFailure;
   }
 

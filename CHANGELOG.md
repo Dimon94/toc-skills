@@ -13,6 +13,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - An additive `d-toc.solution-trail/1.0` blocked-trail fixture, fail-closed validator/CLI, and fixed-viewer schema dispatch backed by a pinned real-browser check.
 - A single-source four-route conflict matrix with defined-cloud branch selection, falsify-first assumption challenges, semantic isolation checks, and fixed-viewer read-back.
 - A fail-closed single-candidate gate with one authorized atomic injection, independent B/C coverage, and candidate-only fixed-viewer read-back.
+- Flat AND/OR composition with typed member roles, AND removal proof, OR per-member B/C coverage, and evidence-isolated alternative package dispositions.
 - Twelve-stage current-reality routing, project-entry recovery, evidence-first guided questions, and the effect-cause-effect hypothesis ladder.
 - Candidate injection, assumption, reservation, and constraint skills connected through one TOC case loop.
 - A three-level problem-definition gate covering the goal gap, unmet needs, conflicting actions, cloud construction orders, and cloud validation.

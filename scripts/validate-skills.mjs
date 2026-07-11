@@ -45,10 +45,12 @@ const requiredDocPhrases = {
     "Problem Story Without a Defined Conflict",
     "Validated Win-Win Conflict",
     "Single Candidate with Independent Coverage",
+    "Flat Composition and Isolated Alternatives",
   ],
   "docs/data-json-schema.md": [
     "Single Candidate with Independent B/C Coverage",
     "E_CANDIDATE_COMPOSITION",
+    "E_ALTERNATIVE_ISOLATION",
   ],
 };
 
@@ -167,6 +169,11 @@ const requiredSkillPhrases = {
     "COV",
     "candidate win-win gate",
     "not_completed",
+    "AND",
+    "OR",
+    "ALT",
+    "removal check",
+    "evidence-isolated",
   ],
   "toc-constraint": ["constraint", "system goal"],
   "toc-assumption": ["assumption", "edge", "D-D'", "mutual-exclusion"],
@@ -185,6 +192,7 @@ requiredSkillPhrases["toc-case-state"].push(
   "CHL",
   "CND",
   "COV",
+  "ALT",
   "branch evidence",
 );
 requiredSkillPhrases["toc-diagram"].push(
@@ -193,6 +201,9 @@ requiredSkillPhrases["toc-diagram"].push(
   "route winner",
   "candidate package",
   "B/C coverage",
+  "AND",
+  "OR",
+  "alternatives",
 );
 requiredSkillPhrases["toc-thinking"].push(
   "CLD",

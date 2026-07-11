@@ -7,7 +7,7 @@ description: TOC diagram view. Use when case state needs a human-readable CRT, c
 
 Generate `data.json` from case truth. Do not own analysis. The viewer renders the JSON into HTML; this skill produces data only.
 
-For `d-toc.solution-trail/1.0`, this skill may project an already-defined `CLD`, all four `BRN` objects, their route `ASM` read-backs, `CHL` evidence, and the recorded boundary. When case truth already contains a passing single candidate package, it may also project its atomic `INJ`, `CND`, two independent B/C coverage objects, support-assumption checks, and next-validation question. It is projection only: never infer a route winner, validity, evidence strength, authorized break, candidate gate, or disposition.
+For `d-toc.solution-trail/1.0`, this skill may project an already-defined `CLD`, all four `BRN` objects, their route `ASM` read-backs, `CHL` evidence, and the recorded boundary. When case truth contains candidate packages, it may also project their `INJ`, explicit flat single/AND/OR composition, typed roles, AND removal checks, OR per-member B/C coverage, support-assumption checks, isolated `ALT` sets, dispositions, and next-validation question. It is projection only: never infer a route winner, validity, evidence strength, authorized break, candidate gate, or disposition.
 
 ## Output Location
 
@@ -76,18 +76,19 @@ The additive solution-trail route-challenge projection uses:
 
 Project only semantic fields already stored in case truth. Keep all four branches visible and evidence on its owner branch. A route/challenge-only trail stays blocked without candidate fields.
 
-Only when case truth already contains a single candidate, append this projection block:
+Only when case truth already contains candidate packages, append this projection block:
 
 ```json
 {
   "injections": [],
   "candidates": [],
   "supportAssumptions": [],
-  "coverages": []
+  "coverages": [],
+  "alternatives": []
 }
 ```
 
-The recorded single candidate keeps its status, gate, two distinct B/C coverage regions, and both `not_completed` validation boundaries exactly as stored.
+Every recorded package keeps its status, composition, gate, evidence, coverage, and disposition exactly as stored. An AND includes every member-removal check; an OR includes independent B/C coverage for every member; an ALT never merges package evidence or coverage. Both validation boundaries remain `not_completed`.
 
 ### Positioning
 

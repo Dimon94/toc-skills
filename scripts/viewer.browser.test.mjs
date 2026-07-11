@@ -15,6 +15,7 @@ const legacyFixture = readJson("docs/examples/sample-case-data.json");
 const solutionFixture = readJson("docs/examples/blocked-solution-trail.json");
 const routeChallengeFixture = readJson("docs/examples/four-route-challenge.json");
 const singleCandidateFixture = readJson("docs/examples/single-candidate-trail.json");
+const composedCandidateFixture = readJson("docs/examples/composed-candidate-trail.json");
 
 function readJson(relativePath) {
   return JSON.parse(fs.readFileSync(path.join(repoRoot, relativePath), "utf8"));
@@ -159,6 +160,38 @@ test("fixed viewer dispatches legacy, blocked, route, and candidate data fail cl
     /validated solution|final solution|proven solution|implemented solution|decision[_ -]?ready/i,
   );
 
+  await load(composedCandidateFixture, "and-or-alternative-candidates");
+  assert.equal(await page.locator('[data-view="solution-trail"]').count(), 1);
+  assert.equal(await page.locator('[data-candidate-package]').count(), 2);
+  assert.equal(await page.locator('[data-composition-kind="AND"]').count(), 1);
+  assert.equal(await page.locator('[data-composition-kind="OR"]').count(), 1);
+  assert.equal(await page.locator('[data-member-role]').count(), 4);
+  assert.equal(await page.locator('[data-removal-check]').count(), 2);
+  assert.equal(await page.locator('[data-coverage-region]').count(), 6);
+  assert.equal(await page.locator('[data-alternative-set="ALT001"]').count(), 1);
+  assert.equal(await page.locator('[data-package-disposition="retained_for_validation"]').count(), 1);
+  assert.equal(await page.locator('[data-package-disposition="rejected"]').count(), 1);
+  assert.equal(await page.locator('[data-candidate-gate="pass"]').count(), 2);
+  assert.equal(await page.locator('[data-package-evidence]').count(), 2);
+  assert.equal(await page.locator('[data-package-next-validation]').count(), 2);
+  const composedText = await page.locator("body").innerText();
+  for (const expected of [
+    "AND",
+    "OR",
+    "break",
+    "enabler",
+    "removal",
+    "retained_for_validation",
+    "rejected",
+    "Candidate only",
+  ]) {
+    assert.match(composedText, new RegExp(expected, "i"));
+  }
+  assert.doesNotMatch(
+    composedText,
+    /validated solution|final solution|proven solution|implemented solution|decision[_ -]?ready/i,
+  );
+
   const invalidRoute = clone(routeChallengeFixture);
   invalidRoute.branches[0].target = "mutual_exclusion:condition";
   await load(invalidRoute, "invalid-route-target");
@@ -181,6 +214,14 @@ test("fixed viewer dispatches legacy, blocked, route, and candidate data fail cl
   const invalidCandidate = clone(singleCandidateFixture);
   invalidCandidate.supportAssumptions[0].existence.status = "blocked";
   invalidCases.push(["invalid-candidate-gate", invalidCandidate, "E_CANDIDATE_GATE"]);
+
+  const invalidAlternative = clone(composedCandidateFixture);
+  invalidAlternative.candidates[1].evidenceRefs.push("F003");
+  invalidCases.push([
+    "invalid-alternative-isolation",
+    invalidAlternative,
+    "E_ALTERNATIVE_ISOLATION",
+  ]);
 
   for (const [name, data, errorCode] of invalidCases) {
     await load(data, name);

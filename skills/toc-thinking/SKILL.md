@@ -84,6 +84,8 @@ The problem-definition gate sits between observed harm and solution work: preser
 
 After a semantic `CLD` is defined, keep all four route branches visible and route exactly one main move to the active branch: Find one falsifiable assumption, Validate clarity or existence, or Challenge falsify-first. Evidence-equivalent work may retain at most two isolated parallel branches, but one turn still advances only one. Unsupported or inconclusive challenge evidence keeps the trail blocked. Route to injection work only after an executed, scope-matched challenge records an authorized break.
 
+Within injection work, keep composition explicit and flat. Route single, AND, OR, and isolated alternative-package updates to `toc-injection`; do not let the router infer member roles, merge B/C coverage, borrow evidence across packages, or advance a passing candidate into later validation.
+
 ## Output
 
 Report each turn with this fixed template, in the user's working language:

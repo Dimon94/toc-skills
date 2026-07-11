@@ -79,7 +79,7 @@ Do not read temporary thinking-aid diagrams or `views/archive/` by default.
 
 - Save only material that changes TOC case logic. Do not build a chat record or chronological journal.
 - Store reasoning-relevant user/source excerpts under `Source Material` before deriving facts, assumptions, or questions.
-- Use stable IDs: `QTE001`, `F001`, `UDE001`, `HYP001`, `ASM001`, `L001`, `CLD001`, `BRN001`, `CHL001`, `INJ001`, `CND001`, `COV001`, `DGM001`, `Q001`.
+- Use stable IDs: `QTE001`, `F001`, `UDE001`, `HYP001`, `ASM001`, `L001`, `CLD001`, `BRN001`, `CHL001`, `INJ001`, `CND001`, `COV001`, `ALT001`, `DGM001`, `Q001`.
 - Keep stable IDs as anchors inside `CASE.md`; do not split files by object type.
 - Keep records short and searchable.
 - Update cross-references both ways when practical.
@@ -89,7 +89,7 @@ Do not read temporary thinking-aid diagrams or `views/archive/` by default.
 - `Open Questions` is a reasoning queue. Each question must resolve a readiness blocker or change case logic.
 - `Thinking Aids` stores only summaries and temp paths for draft diagrams kept outside the repo. When `views/data.json` exists, record its path here (not the HTML, which the viewer auto-renders).
 - `Current` stays short and uses this order: `TOC question`, `TP tool`, `Goal`, optional `Project status`, optional `Project stage`, `Current read`, `Active hypothesis`, `Biggest blocker`, `Next question`, optional `Cycle`.
-- During conflict resolution, `Current` may additionally carry `Conflict trail`, `Active cloud`, `Active branches`, and `Selected branches`; these are pointers to semantic objects, not an event log.
+- During conflict resolution, `Current` may additionally carry `Conflict trail`, `Active cloud`, `Active branches`, `Selected branches`, `Active alternatives`, and `Retained candidates`; these are pointers to semantic objects, not an event log.
 - Decision files use ADR-style names like `0001-case-truth-storage.md`; the number is stable, and the topic owns the file.
 - When the same decision area changes, update the existing decision file instead of adding a time-based duplicate.
 - Write/update project current-view `views/data.json` (via `toc-diagram`) only when the system goal, current or candidate constraint, main causality, key assumptions, and handoff to solution discussion are clear.
@@ -170,6 +170,10 @@ Challenges:
 Evidence:
 Parallel with:
 Evidence isolation: pass | blocked
+Disposition: retained_for_validation | rejected
+Disposition kind: strongest_scope_matched_challenge | no_scope_matched_evidence
+Disposition evidence: Fxxx, ... | none
+Rejection basis: required when rejected
 
 ### CHL001: Falsify-first challenge
 
@@ -186,13 +190,17 @@ Branch: BRN001
 Breaks assumption: ASM001
 Authorized by: CHL001
 
-### CND001: Single candidate package
+### CND001: Candidate package
 
 Status: candidate
-Composition: single
-Members: INJ001
+Composition: single | AND | OR
+Members: INJ001, ...
+Member roles: break ASMxxx via CHLxxx | support/enabler supports <object>
+Removal checks: one required check per AND member | none
 Coverage: COV001, COV002
 Gate: pass | blocked
+Disposition: retained_for_validation | rejected
+Rejection basis: required when rejected
 Effect validation: not_completed
 Negative-branch validation: not_completed
 
@@ -207,6 +215,17 @@ Evidence:
 Support assumptions:
 Predicted effect:
 Effect validation: not_completed
+
+### ALT001: Alternative package set
+
+Status: candidate
+Packages: CND001, CND002
+Comparison scope:
+Evidence isolation: pass | blocked
+Coverage isolation: pass | blocked
+Gate isolation: pass | blocked
+Retained packages:
+Rejected packages:
 
 ### HYP001: Short candidate cause
 

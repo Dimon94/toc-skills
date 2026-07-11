@@ -1,0 +1,176 @@
+{
+  "schema": "d-toc.solution-trail",
+  "schemaVersion": "1.0",
+  "meta": {
+    "caseId": "release-policy-composition-2026-07",
+    "title": "隔离的 AND 与 OR 候选包",
+    "updatedAt": "2026-07-11",
+    "language": "zh-CN"
+  },
+  "trail": {
+    "status": "in_progress",
+    "candidateBoundary": {
+      "status": "candidate",
+      "gate": "pass",
+      "effectValidation": "not_completed",
+      "negativeBranchValidation": "not_completed"
+    },
+    "activeCloudRef": "CLD001",
+    "activeBranchRefs": ["BRN001", "BRN002", "BRN003", "BRN004"],
+    "selectedBranchRefs": ["BRN001"],
+    "activeAlternativeRef": "ALT001",
+    "retainedCandidateRef": "CND001",
+    "openBlockerRefs": [],
+    "nextValidationQuestion": "AND 与 OR 中哪一个候选包应先进入独立效果与负面分支验证？"
+  },
+  "cloud": {
+    "id": "CLD001",
+    "caseId": "release-policy-composition-2026-07",
+    "status": "defined",
+    "scope": "每周发布窗口",
+    "viewPointer": "DGM001",
+    "entities": {
+      "A": "持续交付可靠改进",
+      "B": "保持发布质量",
+      "C": "快速获得真实反馈",
+      "D": "所有变更都经过完整发布前评审",
+      "DPrime": "变更先上线再补完整评审"
+    },
+    "checks": {
+      "entityRoles": "pass",
+      "necessityReadback": "pass",
+      "mutualExclusion": "pass",
+      "crossPressure": "pass"
+    },
+    "branchRefs": ["BRN001", "BRN002", "BRN003", "BRN004"]
+  },
+  "branches": [
+    {
+      "id": "BRN001", "caseId": "release-policy-composition-2026-07", "cloudRef": "CLD001",
+      "route": "Change++", "target": "cross_pressure:D->C", "status": "selected", "scope": "每周发布窗口",
+      "assumptionRefs": ["ASM001"], "challengeRefs": ["CHL001"],
+      "evidenceRefs": ["F001", "F002", "F003", "F004", "F005", "F006", "F007", "F008"],
+      "parallelWith": [], "evidenceIsolation": "pass",
+      "selectionBasis": {"kind": "strongest_scope_matched_challenge", "evidenceRefs": ["F002"]},
+      "disposition": {"status": "retained_for_validation", "kind": "strongest_scope_matched_challenge", "basis": "该分支拥有最强且范围匹配的反例证据。", "evidenceRefs": ["F002"]}
+    },
+    {
+      "id": "BRN002", "caseId": "release-policy-composition-2026-07", "cloudRef": "CLD001",
+      "route": "No Change++", "target": "cross_pressure:D_prime->B", "status": "available", "scope": "每周发布窗口",
+      "assumptionRefs": [], "challengeRefs": [], "evidenceRefs": [], "parallelWith": [], "evidenceIsolation": "pass",
+      "disposition": {"status": "rejected", "kind": "no_scope_matched_evidence", "basis": "没有形成范围匹配的 challenge evidence。", "evidenceRefs": []}
+    },
+    {
+      "id": "BRN003", "caseId": "release-policy-composition-2026-07", "cloudRef": "CLD001",
+      "route": "When+When Not", "target": "mutual_exclusion:condition", "status": "available", "scope": "每周发布窗口",
+      "assumptionRefs": [], "challengeRefs": [], "evidenceRefs": [], "parallelWith": [], "evidenceIsolation": "pass",
+      "disposition": {"status": "rejected", "kind": "no_scope_matched_evidence", "basis": "没有形成范围匹配的 challenge evidence。", "evidenceRefs": []}
+    },
+    {
+      "id": "BRN004", "caseId": "release-policy-composition-2026-07", "cloudRef": "CLD001",
+      "route": "Another Change", "target": "joint_needs:no_action_exists", "status": "available", "scope": "每周发布窗口",
+      "assumptionRefs": [], "challengeRefs": [], "evidenceRefs": [], "parallelWith": [], "evidenceIsolation": "pass",
+      "disposition": {"status": "rejected", "kind": "no_scope_matched_evidence", "basis": "没有形成范围匹配的 challenge evidence。", "evidenceRefs": []}
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "ASM001", "caseId": "release-policy-composition-2026-07", "branchRef": "BRN001",
+      "target": "cross_pressure:D->C", "claim": "保留完整发布前评审必然阻断同周反馈。",
+      "test": "寻找保留完整评审且仍在同周取得真实反馈的发布。", "scope": "每周发布窗口",
+      "sourceRefs": ["F001"],
+      "clarity": {"status": "pass", "evidenceRefs": ["F001"], "readback": "保留完整评审就无法在同周获得真实反馈。"},
+      "existence": {"status": "pass", "evidenceRefs": ["F001"], "observation": "近四次发布均采用完整发布前评审。"},
+      "challengeRefs": ["CHL001"]
+    }
+  ],
+  "challenges": [
+    {
+      "id": "CHL001", "caseId": "release-policy-composition-2026-07", "branchRef": "BRN001",
+      "assumptionRef": "ASM001", "scope": "每周发布窗口", "status": "executed", "mode": "falsify_first",
+      "refutingQuestion": "是否存在保留完整评审且同周取得真实反馈的发布？", "evidenceRefs": ["F002"],
+      "outcome": "scope_limited",
+      "exception": {"summary": "低风险灰度在完整评审后仍于同周取得反馈。", "scope": "可回滚低风险变更"},
+      "transferability": {"status": "bounded", "boundary": "只适用于可回滚低风险变更。"},
+      "establishableBreak": {"authorized": true, "statement": "完整评审不必然阻断同周反馈。"}
+    }
+  ],
+  "evidence": [
+    {"id": "F001", "caseId": "release-policy-composition-2026-07", "branchRef": "BRN001", "scope": "每周发布窗口", "kind": "source_statement", "summary": "近四次发布均采用完整评审。", "assumptionRefs": ["ASM001"], "challengeRefs": [], "coverageRefs": [], "supportAssumptionRefs": []},
+    {"id": "F002", "caseId": "release-policy-composition-2026-07", "branchRef": "BRN001", "scope": "每周发布窗口", "kind": "counterexample", "summary": "低风险灰度在完整评审后仍于同周取得反馈。", "assumptionRefs": [], "challengeRefs": ["CHL001"], "coverageRefs": [], "supportAssumptionRefs": []},
+    {"id": "F003", "caseId": "release-policy-composition-2026-07", "branchRef": "BRN001", "scope": "每周发布窗口", "kind": "and_quality", "summary": "自动回滚把灰度质量暴露限制在阈值内。", "assumptionRefs": [], "challengeRefs": [], "coverageRefs": ["COV001"], "supportAssumptionRefs": ["ASM002"]},
+    {"id": "F004", "caseId": "release-policy-composition-2026-07", "branchRef": "BRN001", "scope": "每周发布窗口", "kind": "and_feedback", "summary": "观测窗口在同周产出可用反馈。", "assumptionRefs": [], "challengeRefs": [], "coverageRefs": ["COV002"], "supportAssumptionRefs": ["ASM003"]},
+    {"id": "F005", "caseId": "release-policy-composition-2026-07", "branchRef": "BRN001", "scope": "每周发布窗口", "kind": "or_path_a", "summary": "功能开关路径同时保留质量保护与同周反馈。", "assumptionRefs": [], "challengeRefs": [], "coverageRefs": ["COV003", "COV004"], "supportAssumptionRefs": ["ASM004", "ASM005"]},
+    {"id": "F006", "caseId": "release-policy-composition-2026-07", "branchRef": "BRN001", "scope": "每周发布窗口", "kind": "or_path_b", "summary": "影子流量路径同时保留质量保护与同周反馈。", "assumptionRefs": [], "challengeRefs": [], "coverageRefs": ["COV005", "COV006"], "supportAssumptionRefs": ["ASM006", "ASM007"]},
+    {"id": "F007", "caseId": "release-policy-composition-2026-07", "branchRef": "BRN001", "scope": "每周发布窗口", "kind": "and_feasibility", "summary": "平台同时支持灰度回滚与反馈观测。", "assumptionRefs": [], "challengeRefs": [], "coverageRefs": ["COV001", "COV002"], "supportAssumptionRefs": ["ASM002", "ASM003"]},
+    {"id": "F008", "caseId": "release-policy-composition-2026-07", "branchRef": "BRN001", "scope": "每周发布窗口", "kind": "or_disposition", "summary": "OR 两条路径的运维成本均高于组合灰度。", "assumptionRefs": [], "challengeRefs": [], "coverageRefs": ["COV003", "COV004", "COV005", "COV006"], "supportAssumptionRefs": ["ASM004", "ASM005", "ASM006", "ASM007"]}
+  ],
+  "injections": [
+    {"id": "INJ001", "caseId": "release-policy-composition-2026-07", "scope": "每周发布窗口", "status": "candidate", "cloudRef": "CLD001", "branchRef": "BRN001", "assumptionRef": "ASM001", "challengeRef": "CHL001", "breakStatement": "低风险变更进入小流量灰度。", "candidateRef": "CND001"},
+    {"id": "INJ002", "caseId": "release-policy-composition-2026-07", "scope": "每周发布窗口", "status": "candidate", "cloudRef": "CLD001", "branchRef": "BRN001", "changeStatement": "为灰度配置自动回滚与观测窗口。", "candidateRef": "CND001"},
+    {"id": "INJ003", "caseId": "release-policy-composition-2026-07", "scope": "每周发布窗口", "status": "candidate", "cloudRef": "CLD001", "branchRef": "BRN001", "assumptionRef": "ASM001", "challengeRef": "CHL001", "breakStatement": "用功能开关隔离低风险变更。", "candidateRef": "CND002"},
+    {"id": "INJ004", "caseId": "release-policy-composition-2026-07", "scope": "每周发布窗口", "status": "candidate", "cloudRef": "CLD001", "branchRef": "BRN001", "assumptionRef": "ASM001", "challengeRef": "CHL001", "breakStatement": "用影子流量隔离低风险变更。", "candidateRef": "CND002"}
+  ],
+  "candidates": [
+    {
+      "id": "CND001", "caseId": "release-policy-composition-2026-07", "scope": "每周发布窗口", "status": "candidate",
+      "composition": {
+        "kind": "AND", "memberRefs": ["INJ001", "INJ002"],
+        "memberRoles": [
+          {"memberRef": "INJ001", "type": "break", "assumptionRef": "ASM001", "challengeRef": "CHL001"},
+          {"memberRef": "INJ002", "type": "enabler", "supportsRef": "INJ001"}
+        ],
+        "removalChecks": [
+          {"memberRef": "INJ001", "outcome": "required", "lostCoverageRefs": ["COV001"], "statement": "移除灰度后无法形成受控的质量覆盖。"},
+          {"memberRef": "INJ002", "outcome": "required", "lostCoverageRefs": ["COV002"], "statement": "移除回滚与观测后无法形成及时反馈覆盖。"}
+        ]
+      },
+      "breakAssumptionRefs": ["ASM001"], "challengeRefs": ["CHL001"], "coverageRefs": ["COV001", "COV002"],
+      "evidenceRefs": ["F003", "F004", "F007"], "feasibility": "平台已有灰度、回滚和观测能力。",
+      "expectedEffects": ["质量暴露保持受控。", "同周反馈保持可观察。"],
+      "fearedNegativeBranch": "组合能力是否增加发布配置复杂度？",
+      "nextValidationQuestion": "组合灰度能否连续三个窗口保持质量与反馈？", "gate": "pass", "openBlockerRefs": [],
+      "alternativeRef": "ALT001", "disposition": {"status": "retained_for_validation", "basis": "组合包以较低运维成本保留两项 need。"}
+    },
+    {
+      "id": "CND002", "caseId": "release-policy-composition-2026-07", "scope": "每周发布窗口", "status": "candidate",
+      "composition": {
+        "kind": "OR", "memberRefs": ["INJ003", "INJ004"],
+        "memberRoles": [
+          {"memberRef": "INJ003", "type": "break", "assumptionRef": "ASM001", "challengeRef": "CHL001"},
+          {"memberRef": "INJ004", "type": "break", "assumptionRef": "ASM001", "challengeRef": "CHL001"}
+        ]
+      },
+      "breakAssumptionRefs": ["ASM001"], "challengeRefs": ["CHL001"], "coverageRefs": ["COV003", "COV004", "COV005", "COV006"],
+      "evidenceRefs": ["F005", "F006", "F008"], "feasibility": "平台已有功能开关与影子流量。",
+      "expectedEffects": ["任一成员独立保护质量。", "任一成员独立获得同周反馈。"],
+      "fearedNegativeBranch": "两条替代路径是否都增加长期运维负担？",
+      "nextValidationQuestion": "功能开关或影子流量哪一条先验证成本边界？", "gate": "pass", "openBlockerRefs": [],
+      "alternativeRef": "ALT001", "disposition": {"status": "rejected", "basis": "两条完整替代路径的运维成本均更高。", "evidenceRefs": ["F008"]}
+    }
+  ],
+  "supportAssumptions": [
+    {"id": "ASM002", "caseId": "release-policy-composition-2026-07", "scope": "每周发布窗口", "coverageRef": "COV001", "claim": "自动回滚限制质量暴露。", "clarity": {"status": "pass", "evidenceRefs": ["F003"], "readback": "只限制灰度范围的质量暴露。"}, "existence": {"status": "pass", "evidenceRefs": ["F007"], "observation": "平台已配置自动回滚。"}},
+    {"id": "ASM003", "caseId": "release-policy-composition-2026-07", "scope": "每周发布窗口", "coverageRef": "COV002", "claim": "观测窗口产生同周反馈。", "clarity": {"status": "pass", "evidenceRefs": ["F004"], "readback": "反馈指同周可观察信号。"}, "existence": {"status": "pass", "evidenceRefs": ["F007"], "observation": "平台已有反馈观测。"}},
+    {"id": "ASM004", "caseId": "release-policy-composition-2026-07", "scope": "每周发布窗口", "coverageRef": "COV003", "claim": "功能开关限制质量暴露。", "clarity": {"status": "pass", "evidenceRefs": ["F005"], "readback": "质量保护只依赖功能开关隔离。"}, "existence": {"status": "pass", "evidenceRefs": ["F005"], "observation": "平台已有功能开关。"}},
+    {"id": "ASM005", "caseId": "release-policy-composition-2026-07", "scope": "每周发布窗口", "coverageRef": "COV004", "claim": "功能开关路径产生同周反馈。", "clarity": {"status": "pass", "evidenceRefs": ["F005"], "readback": "反馈来自开启功能的真实用户。"}, "existence": {"status": "pass", "evidenceRefs": ["F005"], "observation": "平台能采集开关用户反馈。"}},
+    {"id": "ASM006", "caseId": "release-policy-composition-2026-07", "scope": "每周发布窗口", "coverageRef": "COV005", "claim": "影子流量不影响生产质量。", "clarity": {"status": "pass", "evidenceRefs": ["F006"], "readback": "影子结果不写入生产状态。"}, "existence": {"status": "pass", "evidenceRefs": ["F006"], "observation": "平台已有只读影子流量。"}},
+    {"id": "ASM007", "caseId": "release-policy-composition-2026-07", "scope": "每周发布窗口", "coverageRef": "COV006", "claim": "影子流量产生同周行为反馈。", "clarity": {"status": "pass", "evidenceRefs": ["F006"], "readback": "反馈来自真实流量的影子执行。"}, "existence": {"status": "pass", "evidenceRefs": ["F006"], "observation": "影子执行已有可观察记录。"}}
+  ],
+  "coverages": [
+    {"id": "COV001", "caseId": "release-policy-composition-2026-07", "scope": "每周发布窗口", "candidateRef": "CND001", "needRef": "B", "providerRef": "INJ001", "provider": "受控灰度", "mechanism": "用灰度和回滚限制质量暴露。", "condition": "变更低风险且可回滚。", "evidenceRefs": ["F003", "F007"], "supportAssumptionRefs": ["ASM002"], "predictedEffect": "发布质量保持在阈值内。", "structuralStatus": "pass", "effectValidation": "not_completed"},
+    {"id": "COV002", "caseId": "release-policy-composition-2026-07", "scope": "每周发布窗口", "candidateRef": "CND001", "needRef": "C", "providerRef": "INJ002", "provider": "反馈观测窗口", "mechanism": "在灰度后同周采集真实使用信号。", "condition": "观测样本达到阈值。", "evidenceRefs": ["F004", "F007"], "supportAssumptionRefs": ["ASM003"], "predictedEffect": "同周获得真实反馈。", "structuralStatus": "pass", "effectValidation": "not_completed"},
+    {"id": "COV003", "caseId": "release-policy-composition-2026-07", "scope": "每周发布窗口", "candidateRef": "CND002", "needRef": "B", "providerRef": "INJ003", "provider": "功能开关", "mechanism": "关闭异常路径以限制质量暴露。", "condition": "开关可即时关闭。", "evidenceRefs": ["F005"], "supportAssumptionRefs": ["ASM004"], "predictedEffect": "质量影响保持可逆。", "structuralStatus": "pass", "effectValidation": "not_completed"},
+    {"id": "COV004", "caseId": "release-policy-composition-2026-07", "scope": "每周发布窗口", "candidateRef": "CND002", "needRef": "C", "providerRef": "INJ003", "provider": "功能开关", "mechanism": "向真实用户开启功能并采集信号。", "condition": "启用用户量达到阈值。", "evidenceRefs": ["F005"], "supportAssumptionRefs": ["ASM005"], "predictedEffect": "同周获得真实反馈。", "structuralStatus": "pass", "effectValidation": "not_completed"},
+    {"id": "COV005", "caseId": "release-policy-composition-2026-07", "scope": "每周发布窗口", "candidateRef": "CND002", "needRef": "B", "providerRef": "INJ004", "provider": "影子流量", "mechanism": "只读执行避免改变生产状态。", "condition": "影子执行无写入。", "evidenceRefs": ["F006"], "supportAssumptionRefs": ["ASM006"], "predictedEffect": "生产质量不受影子执行影响。", "structuralStatus": "pass", "effectValidation": "not_completed"},
+    {"id": "COV006", "caseId": "release-policy-composition-2026-07", "scope": "每周发布窗口", "candidateRef": "CND002", "needRef": "C", "providerRef": "INJ004", "provider": "影子流量", "mechanism": "从真实流量影子执行采集行为信号。", "condition": "影子样本达到阈值。", "evidenceRefs": ["F006"], "supportAssumptionRefs": ["ASM007"], "predictedEffect": "同周获得行为反馈。", "structuralStatus": "pass", "effectValidation": "not_completed"}
+  ],
+  "alternatives": [
+    {
+      "id": "ALT001", "caseId": "release-policy-composition-2026-07", "scope": "每周发布窗口", "status": "candidate",
+      "comparisonScope": "可回滚低风险变更", "packageRefs": ["CND001", "CND002"],
+      "retainedPackageRefs": ["CND001"], "rejectedPackageRefs": ["CND002"],
+      "evidenceIsolation": "pass", "coverageIsolation": "pass", "gateIsolation": "pass"
+    }
+  ]
+}

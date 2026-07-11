@@ -23,6 +23,10 @@ const singleCandidateFixturePath = path.join(
   repoRoot,
   "docs/examples/single-candidate-trail.json",
 );
+const composedCandidateFixturePath = path.join(
+  repoRoot,
+  "docs/examples/composed-candidate-trail.json",
+);
 const cliPath = path.join(repoRoot, "scripts/validate-data.mjs");
 
 function readJson(filePath) {
@@ -37,6 +41,14 @@ function expectErrorCode(data, code) {
   const result = validateData(data);
   assert.equal(result.ok, false);
   assert.equal(result.errors.some((error) => error.code === code), true, JSON.stringify(result));
+}
+
+function expectMutationErrors(fixture, mutations, code) {
+  for (const mutate of mutations) {
+    const invalid = clone(fixture);
+    mutate(invalid);
+    expectErrorCode(invalid, code);
+  }
 }
 
 function makeEvidenceEquivalentParallel(fixture) {
@@ -153,6 +165,93 @@ test("validates one single candidate with independent B and C coverage", () => {
   });
 });
 
+test("validates flat AND and OR packages as evidence-isolated alternatives", () => {
+  const result = validateData(readJson(composedCandidateFixturePath));
+  assert.deepEqual(result, {
+    ok: true,
+    family: DATA_FAMILIES.SOLUTION_TRAIL,
+    version: "1.0",
+  });
+});
+
+test("accepts only explicit flat single, AND, or OR composition", () => {
+  const fixture = readJson(composedCandidateFixturePath);
+  const mutations = [
+    (data) => { delete data.candidates[0].composition.kind; },
+    (data) => { data.candidates[0].composition.kind = "SEQUENCE"; },
+    (data) => { data.candidates[0].composition.memberRefs[0] = { kind: "single", memberRefs: ["INJ001"] }; },
+    (data) => { data.candidates[0].composition.nestedComposition = { kind: "single", memberRefs: ["INJ001"] }; },
+  ];
+  expectMutationErrors(fixture, mutations, ERROR_CODES.CANDIDATE_COMPOSITION);
+});
+
+test("requires typed AND member roles and member-removal proof", () => {
+  const fixture = readJson(composedCandidateFixturePath);
+  const mutations = [
+    (data) => { data.candidates[0].composition.memberRoles.pop(); },
+    (data) => { delete data.candidates[0].composition.memberRoles[0].challengeRef; },
+    (data) => { delete data.candidates[0].composition.memberRoles[1].supportsRef; },
+    (data) => { data.candidates[0].composition.memberRoles[1].supportsRef = "INJ002"; },
+    (data) => { data.candidates[0].composition.memberRoles[1].supportsRef = "INJ003"; },
+    (data) => { data.candidates[0].composition.removalChecks.pop(); },
+    (data) => { data.candidates[0].composition.removalChecks[0].outcome = "optional"; },
+  ];
+  expectMutationErrors(fixture, mutations, ERROR_CODES.CANDIDATE_COMPOSITION);
+});
+
+test("requires every OR member to independently cover B and C", () => {
+  const fixture = readJson(composedCandidateFixturePath);
+
+  const missingMemberCoverage = clone(fixture);
+  missingMemberCoverage.coverages = missingMemberCoverage.coverages.filter(
+    (coverage) => coverage.id !== "COV006",
+  );
+  missingMemberCoverage.candidates[1].coverageRefs = missingMemberCoverage.candidates[1].coverageRefs.filter(
+    (ref) => ref !== "COV006",
+  );
+  expectErrorCode(missingMemberCoverage, ERROR_CODES.COVERAGE);
+
+  const borrowedCoverage = clone(fixture);
+  borrowedCoverage.coverages.find((coverage) => coverage.id === "COV006").providerRef = "INJ003";
+  expectErrorCode(borrowedCoverage, ERROR_CODES.COVERAGE);
+});
+
+test("keeps alternative package evidence, coverage, and gates isolated", () => {
+  const fixture = readJson(composedCandidateFixturePath);
+  const mutations = [
+    (data) => { data.candidates[1].evidenceRefs.push("F003"); },
+    (data) => { data.candidates[1].coverageRefs.push("COV001"); },
+    (data) => { data.candidates[1].gate = "blocked"; },
+    (data) => { data.alternatives[0].evidenceIsolation = "blocked"; },
+  ];
+  expectMutationErrors(fixture, mutations, ERROR_CODES.ALTERNATIVE_ISOLATION);
+});
+
+test("fails closed on malformed alternative structure and proof language", () => {
+  const fixture = readJson(composedCandidateFixturePath);
+
+  const malformed = clone(fixture);
+  malformed.alternatives = {};
+  expectErrorCode(malformed, ERROR_CODES.MISSING_CORE);
+
+  const proofClaim = clone(fixture);
+  proofClaim.alternatives[0].comparisonScope = "validated solution comparison";
+  expectErrorCode(proofClaim, ERROR_CODES.PROOF_LANGUAGE);
+});
+
+test("preserves explicit retained and rejected dispositions", () => {
+  const fixture = readJson(composedCandidateFixturePath);
+  const mutations = [
+    (data) => { delete data.candidates[1].disposition.basis; },
+    (data) => { delete data.branches[2].disposition; },
+    (data) => { data.alternatives[0].rejectedPackageRefs = []; },
+    (data) => { data.trail.retainedCandidateRef = "CND999"; },
+    (data) => { data.trail.retainedCandidateRef = "CND002"; },
+    (data) => { data.branches[1].disposition.evidenceRefs = ["F002"]; },
+  ];
+  expectMutationErrors(fixture, mutations, ERROR_CODES.DISPOSITION);
+});
+
 test("requires single composition to contain exactly one injection", () => {
   const fixture = readJson(singleCandidateFixturePath);
   for (const memberRefs of [[], ["INJ001", "INJ002"]]) {
@@ -216,11 +315,7 @@ test("keeps passing candidates candidate-only with both validations not complete
     (data) => { data.trail.candidateBoundary.negativeBranchValidation = "completed"; },
     (data) => { data.trail.status = "decision_ready"; },
   ];
-  for (const mutate of mutations) {
-    const invalid = clone(fixture);
-    mutate(invalid);
-    expectErrorCode(invalid, ERROR_CODES.CANDIDATE_GATE);
-  }
+  expectMutationErrors(fixture, mutations, ERROR_CODES.CANDIDATE_GATE);
 });
 
 test("rejects open candidate blockers and proof-implying language", () => {
@@ -429,6 +524,18 @@ test("CLI returns stable JSON and exit status for valid and invalid data", (t) =
   );
   assert.equal(validCandidate.status, 0, validCandidate.stderr);
   assert.deepEqual(JSON.parse(validCandidate.stdout), {
+    ok: true,
+    family: DATA_FAMILIES.SOLUTION_TRAIL,
+    version: "1.0",
+  });
+
+  const validComposed = spawnSync(
+    process.execPath,
+    [cliPath, composedCandidateFixturePath],
+    { cwd: repoRoot, encoding: "utf8" },
+  );
+  assert.equal(validComposed.status, 0, validComposed.stderr);
+  assert.deepEqual(JSON.parse(validComposed.stdout), {
     ok: true,
     family: DATA_FAMILIES.SOLUTION_TRAIL,
     version: "1.0",

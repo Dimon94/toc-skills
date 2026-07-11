@@ -5,7 +5,7 @@ description: TOC injection entry. Use when a cloud, assumption, or reservation i
 
 # TOC Injection
 
-Consume one authorized conflict-assumption break and turn it into one atomic injection, one single candidate, and independent B/C coverage. Passing this structural gate still produces only a candidate.
+Consume authorized conflict-assumption breaks and build explicit single, flat AND, or flat OR candidate packages with independent B/C coverage. Alternative packages remain evidence-isolated candidates even when every structural gate passes.
 
 ## Inputs
 
@@ -38,6 +38,15 @@ For an authorized solution trail:
 6. Check every coverage support assumption for clarity and existence separately. Unresolved checks, missing evidence, merged B/C prose, invalid refs, or open blockers fail closed.
 7. Run the candidate win-win gate. It passes only when the atomic break, single composition, both coverage objects, support assumptions, evidence, and boundary statuses all pass.
 
+To expand beyond the single path:
+
+1. Choose exactly one explicit, flat composition: `AND` when every member is required, or `OR` when any one member can stand alone. Do not nest packages or infer composition from prose.
+2. Give every member one typed role. A `break` role names its `ASM` and authorizing `CHL`; a `support` or `enabler` role names a different object inside the same package that it supports.
+3. For `AND`, record one removal check per member. Every check names the coverage lost when that member is removed; an optional member makes the AND gate fail.
+4. For `OR`, give every member its own B and C coverage objects. Two members that each cover only one need form neither a valid OR nor an implicit AND.
+5. When packages are alternatives, create one `ALT` object. Each package keeps its own evidence refs, coverage refs, gate, and disposition; no package may borrow another package's proof.
+6. Preserve `retained_for_validation` and evidence-backed `rejected` dispositions for every considered package, plus retained/rejected dispositions for considered branches.
+
 ## Rules
 
 - Require every injection to name the assumption it breaks; otherwise return one validation question instead of an injection.
@@ -46,6 +55,12 @@ For an authorized solution trail:
 - `INJ` and `CND` status remain `candidate`, even when the candidate win-win gate is `pass`.
 - Effect validation and negative-branch validation remain `not_completed`; expected and predicted effects are not proof.
 - A single candidate has exactly one member. Missing or extra members fail closed.
+- Composition is explicit and flat; only `single`, `AND`, and `OR` are allowed.
+- Every AND member has a typed role and a passing removal check.
+- Every OR member independently covers both B and C.
+- Alternative packages independently pass the candidate gate and never share coverage or package evidence.
+- Rejected branches and packages retain their rejection basis instead of being deleted.
+- Branch dispositions preserve their own evidence refs; a no-evidence rejection records that basis explicitly and cannot borrow another branch's evidence.
 - B and C coverage remain independent objects; never replace them with one combined claim.
 - Do not claim validated, final, proven, or implemented solution status.
 - Preserve route/challenge truth; this skill consumes it and does not redefine it.
@@ -90,8 +105,29 @@ Effect validation: not_completed
 ### COV002: Need C coverage
 
 Same fields as COV001, independently supported.
+
+### CND002: AND or OR candidate package
+
+Status: candidate
+Composition: AND | OR
+Members: INJ002, INJ003
+Member roles: break ASMxxx via CHLxxx | support/enabler supports <object>
+Removal checks: required for every AND member
+Coverage: two package-level COV objects for AND | separate B/C COV objects per OR member
+Gate: pass | blocked
+Disposition: retained_for_validation | rejected with evidence-backed basis
+
+### ALT001: Isolated alternative packages
+
+Status: candidate
+Packages: CND001, CND002
+Evidence isolation: pass | blocked
+Coverage isolation: pass | blocked
+Gate isolation: pass | blocked
+Retained packages:
+Rejected packages:
 ```
 
 ## Completion
 
-Injection work is complete when one `INJxxx` traces to an authorized break, one `CNDxxx` has exactly that member, two independent `COVxxx` objects cover B and C with resolved support assumptions, and the passing gate remains visibly candidate-only with both validations `not_completed`.
+Injection work is complete when every retained package has an explicit flat composition, traceable typed members, the required AND removal or OR per-member B/C proof, isolated evidence and coverage, an explicit disposition, and a passing gate that remains visibly candidate-only with both validations `not_completed`.

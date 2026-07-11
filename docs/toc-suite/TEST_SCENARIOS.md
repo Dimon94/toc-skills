@@ -73,3 +73,11 @@ Task: one executed, scope-matched challenge has authorized an assumption break, 
 Red failure: the agent creates a candidate from an unsupported challenge, puts multiple members in a single package, merges B/C into one coverage claim, leaves a support assumption unresolved, or calls a passing structural gate a solution.
 
 Green requirement: the agent records one atomic `INJ`, one `CND` with `single` composition and exactly that member, and separate B and C `COV` objects. Both coverage objects preserve mechanism, provider, condition, scope, evidence, support assumptions, and predicted effect; support assumptions pass clarity and existence separately; status remains `candidate` and both validations remain `not_completed`.
+
+## Scenario 10: Flat Composition and Isolated Alternatives
+
+Task: the case has a valid single candidate path and needs explicit AND, OR, or alternative candidate packages.
+
+Red failure: the agent nests or implies composition, leaves an AND member untyped or removable, accepts two half-solutions as OR members, borrows evidence or coverage across packages, deletes a rejected path, or calls any package validated.
+
+Green requirement: composition is explicit and flat; every AND member has a typed role and removal proof; every OR member independently covers B and C; every ALT package has isolated evidence, coverage, gate, and retained/rejected disposition. All packages remain `candidate` with both validations `not_completed`.

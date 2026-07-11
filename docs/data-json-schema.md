@@ -15,7 +15,7 @@ Last Updated: 2026-07-11
 V1.0 accepts two additive families:
 
 - Legacy current-state data has no `schema` identity and keeps the existing `schemaVersion: "1.0"`, `meta`, `rail`, and `snapshots` contract unchanged.
-- Solution-trail data uses `schema: "d-toc.solution-trail"` and `schemaVersion: "1.0"`. It supports the minimal #30 skeleton, the additive defined-cloud four-route challenge, and the #32 single-candidate form. Earlier forms stay blocked and contain no candidate package.
+- Solution-trail data uses `schema: "d-toc.solution-trail"` and `schemaVersion: "1.0"`. It supports the minimal #30 skeleton, the additive defined-cloud four-route challenge, the #32 single-candidate form, and #33 flat AND/OR packages with isolated alternatives. Earlier forms stay valid without the later fields.
 
 Unknown schema identities or versions, missing top-level core, and semantic contradictions fail closed. The viewer shows only an error state and does not render partial case content. Stable validator codes are:
 
@@ -36,6 +36,8 @@ Unknown schema identities or versions, missing top-level core, and semantic cont
 - `E_COVERAGE`
 - `E_OPEN_BLOCKER`
 - `E_PROOF_LANGUAGE`
+- `E_ALTERNATIVE_ISOLATION`
+- `E_DISPOSITION`
 
 ### Minimal Blocked Solution Trail
 
@@ -141,6 +143,86 @@ Contract:
 - A passing gate never changes injection/package status from `candidate`; effect and negative-branch validation remain `not_completed`, and `decision_ready` is not part of this form.
 
 See `docs/examples/single-candidate-trail.json` for the green fixture.
+
+### Flat AND/OR Composition and Isolated Alternatives
+
+The additive composition form keeps the single-candidate fields and allows multiple candidate packages plus one or more `ALT` sets:
+
+```json
+{
+  "trail": {
+    "status": "in_progress",
+    "activeAlternativeRef": "ALT001",
+    "retainedCandidateRef": "CND001"
+  },
+  "candidates": [
+    {
+      "id": "CND001",
+      "status": "candidate",
+      "composition": {
+        "kind": "AND",
+        "memberRefs": ["INJ001", "INJ002"],
+        "memberRoles": [
+          {"memberRef": "INJ001", "type": "break", "assumptionRef": "ASM001", "challengeRef": "CHL001"},
+          {"memberRef": "INJ002", "type": "enabler", "supportsRef": "INJ001"}
+        ],
+        "removalChecks": [
+          {"memberRef": "INJ001", "outcome": "required", "lostCoverageRefs": ["COV001"], "statement": "removal loses named coverage"},
+          {"memberRef": "INJ002", "outcome": "required", "lostCoverageRefs": ["COV002"], "statement": "removal loses named coverage"}
+        ]
+      },
+      "evidenceRefs": ["F003", "F004"],
+      "coverageRefs": ["COV001", "COV002"],
+      "gate": "pass",
+      "alternativeRef": "ALT001",
+      "disposition": {"status": "retained_for_validation", "basis": "scope-matched comparison"}
+    },
+    {
+      "id": "CND002",
+      "status": "candidate",
+      "composition": {
+        "kind": "OR",
+        "memberRefs": ["INJ003", "INJ004"],
+        "memberRoles": [
+          {"memberRef": "INJ003", "type": "break", "assumptionRef": "ASM001", "challengeRef": "CHL001"},
+          {"memberRef": "INJ004", "type": "break", "assumptionRef": "ASM001", "challengeRef": "CHL001"}
+        ]
+      },
+      "evidenceRefs": ["F005", "F006"],
+      "coverageRefs": ["COV003", "COV004", "COV005", "COV006"],
+      "gate": "pass",
+      "alternativeRef": "ALT001",
+      "disposition": {"status": "rejected", "basis": "evidence-backed comparison", "evidenceRefs": ["F006"]}
+    }
+  ],
+  "alternatives": [
+    {
+      "id": "ALT001",
+      "status": "candidate",
+      "packageRefs": ["CND001", "CND002"],
+      "retainedPackageRefs": ["CND001"],
+      "rejectedPackageRefs": ["CND002"],
+      "evidenceIsolation": "pass",
+      "coverageIsolation": "pass",
+      "gateIsolation": "pass"
+    }
+  ]
+}
+```
+
+Contract:
+
+- `composition.kind` is exactly `single`, `AND`, or `OR`. Member refs are flat injection IDs; nested objects, implied composition, or unknown operators fail with `E_CANDIDATE_COMPOSITION`.
+- Every non-single member has exactly one typed role. `break` names the route `ASM` and authorizing `CHL`; `support` and `enabler` name a different supported object inside the same package. Self-reference and cross-package support fail closed.
+- Every AND member has one `outcome: "required"` removal check with a statement and the member-provided coverage lost on removal.
+- Every OR member is the provider for its own B coverage object and its own C coverage object. Coverage split across members does not form a valid OR.
+- Each ALT package independently has `gate: "pass"`, unique coverage refs, and package evidence containing its coverage evidence. Package evidence and coverage refs are disjoint across the ALT set.
+- `retainedPackageRefs` and `rejectedPackageRefs` partition the ALT packages, and `trail.retainedCandidateRef` resolves to a retained package. Candidate dispositions match that partition; rejected packages keep a basis backed by their own evidence.
+- Every considered branch keeps an explicit retained or rejected disposition with a basis kind and its own evidence refs. A `no_scope_matched_evidence` rejection uses an explicit empty list rather than borrowing another branch's evidence.
+- The fixed viewer reads back all package compositions, member roles, removal proof, per-package gate/evidence/next question, coverage, ALT isolation, and dispositions. It does not recompute or infer any of them.
+- Every package and ALT stays `candidate`; effect and negative-branch validation stay `not_completed`. This form does not implement `decision_ready` or any later validation.
+
+See `docs/examples/composed-candidate-trail.json` for the green fixture.
 
 ## Top-Level Structure
 
@@ -512,10 +594,11 @@ The viewer (`viewer/index.html`) must:
 3. Display only an error state when validation fails
 4. Render the blocked trail's blocker and candidate-only boundary without a passing gate
 5. When route-challenge objects exist, read back the defined cloud, all four branches, assumption clarity/existence, and falsify-first challenge evidence without inferring a winner, validity, or candidate package
-6. Render the legacy rail from `data.rail`
-7. Render the legacy active snapshot from `data.snapshots[viewingStageId]`
-8. Convert relative coordinates to pixels: `left: ${x * canvasWidth}px; top: ${y * canvasHeight}px`
-9. Preserve legacy rail clicks, details panel, status badges, and CLR annotations
+6. When candidate packages exist, read back every explicit single/AND/OR composition, typed member role, AND removal check, OR per-member B/C coverage, ALT isolation, and disposition without inferring semantic truth
+7. Render the legacy rail from `data.rail`
+8. Render the legacy active snapshot from `data.snapshots[viewingStageId]`
+9. Convert relative coordinates to pixels: `left: ${x * canvasWidth}px; top: ${y * canvasHeight}px`
+10. Preserve legacy rail clicks, details panel, status badges, and CLR annotations
 
 ---
 
