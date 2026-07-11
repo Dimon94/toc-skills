@@ -1,0 +1,181 @@
+{
+  "schema": "d-toc.solution-trail",
+  "schemaVersion": "1.0",
+  "meta": {
+    "caseId": "release-policy-conflict-2026-07",
+    "title": "发布策略冲突的四路线挑战",
+    "updatedAt": "2026-07-11",
+    "language": "zh-CN"
+  },
+  "trail": {
+    "status": "blocked",
+    "blocker": {
+      "id": "BLK002",
+      "summary": "已记录可建立 break 的 challenge；本 trail 尚未创建 candidate package。",
+      "nextQuestion": "后续票据是否要消费这条已授权 break？"
+    },
+    "candidateBoundary": {
+      "status": "candidate",
+      "gate": "blocked",
+      "effectValidation": "not_completed",
+      "negativeBranchValidation": "not_completed"
+    },
+    "activeCloudRef": "CLD001",
+    "activeBranchRefs": ["BRN001", "BRN002", "BRN003", "BRN004"],
+    "selectedBranchRefs": ["BRN001"]
+  },
+  "cloud": {
+    "id": "CLD001",
+    "caseId": "release-policy-conflict-2026-07",
+    "status": "defined",
+    "scope": "每周发布窗口",
+    "viewPointer": "DGM001",
+    "entities": {
+      "A": "持续交付可靠改进",
+      "B": "保持发布质量",
+      "C": "快速获得真实反馈",
+      "D": "所有变更都经过完整发布前评审",
+      "DPrime": "变更先上线再补完整评审"
+    },
+    "checks": {
+      "entityRoles": "pass",
+      "necessityReadback": "pass",
+      "mutualExclusion": "pass",
+      "crossPressure": "pass"
+    },
+    "branchRefs": ["BRN001", "BRN002", "BRN003", "BRN004"]
+  },
+  "branches": [
+    {
+      "id": "BRN001",
+      "caseId": "release-policy-conflict-2026-07",
+      "cloudRef": "CLD001",
+      "route": "Change++",
+      "target": "cross_pressure:D->C",
+      "status": "selected",
+      "scope": "每周发布窗口",
+      "assumptionRefs": ["ASM001"],
+      "challengeRefs": ["CHL001"],
+      "evidenceRefs": ["F001", "F002"],
+      "parallelWith": [],
+      "evidenceIsolation": "pass",
+      "selectionBasis": {
+        "kind": "strongest_scope_matched_challenge",
+        "evidenceRefs": ["F002"]
+      }
+    },
+    {
+      "id": "BRN002",
+      "caseId": "release-policy-conflict-2026-07",
+      "cloudRef": "CLD001",
+      "route": "No Change++",
+      "target": "cross_pressure:D_prime->B",
+      "status": "available",
+      "scope": "每周发布窗口",
+      "assumptionRefs": [],
+      "challengeRefs": [],
+      "evidenceRefs": [],
+      "parallelWith": [],
+      "evidenceIsolation": "pass"
+    },
+    {
+      "id": "BRN003",
+      "caseId": "release-policy-conflict-2026-07",
+      "cloudRef": "CLD001",
+      "route": "When+When Not",
+      "target": "mutual_exclusion:condition",
+      "status": "available",
+      "scope": "每周发布窗口",
+      "assumptionRefs": [],
+      "challengeRefs": [],
+      "evidenceRefs": [],
+      "parallelWith": [],
+      "evidenceIsolation": "pass"
+    },
+    {
+      "id": "BRN004",
+      "caseId": "release-policy-conflict-2026-07",
+      "cloudRef": "CLD001",
+      "route": "Another Change",
+      "target": "joint_needs:no_action_exists",
+      "status": "available",
+      "scope": "每周发布窗口",
+      "assumptionRefs": [],
+      "challengeRefs": [],
+      "evidenceRefs": [],
+      "parallelWith": [],
+      "evidenceIsolation": "pass"
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "ASM001",
+      "caseId": "release-policy-conflict-2026-07",
+      "branchRef": "BRN001",
+      "target": "cross_pressure:D->C",
+      "claim": "在每周发布窗口内，保留完整发布前评审必然使快速反馈需求无法被满足。",
+      "test": "寻找保留完整评审且仍在同周取得真实反馈的发布。",
+      "scope": "每周发布窗口",
+      "sourceRefs": ["F001"],
+      "clarity": {
+        "status": "pass",
+        "evidenceRefs": ["F001"],
+        "readback": "只要保留完整发布前评审，就无法在同一周获得真实反馈。"
+      },
+      "existence": {
+        "status": "pass",
+        "evidenceRefs": ["F001"],
+        "observation": "近四次发布均采用完整发布前评审。"
+      },
+      "challengeRefs": ["CHL001"]
+    }
+  ],
+  "challenges": [
+    {
+      "id": "CHL001",
+      "caseId": "release-policy-conflict-2026-07",
+      "branchRef": "BRN001",
+      "assumptionRef": "ASM001",
+      "scope": "每周发布窗口",
+      "status": "executed",
+      "mode": "falsify_first",
+      "refutingQuestion": "是否存在保留完整评审、同时在同一周取得真实反馈的发布？",
+      "evidenceRefs": ["F002"],
+      "outcome": "scope_limited",
+      "exception": {
+        "summary": "小流量灰度发布在完整评审后仍于同周取得真实反馈。",
+        "scope": "低风险变更的小流量灰度"
+      },
+      "transferability": {
+        "status": "bounded",
+        "boundary": "只适用于可回滚且低风险的变更。"
+      },
+      "establishableBreak": {
+        "authorized": true,
+        "statement": "完整评审不必然阻断同周反馈；低风险灰度是已观察到的例外。"
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "F001",
+      "caseId": "release-policy-conflict-2026-07",
+      "branchRef": "BRN001",
+      "scope": "每周发布窗口",
+      "kind": "source_statement",
+      "summary": "近四次发布均采用完整发布前评审。",
+      "assumptionRefs": ["ASM001"],
+      "challengeRefs": []
+    },
+    {
+      "id": "F002",
+      "caseId": "release-policy-conflict-2026-07",
+      "branchRef": "BRN001",
+      "scope": "每周发布窗口",
+      "kind": "counterexample",
+      "summary": "两次低风险灰度在完整评审后仍于同周获得真实反馈。",
+      "assumptionRefs": [],
+      "challengeRefs": ["CHL001"]
+    }
+  ]
+}

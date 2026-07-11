@@ -8,6 +8,14 @@ export const ERROR_CODES = Object.freeze({
   UNKNOWN_VERSION: "E_SCHEMA_VERSION",
   MISSING_CORE: "E_MISSING_CORE",
   SEMANTIC_CONTRADICTION: "E_SEMANTIC_CONTRADICTION",
+  ROUTE_MATRIX: "E_ROUTE_MATRIX",
+  CLOUD_NOT_DEFINED: "E_CLOUD_NOT_DEFINED",
+  REFERENCE_INTEGRITY: "E_REFERENCE_INTEGRITY",
+  SCOPE_ISOLATION: "E_SCOPE_ISOLATION",
+  BRANCH_EVIDENCE_ISOLATION: "E_BRANCH_EVIDENCE_ISOLATION",
+  ASSUMPTION_GATE: "E_ASSUMPTION_GATE",
+  CHALLENGE_AUTHORIZATION: "E_CHALLENGE_AUTHORIZATION",
+  ROUTE_SELECTION: "E_ROUTE_SELECTION",
   INVALID_JSON: "E_INVALID_JSON",
   IO: "E_IO",
   USAGE: "E_USAGE",
@@ -15,6 +23,12 @@ export const ERROR_CODES = Object.freeze({
 
 const SOLUTION_SCHEMA = "d-toc.solution-trail";
 const VERSION = "1.0";
+const ROUTE_TARGETS = Object.freeze({
+  "Change++": "cross_pressure:D->C",
+  "No Change++": "cross_pressure:D_prime->B",
+  "When+When Not": "mutual_exclusion:condition",
+  "Another Change": "joint_needs:no_action_exists",
+});
 
 function isObject(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -46,6 +60,551 @@ function requireText(errors, value, path) {
     return false;
   }
   return true;
+}
+
+function sameMembers(left, right) {
+  if (!Array.isArray(left) || !Array.isArray(right)) return false;
+  return left.length === right.length && new Set(left).size === left.length
+    && left.every((item) => right.includes(item));
+}
+
+function indexById(errors, items, path) {
+  const index = new Map();
+  for (const item of items) {
+    if (!isObject(item) || !hasText(item.id) || index.has(item.id)) {
+      errors.push(
+        error(
+          ERROR_CODES.REFERENCE_INTEGRITY,
+          path,
+          `${path} entries must have unique non-empty IDs`,
+        ),
+      );
+      continue;
+    }
+    index.set(item.id, item);
+  }
+  return index;
+}
+
+function validateRouteChallenge(data) {
+  const missing = [];
+  if (!isObject(data.cloud)) {
+    missing.push(error(ERROR_CODES.MISSING_CORE, "cloud", "cloud must be an object"));
+  }
+  for (const field of ["branches", "assumptions", "challenges", "evidence"]) {
+    if (!Array.isArray(data[field])) {
+      missing.push(
+        error(ERROR_CODES.MISSING_CORE, field, `${field} must be an array`),
+      );
+    }
+  }
+  for (const field of ["activeBranchRefs", "selectedBranchRefs"]) {
+    if (!Array.isArray(data.trail[field])) {
+      missing.push(
+        error(ERROR_CODES.MISSING_CORE, `trail.${field}`, `trail.${field} must be an array`),
+      );
+    }
+  }
+  if (!hasText(data.trail.activeCloudRef)) {
+    missing.push(
+      error(
+        ERROR_CODES.MISSING_CORE,
+        "trail.activeCloudRef",
+        "trail.activeCloudRef must be a non-empty string",
+      ),
+    );
+  }
+  if (missing.length > 0) return failure(missing);
+
+  const routeErrors = [];
+  const actualRoutes = new Map(
+    data.branches.map((branch) => [branch?.route, branch?.target]),
+  );
+  for (const [route, target] of Object.entries(ROUTE_TARGETS)) {
+    if (actualRoutes.get(route) !== target) {
+      routeErrors.push(
+        error(
+          ERROR_CODES.ROUTE_MATRIX,
+          "branches",
+          `${route} must attack ${target}`,
+        ),
+      );
+    }
+  }
+  if (
+    data.branches.length !== Object.keys(ROUTE_TARGETS).length
+    || actualRoutes.size !== Object.keys(ROUTE_TARGETS).length
+  ) {
+    routeErrors.push(
+      error(
+        ERROR_CODES.ROUTE_MATRIX,
+        "branches",
+        "A route challenge must expose exactly four unique branches",
+      ),
+    );
+  }
+  if (routeErrors.length > 0) return failure(routeErrors);
+
+  const errors = [];
+  const cloud = data.cloud;
+  const definedChecks = [
+    "entityRoles",
+    "necessityReadback",
+    "mutualExclusion",
+    "crossPressure",
+  ];
+  const cloudEntityKeys = ["A", "B", "C", "D", "DPrime"];
+  if (
+    cloud.status !== "defined"
+    || !hasText(cloud.scope)
+    || !isObject(cloud.entities)
+    || cloudEntityKeys.some((field) => !hasText(cloud.entities[field]))
+    || !isObject(cloud.checks)
+    || definedChecks.some((field) => cloud.checks[field] !== "pass")
+  ) {
+    errors.push(
+      error(
+        ERROR_CODES.CLOUD_NOT_DEFINED,
+        "cloud",
+        "Route work requires a defined semantic cloud with every definition check passing",
+      ),
+    );
+  }
+
+  const branches = indexById(errors, data.branches, "branches");
+  const assumptions = indexById(errors, data.assumptions, "assumptions");
+  const challenges = indexById(errors, data.challenges, "challenges");
+  const evidence = indexById(errors, data.evidence, "evidence");
+  const caseId = data.meta.caseId;
+  const scope = cloud.scope;
+
+  if (data.trail.activeCloudRef !== cloud.id) {
+    errors.push(
+      error(
+        ERROR_CODES.REFERENCE_INTEGRITY,
+        "trail.activeCloudRef",
+        "trail.activeCloudRef must resolve to cloud.id",
+      ),
+    );
+  }
+  if (!sameMembers(data.trail.activeBranchRefs, [...branches.keys()])) {
+    errors.push(
+      error(
+        ERROR_CODES.REFERENCE_INTEGRITY,
+        "trail.activeBranchRefs",
+        "trail.activeBranchRefs must name every route branch exactly once",
+      ),
+    );
+  }
+  if (!sameMembers(cloud.branchRefs, [...branches.keys()])) {
+    errors.push(
+      error(
+        ERROR_CODES.REFERENCE_INTEGRITY,
+        "cloud.branchRefs",
+        "cloud.branchRefs must match the four branches",
+      ),
+    );
+  }
+
+  for (const [path, objects] of [
+    ["cloud", [cloud]],
+    ["branches", data.branches],
+    ["assumptions", data.assumptions],
+    ["challenges", data.challenges],
+    ["evidence", data.evidence],
+  ]) {
+    for (const object of objects) {
+      if (object.caseId !== caseId) {
+        errors.push(
+          error(
+            ERROR_CODES.REFERENCE_INTEGRITY,
+            `${path}.${object.id ?? "?"}.caseId`,
+            "Route objects cannot reference another case",
+          ),
+        );
+      }
+      if (path !== "cloud" && object.scope !== scope) {
+        errors.push(
+          error(
+            ERROR_CODES.SCOPE_ISOLATION,
+            `${path}.${object.id ?? "?"}.scope`,
+            "Route objects must stay inside the active cloud scope",
+          ),
+        );
+      }
+    }
+  }
+
+  for (const branch of data.branches) {
+    if (
+      !["available", "selected"].includes(branch.status)
+      || !Array.isArray(branch.parallelWith)
+    ) {
+      errors.push(
+        error(
+          ERROR_CODES.ROUTE_SELECTION,
+          `branches.${branch.id}`,
+          "Branches require a closed status and explicit parallel references",
+        ),
+      );
+    }
+    if (branch.cloudRef !== cloud.id) {
+      errors.push(
+        error(
+          ERROR_CODES.REFERENCE_INTEGRITY,
+          `branches.${branch.id}.cloudRef`,
+          "branch.cloudRef must point back to the active cloud",
+        ),
+      );
+    }
+    if (branch.evidenceIsolation !== "pass") {
+      errors.push(
+        error(
+          ERROR_CODES.BRANCH_EVIDENCE_ISOLATION,
+          `branches.${branch.id}.evidenceIsolation`,
+          "Every branch must explicitly pass evidence isolation",
+        ),
+      );
+    }
+    for (const [field, index, backref] of [
+      ["assumptionRefs", assumptions, "branchRef"],
+      ["challengeRefs", challenges, "branchRef"],
+      ["evidenceRefs", evidence, "branchRef"],
+    ]) {
+      if (!Array.isArray(branch[field])) {
+        errors.push(
+          error(
+            ERROR_CODES.REFERENCE_INTEGRITY,
+            `branches.${branch.id}.${field}`,
+            `${field} must be an array`,
+          ),
+        );
+        continue;
+      }
+      for (const ref of branch[field]) {
+        const target = index.get(ref);
+        if (!target) {
+          errors.push(
+            error(
+              ERROR_CODES.REFERENCE_INTEGRITY,
+              `branches.${branch.id}.${field}`,
+              `Dangling reference: ${ref}`,
+            ),
+          );
+        } else if (target[backref] !== branch.id) {
+          errors.push(
+            error(
+              field === "evidenceRefs"
+                ? ERROR_CODES.BRANCH_EVIDENCE_ISOLATION
+                : ERROR_CODES.REFERENCE_INTEGRITY,
+              `branches.${branch.id}.${field}`,
+              `${ref} points back to another branch`,
+            ),
+          );
+        }
+      }
+    }
+  }
+
+  for (const assumption of data.assumptions) {
+    if (
+      !hasText(assumption.claim)
+      || !hasText(assumption.test)
+      || !isObject(assumption.clarity)
+      || !hasText(assumption.clarity.readback)
+      || !Array.isArray(assumption.clarity.evidenceRefs)
+      || assumption.clarity.evidenceRefs.length === 0
+      || !isObject(assumption.existence)
+      || !hasText(assumption.existence.observation)
+      || !Array.isArray(assumption.existence.evidenceRefs)
+      || assumption.existence.evidenceRefs.length === 0
+    ) {
+      errors.push(
+        error(
+          ERROR_CODES.ASSUMPTION_GATE,
+          `assumptions.${assumption.id}`,
+          "Route assumptions require a falsifiable claim and separate clarity/existence evidence",
+        ),
+      );
+    }
+    const branch = branches.get(assumption.branchRef);
+    if (!branch || !branch.assumptionRefs.includes(assumption.id)) {
+      errors.push(
+        error(
+          ERROR_CODES.REFERENCE_INTEGRITY,
+          `assumptions.${assumption.id}.branchRef`,
+          "Assumption owner/back-reference pair is incomplete",
+        ),
+      );
+    } else if (assumption.target !== branch.target) {
+      errors.push(
+        error(
+          ERROR_CODES.ROUTE_MATRIX,
+          `assumptions.${assumption.id}.target`,
+          "Assumption target must match its route attack target",
+        ),
+      );
+    }
+
+    const evidenceRefs = [
+      ...(Array.isArray(assumption.sourceRefs) ? assumption.sourceRefs : []),
+      ...(Array.isArray(assumption.clarity?.evidenceRefs)
+        ? assumption.clarity.evidenceRefs
+        : []),
+      ...(Array.isArray(assumption.existence?.evidenceRefs)
+        ? assumption.existence.evidenceRefs
+        : []),
+    ];
+    for (const ref of new Set(evidenceRefs)) {
+      const item = evidence.get(ref);
+      if (!item || !item.assumptionRefs?.includes(assumption.id)) {
+        errors.push(
+          error(
+            ERROR_CODES.REFERENCE_INTEGRITY,
+            `assumptions.${assumption.id}`,
+            `Evidence back-reference is missing for ${ref}`,
+          ),
+        );
+      } else if (item.branchRef !== assumption.branchRef) {
+        errors.push(
+          error(
+            ERROR_CODES.BRANCH_EVIDENCE_ISOLATION,
+            `assumptions.${assumption.id}`,
+            `Evidence ${ref} belongs to another branch`,
+          ),
+        );
+      }
+    }
+    for (const ref of assumption.challengeRefs ?? []) {
+      const challenge = challenges.get(ref);
+      if (!challenge || challenge.assumptionRef !== assumption.id) {
+        errors.push(
+          error(
+            ERROR_CODES.REFERENCE_INTEGRITY,
+            `assumptions.${assumption.id}.challengeRefs`,
+            `Challenge back-reference is missing for ${ref}`,
+          ),
+        );
+      }
+    }
+  }
+
+  const authorizedOutcomes = new Set(["invalidated", "scope_limited"]);
+  const allowedOutcomes = new Set([
+    ...authorizedOutcomes,
+    "unsupported",
+    "inconclusive",
+  ]);
+  for (const challenge of data.challenges) {
+    const branch = branches.get(challenge.branchRef);
+    const assumption = assumptions.get(challenge.assumptionRef);
+    if (!branch || !branch.challengeRefs.includes(challenge.id)) {
+      errors.push(
+        error(
+          ERROR_CODES.REFERENCE_INTEGRITY,
+          `challenges.${challenge.id}.branchRef`,
+          "Challenge owner/back-reference pair is incomplete",
+        ),
+      );
+    }
+    if (!assumption || !assumption.challengeRefs.includes(challenge.id)) {
+      errors.push(
+        error(
+          ERROR_CODES.REFERENCE_INTEGRITY,
+          `challenges.${challenge.id}.assumptionRef`,
+          "Challenge assumption/back-reference pair is incomplete",
+        ),
+      );
+    }
+    if (
+      challenge.status !== "executed"
+      || challenge.mode !== "falsify_first"
+      || !hasText(challenge.refutingQuestion)
+      || !Array.isArray(challenge.evidenceRefs)
+      || challenge.evidenceRefs.length === 0
+      || !allowedOutcomes.has(challenge.outcome)
+      || !isObject(challenge.exception)
+      || !hasText(challenge.exception.summary)
+      || !hasText(challenge.exception.scope)
+      || !isObject(challenge.transferability)
+      || !hasText(challenge.transferability.status)
+      || !hasText(challenge.transferability.boundary)
+      || !isObject(challenge.establishableBreak)
+      || typeof challenge.establishableBreak.authorized !== "boolean"
+      || !hasText(challenge.establishableBreak.statement)
+    ) {
+      errors.push(
+        error(
+          ERROR_CODES.CHALLENGE_AUTHORIZATION,
+          `challenges.${challenge.id}`,
+          "Executed challenges must preserve the falsify-first audit fields",
+        ),
+      );
+    }
+    const authorized = challenge.establishableBreak?.authorized === true;
+    if (authorized && !authorizedOutcomes.has(challenge.outcome)) {
+      errors.push(
+        error(
+          ERROR_CODES.CHALLENGE_AUTHORIZATION,
+          `challenges.${challenge.id}.establishableBreak`,
+          "Unsupported or inconclusive challenges cannot authorize a break",
+        ),
+      );
+    }
+    if (
+      assumption?.clarity?.status !== "pass"
+      || assumption?.existence?.status !== "pass"
+    ) {
+      errors.push(
+        error(
+          ERROR_CODES.ASSUMPTION_GATE,
+          `assumptions.${assumption?.id ?? "?"}`,
+          "Clarity and existence must pass separately before a challenge can authorize a break",
+        ),
+      );
+    }
+    for (const ref of challenge.evidenceRefs ?? []) {
+      const item = evidence.get(ref);
+      if (!item || !item.challengeRefs?.includes(challenge.id)) {
+        errors.push(
+          error(
+            ERROR_CODES.REFERENCE_INTEGRITY,
+            `challenges.${challenge.id}.evidenceRefs`,
+            `Evidence back-reference is missing for ${ref}`,
+          ),
+        );
+      } else if (item.branchRef !== challenge.branchRef) {
+        errors.push(
+          error(
+            ERROR_CODES.BRANCH_EVIDENCE_ISOLATION,
+            `challenges.${challenge.id}.evidenceRefs`,
+            `Evidence ${ref} belongs to another branch`,
+          ),
+        );
+      }
+    }
+  }
+
+  for (const item of data.evidence) {
+    if (
+      !hasText(item.kind)
+      || !hasText(item.summary)
+      || !Array.isArray(item.assumptionRefs)
+      || !Array.isArray(item.challengeRefs)
+    ) {
+      errors.push(
+        error(
+          ERROR_CODES.BRANCH_EVIDENCE_ISOLATION,
+          `evidence.${item.id}`,
+          "Branch evidence requires kind, summary, and explicit back-reference arrays",
+        ),
+      );
+    }
+    const branch = branches.get(item.branchRef);
+    if (!branch || !branch.evidenceRefs.includes(item.id)) {
+      errors.push(
+        error(
+          ERROR_CODES.BRANCH_EVIDENCE_ISOLATION,
+          `evidence.${item.id}.branchRef`,
+          "Evidence must have one matching branch owner/back-reference",
+        ),
+      );
+    }
+    for (const ref of item.assumptionRefs ?? []) {
+      const assumption = assumptions.get(ref);
+      const assumptionEvidence = [
+        ...(assumption?.sourceRefs ?? []),
+        ...(assumption?.clarity?.evidenceRefs ?? []),
+        ...(assumption?.existence?.evidenceRefs ?? []),
+      ];
+      if (!assumption || !assumptionEvidence.includes(item.id)) {
+        errors.push(
+          error(
+            ERROR_CODES.REFERENCE_INTEGRITY,
+            `evidence.${item.id}.assumptionRefs`,
+            `Assumption back-reference is missing for ${ref}`,
+          ),
+        );
+      }
+    }
+    for (const ref of item.challengeRefs ?? []) {
+      const challenge = challenges.get(ref);
+      if (!challenge || !challenge.evidenceRefs.includes(item.id)) {
+        errors.push(
+          error(
+            ERROR_CODES.REFERENCE_INTEGRITY,
+            `evidence.${item.id}.challengeRefs`,
+            `Challenge back-reference is missing for ${ref}`,
+          ),
+        );
+      }
+    }
+  }
+
+  const selected = data.branches.filter((branch) => branch.status === "selected");
+  function citesChallengeEvidence(branch) {
+    const challengeEvidenceRefs = new Set(
+      branch.challengeRefs.flatMap(
+        (ref) => challenges.get(ref)?.evidenceRefs ?? [],
+      ),
+    );
+    return branch.selectionBasis.evidenceRefs.every(
+      (ref) => challengeEvidenceRefs.has(ref),
+    );
+  }
+  if (
+    selected.length < 1
+    || selected.length > 2
+    || !sameMembers(data.trail.selectedBranchRefs, selected.map((branch) => branch.id))
+  ) {
+    errors.push(
+      error(
+        ERROR_CODES.ROUTE_SELECTION,
+        "trail.selectedBranchRefs",
+        "Evidence may select one branch or retain at most two bounded parallel branches",
+      ),
+    );
+  } else if (selected.length === 1) {
+    const [branch] = selected;
+    if (
+      branch.selectionBasis?.kind !== "strongest_scope_matched_challenge"
+      || !Array.isArray(branch.selectionBasis.evidenceRefs)
+      || branch.selectionBasis.evidenceRefs.length === 0
+      || branch.selectionBasis.evidenceRefs.some((ref) => !branch.evidenceRefs.includes(ref))
+      || !citesChallengeEvidence(branch)
+      || branch.parallelWith.length !== 0
+    ) {
+      errors.push(
+        error(
+          ERROR_CODES.ROUTE_SELECTION,
+          `branches.${branch.id}.selectionBasis`,
+          "A selected branch must cite its strongest scope-matched challenge evidence",
+        ),
+      );
+    }
+  } else {
+    for (const branch of selected) {
+      const other = selected.find((candidate) => candidate.id !== branch.id);
+      if (
+        branch.selectionBasis?.kind !== "evidence_equivalent"
+        || !Array.isArray(branch.selectionBasis.evidenceRefs)
+        || branch.selectionBasis.evidenceRefs.length === 0
+        || branch.selectionBasis.evidenceRefs.some((ref) => !branch.evidenceRefs.includes(ref))
+        || !citesChallengeEvidence(branch)
+        || !sameMembers(branch.parallelWith, [other.id])
+      ) {
+        errors.push(
+          error(
+            ERROR_CODES.ROUTE_SELECTION,
+            `branches.${branch.id}`,
+            "Parallel selections must be reciprocal, evidence-equivalent, and evidence-isolated",
+          ),
+        );
+      }
+    }
+  }
+
+  return errors.length > 0 ? failure(errors) : null;
 }
 
 function validateLegacyCurrentState(data) {
@@ -150,6 +709,18 @@ function validateBlockedSolutionTrail(data) {
   }
 
   if (contradictions.length > 0) return failure(contradictions);
+
+  const hasRouteChallenge = [
+    "cloud",
+    "branches",
+    "assumptions",
+    "challenges",
+    "evidence",
+  ].some((field) => field in data);
+  if (hasRouteChallenge) {
+    const routeFailure = validateRouteChallenge(data);
+    if (routeFailure) return routeFailure;
+  }
 
   return {
     ok: true,

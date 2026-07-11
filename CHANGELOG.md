@@ -11,6 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Global `~/.d-toc/` project libraries with one active case, stable case truth, and openable archived views.
 - A schema-versioned `data.json` contract and fixed global viewer with six visualization templates and a seven-stage rail.
 - An additive `d-toc.solution-trail/1.0` blocked-trail fixture, fail-closed validator/CLI, and fixed-viewer schema dispatch backed by a pinned real-browser check.
+- A single-source four-route conflict matrix with defined-cloud branch selection, falsify-first assumption challenges, semantic isolation checks, and fixed-viewer read-back.
 - Twelve-stage current-reality routing, project-entry recovery, evidence-first guided questions, and the effect-cause-effect hypothesis ladder.
 - Candidate injection, assumption, reservation, and constraint skills connected through one TOC case loop.
 - A three-level problem-definition gate covering the goal gap, unmet needs, conflicting actions, cloud construction orders, and cloud validation.

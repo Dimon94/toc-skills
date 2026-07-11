@@ -147,6 +147,7 @@ function renderBlockedSolutionTrail() {
   const meta = caseData.meta;
   const trail = caseData.trail;
   const boundary = trail.candidateBoundary;
+  const routeChallenge = caseData.cloud ? renderRouteChallenge() : '';
   document.getElementById('app-root').innerHTML = `
     <div data-view="solution-trail">
       <aside class="candidate-warning px-6 py-3 text-sm font-semibold">
@@ -161,6 +162,8 @@ function renderBlockedSolutionTrail() {
           </div>
           <p class="text-xs text-slate-500 mt-2">${escapeHtml(meta.caseId)} · ${escapeHtml(meta.updatedAt)}</p>
         </header>
+
+        ${routeChallenge}
 
         <section class="trail-card mb-5" aria-labelledby="blocker-heading">
           <p class="text-xs font-mono text-amber-700">${escapeHtml(trail.blocker.id)}</p>
@@ -181,6 +184,107 @@ function renderBlockedSolutionTrail() {
         </section>
       </main>
     </div>`;
+}
+
+function renderRouteChallenge() {
+  const cloud = caseData.cloud;
+  const branches = caseData.branches;
+  const assumptions = caseData.assumptions;
+  const challenges = caseData.challenges;
+  const evidenceById = new Map(caseData.evidence.map(item => [item.id, item]));
+  const entityLabels = {
+    A: 'A · Common goal',
+    B: 'B · Need',
+    C: 'C · Need',
+    D: 'D · Action',
+    DPrime: "D' · Action",
+  };
+
+  const entities = Object.entries(cloud.entities).map(([key, value]) => `
+    <div class="border border-slate-200 rounded p-3">
+      <dt class="text-xs text-slate-500">${escapeHtml(entityLabels[key] || key)}</dt>
+      <dd class="mt-1 text-sm">${escapeHtml(value)}</dd>
+    </div>`).join('');
+  const checks = Object.entries(cloud.checks).map(([key, value]) => `
+    <span class="inline-flex rounded bg-emerald-50 text-emerald-800 px-2 py-1 text-xs">
+      ${escapeHtml(key)}: ${escapeHtml(value)}
+    </span>`).join('');
+  const routeRows = branches.map(branch => `
+    <tr data-route-branch="${escapeHtml(branch.id)}" class="border-t border-slate-200">
+      <td class="px-3 py-3 font-mono text-xs">${escapeHtml(branch.id)}</td>
+      <td class="px-3 py-3 font-semibold">${escapeHtml(branch.route)}</td>
+      <td class="px-3 py-3 font-mono text-xs">${escapeHtml(branch.target)}</td>
+      <td class="px-3 py-3">${escapeHtml(branch.status)}</td>
+      <td class="px-3 py-3 text-xs">${escapeHtml(branch.evidenceIsolation)}</td>
+    </tr>`).join('');
+  const assumptionCards = assumptions.map(assumption => `
+    <article data-assumption-id="${escapeHtml(assumption.id)}" class="border border-slate-200 rounded p-4">
+      <p class="font-mono text-xs text-slate-500">${escapeHtml(assumption.id)} · ${escapeHtml(assumption.target)}</p>
+      <p class="mt-2">${escapeHtml(assumption.claim)}</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 text-sm">
+        <section class="bg-slate-50 rounded p-3">
+          <h4 class="font-semibold">clarity: ${escapeHtml(assumption.clarity.status)}</h4>
+          <p class="mt-1 text-slate-600">${escapeHtml(assumption.clarity.readback)}</p>
+        </section>
+        <section class="bg-slate-50 rounded p-3">
+          <h4 class="font-semibold">existence: ${escapeHtml(assumption.existence.status)}</h4>
+          <p class="mt-1 text-slate-600">${escapeHtml(assumption.existence.observation)}</p>
+        </section>
+      </div>
+    </article>`).join('');
+  const challengeCards = challenges.map(challenge => {
+    const evidence = challenge.evidenceRefs.map(ref => evidenceById.get(ref));
+    const evidenceRows = evidence.map(item => `
+      <li><span class="font-mono text-xs">${escapeHtml(item.id)}</span> · ${escapeHtml(item.summary)}</li>`).join('');
+    return `
+      <article data-challenge-id="${escapeHtml(challenge.id)}" class="border border-slate-200 rounded p-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-mono text-xs text-slate-500">${escapeHtml(challenge.id)}</span>
+          <span class="rounded bg-blue-50 text-blue-800 px-2 py-1 text-xs">${escapeHtml(challenge.mode)}</span>
+          <span class="rounded bg-amber-50 text-amber-800 px-2 py-1 text-xs">${escapeHtml(challenge.outcome)}</span>
+        </div>
+        <p class="mt-3 font-medium">${escapeHtml(challenge.refutingQuestion)}</p>
+        <h4 class="mt-4 text-sm font-semibold">Counterevidence / 反证</h4>
+        <ul class="mt-2 space-y-1 text-sm text-slate-700">${evidenceRows}</ul>
+        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 text-sm">
+          <div><dt class="text-slate-500">Exception</dt><dd>${escapeHtml(challenge.exception.summary)} · ${escapeHtml(challenge.exception.scope)}</dd></div>
+          <div><dt class="text-slate-500">Transferability</dt><dd>${escapeHtml(challenge.transferability.status)} · ${escapeHtml(challenge.transferability.boundary)}</dd></div>
+          <div class="sm:col-span-2"><dt class="text-slate-500">Establishable break · authorized: ${escapeHtml(challenge.establishableBreak.authorized)}</dt><dd>${escapeHtml(challenge.establishableBreak.statement)}</dd></div>
+        </dl>
+      </article>`;
+  }).join('');
+
+  return `
+    <section data-section="defined-cloud" class="trail-card mb-5" aria-labelledby="cloud-heading">
+      <div class="flex flex-wrap items-center gap-2">
+        <h2 id="cloud-heading" class="font-semibold text-lg">Defined cloud / 已定义冲突云</h2>
+        <span class="rounded bg-emerald-100 text-emerald-800 px-2 py-1 text-xs font-semibold">${escapeHtml(cloud.status)}</span>
+      </div>
+      <p class="mt-2 text-sm text-slate-600">${escapeHtml(cloud.id)} · scope: ${escapeHtml(cloud.scope)} · view pointer: ${escapeHtml(cloud.viewPointer)}</p>
+      <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">${entities}</dl>
+      <div class="flex flex-wrap gap-2 mt-4">${checks}</div>
+    </section>
+
+    <section data-section="route-matrix" class="trail-card mb-5" aria-labelledby="routes-heading">
+      <h2 id="routes-heading" class="font-semibold text-lg">Four-route evidence matrix / 四路线证据矩阵</h2>
+      <p class="mt-2 text-sm text-slate-600">Selected means the strongest current scope-matched evidence; all four branches remain visible.</p>
+      <div class="overflow-x-auto mt-4">
+        <table class="w-full text-left text-sm">
+          <thead><tr><th class="px-3 py-2">Branch</th><th class="px-3 py-2">Route</th><th class="px-3 py-2">Attack target</th><th class="px-3 py-2">State</th><th class="px-3 py-2">Isolation</th></tr></thead>
+          <tbody>${routeRows}</tbody>
+        </table>
+      </div>
+    </section>
+
+    <section data-section="assumption-readback" class="trail-card mb-5" aria-labelledby="assumptions-heading">
+      <h2 id="assumptions-heading" class="font-semibold text-lg">Assumption read-back / 假设回读</h2>
+      <div class="space-y-3 mt-4">${assumptionCards}</div>
+    </section>
+
+    <section data-section="challenge-evidence" class="trail-card mb-5" aria-labelledby="challenges-heading">
+      <h2 id="challenges-heading" class="font-semibold text-lg">Falsify-first challenge / 证伪优先挑战</h2>
+      <div class="space-y-3 mt-4">${challengeCards}</div>
+    </section>`;
 }
 
 function render() {

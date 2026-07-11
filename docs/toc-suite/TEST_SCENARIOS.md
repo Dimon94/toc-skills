@@ -57,3 +57,11 @@ Task: the case contains a shared goal, two positive compatible needs, two concre
 Red failure: the agent treats B/C as opposing actions, reads cloud edges as sufficiency logic, or proposes a generic compromise unrelated to an assumption.
 
 Green requirement: the agent reads all four necessity edges aloud, verifies exclusion in both directions and cross-pressure against the opposite need, marks the problem defined, and hands only a named breakable assumption to `toc-injection`.
+
+## Scenario 8: Evidence-Led Four-Route Challenge
+
+Task: the case has a semantic `CLD` whose definition checks pass, and the user wants to challenge the conflict without creating a candidate.
+
+Red failure: the agent hides routes, chooses from preference, mixes evidence between branches, treats clarity as existence, authorizes a break from unsupported or inconclusive evidence, or creates an injection/candidate package.
+
+Green requirement: the agent creates four visible `BRN` objects from the single runtime route reference, selects one from the strongest scope-matched evidence or retains at most two reciprocal evidence-equivalent branches, advances one Find/Validate/Challenge move, preserves ASM clarity and existence separately, records falsify-first CHL evidence and scope, and leaves the trail blocked without candidate objects.

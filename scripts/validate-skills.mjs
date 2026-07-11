@@ -158,6 +158,33 @@ const requiredSkillPhrases = {
   "toc-constraint": ["constraint", "system goal"],
   "toc-assumption": ["assumption", "edge", "D-D'", "mutual-exclusion"],
 };
+requiredSkillPhrases["toc-assumption"].push(
+  "FOUR_ROUTES.md",
+  "CLD",
+  "BRN",
+  "CHL",
+  "one main move",
+);
+requiredSkillPhrases["toc-cloud"].push("CLD", "view pointer", "defined");
+requiredSkillPhrases["toc-case-state"].push("CLD", "BRN", "CHL", "branch evidence");
+requiredSkillPhrases["toc-diagram"].push("solution-trail", "projection", "route winner");
+requiredSkillPhrases["toc-thinking"].push("CLD", "route/challenge");
+
+const fourRouteReference = "skills/toc-assumption/FOUR_ROUTES.md";
+const fourRouteReferencePhrases = [
+  "Change++",
+  "cross_pressure:D->C",
+  "No Change++",
+  "cross_pressure:D_prime->B",
+  "When+When Not",
+  "mutual_exclusion:condition",
+  "Another Change",
+  "joint_needs:no_action_exists",
+  "Find",
+  "Read-back",
+  "Excluded Evidence",
+  "bounded parallel",
+];
 
 const localUserPath = ["/Users", "dimon"].join("/");
 const sourceProjectPath = [["003", "AI"].join(""), ["ai", "learn"].join("-")].join("/");
@@ -298,6 +325,37 @@ for (const skill of expectedSkills) {
   for (const phrase of requiredSkillPhrases[skill] ?? []) {
     if (!skillText.includes(phrase)) {
       errors.push(`${file}: missing required phrase ${phrase}`);
+    }
+  }
+}
+
+if (!fs.existsSync(path.join(root, fourRouteReference))) {
+  errors.push(`${fourRouteReference}: missing single four-route runtime reference`);
+} else {
+  const referenceText = readText(path.join(root, fourRouteReference));
+  for (const phrase of fourRouteReferencePhrases) {
+    if (!referenceText.includes(phrase)) {
+      errors.push(`${fourRouteReference}: missing required phrase ${phrase}`);
+    }
+  }
+
+  for (const skill of expectedSkills) {
+    const skillDir = path.join(skillsDir, skill);
+    for (const entry of fs.readdirSync(skillDir)) {
+      if (!entry.endsWith(".md")) continue;
+      const relativePath = `skills/${skill}/${entry}`;
+      if (relativePath === fourRouteReference) continue;
+      const text = readText(path.join(skillDir, entry));
+      for (const target of Object.values({
+        change: "cross_pressure:D->C",
+        noChange: "cross_pressure:D_prime->B",
+        when: "mutual_exclusion:condition",
+        another: "joint_needs:no_action_exists",
+      })) {
+        if (text.includes(target)) {
+          errors.push(`${relativePath}: duplicates four-route runtime target ${target}`);
+        }
+      }
     }
   }
 }

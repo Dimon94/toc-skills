@@ -7,6 +7,8 @@ description: TOC diagram view. Use when case state needs a human-readable CRT, c
 
 Generate `data.json` from case truth. Do not own analysis. The viewer renders the JSON into HTML; this skill produces data only.
 
+For `d-toc.solution-trail/1.0`, this skill may project an already-defined `CLD`, all four `BRN` objects, their route `ASM` read-backs, `CHL` evidence, and the recorded blocked boundary. It is projection only: never infer a route winner, validity, evidence strength, authorized break, gate, or disposition.
+
 ## Output Location
 
 The active project view lives at the project-library root outside the repo:
@@ -55,6 +57,24 @@ Top-level structure:
   "snapshots": { "collect": {...}, "check": {...}, ... }
 }
 ```
+
+The additive solution-trail route-challenge projection uses:
+
+```json
+{
+  "schema": "d-toc.solution-trail",
+  "schemaVersion": "1.0",
+  "meta": {},
+  "trail": {},
+  "cloud": {},
+  "branches": [],
+  "assumptions": [],
+  "challenges": [],
+  "evidence": []
+}
+```
+
+Project only semantic fields already stored in case truth. Keep all four branches visible, keep evidence on its owner branch, and leave a route/challenge-only trail blocked without creating candidate objects.
 
 ### Positioning
 

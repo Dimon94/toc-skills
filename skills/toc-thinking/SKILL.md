@@ -50,7 +50,8 @@ Resume route:
 | enough facts and UDEs to draft current causality | `toc-crt` |
 | a named bottleneck to test against the system goal | `toc-constraint` |
 | a goal gap, unmet needs, or conflicting actions need one reviewed structure | `toc-cloud` |
-| a cloud assumption ready to break | `toc-injection` |
+| a defined semantic `CLD` needs route/challenge work | one `toc-assumption` Find, Validate, or Challenge move |
+| a legacy cloud without a solution trail has an assumption ready to break | `toc-injection` |
 | a blocker one visual would unblock, or map readiness | `toc-diagram` |
 
 ## 12-Stage Current-Reality Routing
@@ -79,6 +80,8 @@ Use the 12-stage current-reality path for internal routing, but show the human o
 While the TOC question is `what-to-change`, the effect-cause-effect ladder is the spine: results come from UDEs; candidate causes come from the U-quadrant scan, at least two in competition; falsify before corroborate; confirm by removal or action test; a confirmed cause ends that branch of diagnosis. The CRT structures how causes and UDEs relate; the ladder decides how far each cause can be trusted.
 
 The problem-definition gate sits between observed harm and solution work: preserve the goal gap during intake, expose the two needs and actions through a cloud, validate the necessity structure, then challenge its assumptions. A core problem or core conflict is not ready for injection work while any of those three levels is missing.
+
+After a semantic `CLD` is defined, keep all four route branches visible and route exactly one main move to the active branch: Find one falsifiable assumption, Validate clarity or existence, or Challenge falsify-first. Evidence-equivalent work may retain at most two isolated parallel branches, but one turn still advances only one. Unsupported or inconclusive challenge evidence keeps the trail blocked and never routes to injection work.
 
 ## Output
 

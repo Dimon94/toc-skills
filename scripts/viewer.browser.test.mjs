@@ -13,6 +13,7 @@ const validatorPath = path.join(repoRoot, "viewer/data-validator.mjs");
 const packageManifest = readJson("package.json");
 const legacyFixture = readJson("docs/examples/sample-case-data.json");
 const solutionFixture = readJson("docs/examples/blocked-solution-trail.json");
+const routeChallengeFixture = readJson("docs/examples/four-route-challenge.json");
 
 function readJson(relativePath) {
   return JSON.parse(fs.readFileSync(path.join(repoRoot, relativePath), "utf8"));
@@ -101,6 +102,41 @@ test("fixed viewer dispatches legacy and blocked solution data fail closed", asy
   assert.match(solutionText, /尚未取得足以挑战冲突假设的证据/);
   assert.match(solutionText, /哪一条可核查证据最可能推翻当前互斥条件/);
   assert.doesNotMatch(solutionText, /gate pass|decision[_ -]?ready/i);
+
+  await load(routeChallengeFixture, "defined-cloud-four-route-challenge");
+  assert.equal(await page.locator('[data-view="solution-trail"]').count(), 1);
+  assert.equal(await page.locator('[data-section="defined-cloud"]').count(), 1);
+  assert.equal(await page.locator('[data-route-branch]').count(), 4);
+  assert.equal(await page.locator('[data-assumption-id="ASM001"]').count(), 1);
+  assert.equal(await page.locator('[data-challenge-id="CHL001"]').count(), 1);
+  const routeText = await page.locator("body").innerText();
+  for (const expected of [
+    "defined",
+    "Change++",
+    "cross_pressure:D->C",
+    "No Change++",
+    "cross_pressure:D_prime->B",
+    "When+When Not",
+    "mutual_exclusion:condition",
+    "Another Change",
+    "joint_needs:no_action_exists",
+    "clarity: pass",
+    "existence: pass",
+    "falsify_first",
+    "scope_limited",
+    "两次低风险灰度在完整评审后仍于同周获得真实反馈",
+  ]) {
+    assert.match(routeText, new RegExp(expected.replace(/[+]/g, "\\+")));
+  }
+  assert.doesNotMatch(routeText, /winner|candidate package created/i);
+  assert.equal(await page.locator('[data-candidate-package]').count(), 0);
+
+  const invalidRoute = clone(routeChallengeFixture);
+  invalidRoute.branches[0].target = "mutual_exclusion:condition";
+  await load(invalidRoute, "invalid-route-target");
+  assert.equal(await page.locator('[data-view="error"]').count(), 1);
+  assert.match(await page.locator("body").innerText(), /E_ROUTE_MATRIX/);
+  assert.equal(await page.locator('[data-section="defined-cloud"]').count(), 0);
 
   const invalidCases = [];
   invalidCases.push(["unknown-schema", { ...solutionFixture, schema: "d-toc.unknown" }, "E_SCHEMA_IDENTITY"]);

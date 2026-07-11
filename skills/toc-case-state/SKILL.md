@@ -79,15 +79,17 @@ Do not read temporary thinking-aid diagrams or `views/archive/` by default.
 
 - Save only material that changes TOC case logic. Do not build a chat record or chronological journal.
 - Store reasoning-relevant user/source excerpts under `Source Material` before deriving facts, assumptions, or questions.
-- Use stable IDs: `QTE001`, `F001`, `UDE001`, `HYP001`, `ASM001`, `L001`, `INJ001`, `DGM001`, `Q001`.
+- Use stable IDs: `QTE001`, `F001`, `UDE001`, `HYP001`, `ASM001`, `L001`, `CLD001`, `BRN001`, `CHL001`, `INJ001`, `DGM001`, `Q001`.
 - Keep stable IDs as anchors inside `CASE.md`; do not split files by object type.
 - Keep records short and searchable.
 - Update cross-references both ways when practical.
+- For `CLD`/`BRN`/`ASM`/`CHL` and their `F`/`QTE` branch evidence, owner/back-reference pairs, case scope, and branch evidence ownership are mandatory; unresolved integrity stays fail closed.
 - `Facts` stores observable or checkable facts only. Put UDEs, hypotheses, causal claims, assumptions, constraints, clouds, and injections under `Logic Under Test`.
 - Record each grilled or evidence-settled answer once, with its source; never store the same answer twice.
 - `Open Questions` is a reasoning queue. Each question must resolve a readiness blocker or change case logic.
 - `Thinking Aids` stores only summaries and temp paths for draft diagrams kept outside the repo. When `views/data.json` exists, record its path here (not the HTML, which the viewer auto-renders).
 - `Current` stays short and uses this order: `TOC question`, `TP tool`, `Goal`, optional `Project status`, optional `Project stage`, `Current read`, `Active hypothesis`, `Biggest blocker`, `Next question`, optional `Cycle`.
+- During conflict resolution, `Current` may additionally carry `Conflict trail`, `Active cloud`, `Active branches`, and `Selected branches`; these are pointers to semantic objects, not an event log.
 - Decision files use ADR-style names like `0001-case-truth-storage.md`; the number is stable, and the topic owns the file.
 - When the same decision area changes, update the existing decision file instead of adding a time-based duplicate.
 - Write/update project current-view `views/data.json` (via `toc-diagram`) only when the system goal, current or candidate constraint, main causality, key assumptions, and handoff to solution discussion are clear.
@@ -128,6 +130,8 @@ Supports: F001, ASM001, Q001
 
 Status: observed
 Source: QTE001
+Branch: BRN001 | none
+Used by: ASM001, CHL001
 
 ## Logic Under Test
 
@@ -149,6 +153,30 @@ Status: draft | challenged | supported
 Status: untested | supported | challenged | invalidated
 Supports:
 Test:
+
+### CLD001: Short semantic cloud
+
+Status: defined | draft_partial | challenged
+Scope:
+View pointer: DGM001 | none
+Branches: BRN001, BRN002, BRN003, BRN004
+
+### BRN001: Route branch
+
+Cloud: CLD001
+Scope:
+Assumptions:
+Challenges:
+Evidence:
+Parallel with:
+Evidence isolation: pass | blocked
+
+### CHL001: Falsify-first challenge
+
+Branch: BRN001
+Assumption: ASM001
+Evidence: F001
+Scope:
 
 ### HYP001: Short candidate cause
 

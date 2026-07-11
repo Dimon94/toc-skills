@@ -15,7 +15,7 @@ Last Updated: 2026-07-11
 V1.0 accepts two additive families:
 
 - Legacy current-state data has no `schema` identity and keeps the existing `schemaVersion: "1.0"`, `meta`, `rail`, and `snapshots` contract unchanged.
-- Solution-trail data uses `schema: "d-toc.solution-trail"` and `schemaVersion: "1.0"`. The first supported slice is a blocked trail only.
+- Solution-trail data uses `schema: "d-toc.solution-trail"` and `schemaVersion: "1.0"`. Supported blocked forms are the minimal #30 skeleton and the additive defined-cloud four-route challenge; neither form contains a candidate package.
 
 Unknown schema identities or versions, missing top-level core, and semantic contradictions fail closed. The viewer shows only an error state and does not render partial case content. Stable validator codes are:
 
@@ -23,6 +23,14 @@ Unknown schema identities or versions, missing top-level core, and semantic cont
 - `E_SCHEMA_VERSION`
 - `E_MISSING_CORE`
 - `E_SEMANTIC_CONTRADICTION`
+- `E_ROUTE_MATRIX`
+- `E_CLOUD_NOT_DEFINED`
+- `E_REFERENCE_INTEGRITY`
+- `E_SCOPE_ISOLATION`
+- `E_BRANCH_EVIDENCE_ISOLATION`
+- `E_ASSUMPTION_GATE`
+- `E_CHALLENGE_AUTHORIZATION`
+- `E_ROUTE_SELECTION`
 
 ### Minimal Blocked Solution Trail
 
@@ -53,7 +61,39 @@ Unknown schema identities or versions, missing top-level core, and semantic cont
 }
 ```
 
-All shown values are closed for this blocked-only slice. In particular, a blocked trail cannot claim a passing gate, `decision_ready`, or completed effect/negative-branch validation. Route selection and candidate composition are outside this schema slice.
+All shown values are closed for the minimal blocked form. In particular, a blocked trail cannot claim a passing gate, `decision_ready`, or completed effect/negative-branch validation. The additive form below may preserve route selection and an authorized assumption break, but candidate composition remains outside this schema slice.
+
+### Defined-Cloud Four-Route Challenge
+
+The additive route-challenge form keeps the same blocked `trail` and candidate-only boundary, then adds:
+
+```json
+{
+  "trail": {
+    "activeCloudRef": "CLD001",
+    "activeBranchRefs": ["BRN001", "BRN002", "BRN003", "BRN004"],
+    "selectedBranchRefs": ["BRN001"]
+  },
+  "cloud": {},
+  "branches": [],
+  "assumptions": [],
+  "challenges": [],
+  "evidence": []
+}
+```
+
+Contract:
+
+- `cloud.status` is `defined`; entity-role, necessity read-back, mutual-exclusion, and cross-pressure checks are all `pass`. The `CLD` object is active truth; `viewPointer` is display-only.
+- Exactly four visible branches map `Change++` to `cross_pressure:D->C`, `No Change++` to `cross_pressure:D_prime->B`, `When+When Not` to `mutual_exclusion:condition`, and `Another Change` to `joint_needs:no_action_exists`.
+- One branch may be selected from `strongest_scope_matched_challenge` evidence. At most two branches may be retained when their evidence is explicitly equivalent, reciprocal, bounded, and isolated.
+- Each route `ASM` is a falsifiable claim about the branch target. `clarity` and `existence` are separate objects with separate status, evidence, and read-back.
+- Each executed `CHL` uses `mode: "falsify_first"` and records evidence, scope, outcome, exception, transferability, and `establishableBreak`.
+- `unsupported` and `inconclusive` outcomes are valid audit records only when `establishableBreak.authorized` is false. Only scope-matched `scope_limited` or `invalidated` outcomes may authorize a break.
+- CLD/BRN/ASM/CHL/evidence refs and backrefs resolve within one case and scope. Evidence belongs to exactly one branch. Any dangling, one-way, cross-case, cross-scope, or mixed-branch reference fails closed.
+- No `injections`, `packages`, `coverages`, or `alternatives` are created by this form. Its trail remains `blocked` even when one establishable break is authorized.
+
+See `docs/examples/four-route-challenge.json` for the green fixture.
 
 ## Top-Level Structure
 
@@ -424,10 +464,11 @@ The viewer (`viewer/index.html`) must:
 2. Validate and dispatch legacy current-state or `d-toc.solution-trail/1.0` data
 3. Display only an error state when validation fails
 4. Render the blocked trail's blocker and candidate-only boundary without a passing gate
-5. Render the legacy rail from `data.rail`
-6. Render the legacy active snapshot from `data.snapshots[viewingStageId]`
-7. Convert relative coordinates to pixels: `left: ${x * canvasWidth}px; top: ${y * canvasHeight}px`
-8. Preserve legacy rail clicks, details panel, status badges, and CLR annotations
+5. When route-challenge objects exist, read back the defined cloud, all four branches, assumption clarity/existence, and falsify-first challenge evidence without inferring a winner, validity, or candidate package
+6. Render the legacy rail from `data.rail`
+7. Render the legacy active snapshot from `data.snapshots[viewingStageId]`
+8. Convert relative coordinates to pixels: `left: ${x * canvasWidth}px; top: ${y * canvasHeight}px`
+9. Preserve legacy rail clicks, details panel, status badges, and CLR annotations
 
 ---
 
