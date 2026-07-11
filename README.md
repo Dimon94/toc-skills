@@ -1,8 +1,8 @@
-# D-TOC Kit
+# TOC Skills
 
 TOC Thinking Processes skills for AI agents.
 
-D-TOC Kit helps an agent ask better questions, store the current truth of a case, map causality, distinguish necessity from sufficiency logic, surface hidden assumptions, draw conflict clouds, and turn a broken assumption into a candidate injection.
+TOC Skills helps an agent ask better questions, store the current truth of a case, map causality, distinguish necessity from sufficiency logic, surface hidden assumptions, draw conflict clouds, and turn a broken assumption into a candidate injection.
 
 It is intentionally small and composable. The suite is not a giant TOC textbook in one prompt. Each skill owns one job, `toc-thinking` routes to exactly one tool skill per turn, and tool skills hand gaps back to the loop instead of loading each other.
 
@@ -13,15 +13,15 @@ Current architecture: `toc-thinking` routes the **What to change?** phase throug
 Manual install for Codex-style skill folders:
 
 ```bash
-git clone https://github.com/Dimon94/d-toc-kit.git
+git clone https://github.com/Dimon94/toc-skills.git
 mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills"
-cp -R d-toc-kit/skills/toc-* "${CODEX_HOME:-$HOME/.codex}/skills/"
+cp -R toc-skills/skills/toc-* "${CODEX_HOME:-$HOME/.codex}/skills/"
 ```
 
 If your skill installer supports GitHub skill repos, install from:
 
 ```bash
-npx skills@latest add Dimon94/d-toc-kit
+npx skills@latest add Dimon94/toc-skills
 ```
 
 ## Use
@@ -161,7 +161,7 @@ The same command verifies that the package version and changelog history are con
 
 ## Versioning and releases
 
-D-TOC Kit follows Semantic Versioning and Keep a Changelog. `package.json` records the current released version, [CHANGELOG.md](CHANGELOG.md) records released and unreleased changes, and version tags drive GitHub Releases.
+TOC Skills follows Semantic Versioning and Keep a Changelog. `package.json` records the current released version, [CHANGELOG.md](CHANGELOG.md) records released and unreleased changes, and version tags drive GitHub Releases.
 
 Maintainers should add observable changes to `Unreleased` as part of the same change. The release procedure and version commands are documented in [RELEASING.md](RELEASING.md).
 

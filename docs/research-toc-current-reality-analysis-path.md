@@ -20,7 +20,7 @@ The analysis path has four major phases:
 3. **Convergence and loops** (stages 7-10): Skeleton → converged tree with root causes and vicious loops
 4. **Verification and handoff** (stages 11-12): Converged tree → verified, ready current-state map
 
-Each stage maps to one or more existing skills in the d-toc-kit suite.
+Each stage maps to one or more existing skills in the TOC Skills suite.
 
 ## Stage-by-Stage Mapping
 

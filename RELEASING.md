@@ -1,6 +1,6 @@
-# Releasing D-TOC Kit
+# Releasing TOC Skills
 
-D-TOC Kit uses Semantic Versioning, Keep a Changelog, annotated Git tags, and GitHub Releases. It is installed from GitHub; npm is used for maintainer commands, not as the package distribution channel.
+TOC Skills uses Semantic Versioning, Keep a Changelog, annotated Git tags, and GitHub Releases. It is installed from GitHub; npm is used for maintainer commands, not as the package distribution channel.
 
 ## Version sources
 

@@ -1,10 +1,10 @@
-# D-TOC Kit
+# TOC Skills
 
 面向 AI Agent 的 TOC Thinking Processes skill 套件。
 
-D-TOC Kit 用来帮助 Agent 持续拷问项目细节、沉淀当前真相、分析因果链路、区分必要条件和充分条件、识别隐藏假设、绘制冲突图，并把被打破的假设转成候选注入方案。`toc-thinking` 是唯一路由，每轮只加载一个工具 skill；工具之间不互相调用，把缺口交回主循环，避免一个问题加载整个套件。
+TOC Skills 用来帮助 Agent 持续拷问项目细节、沉淀当前真相、分析因果链路、区分必要条件和充分条件、识别隐藏假设、绘制冲突图，并把被打破的假设转成候选注入方案。`toc-thinking` 是唯一路由，每轮只加载一个工具 skill；工具之间不互相调用，把缺口交回主循环，避免一个问题加载整个套件。
 
-命名里保留 `D-` 作为品牌前缀，保留 `TOC` 作为传播和搜索关键词，`Kit` 表达这是一个可以组合使用的套件。
+名称直接表达项目本质：一组可组合、可验证的 TOC skills；运行时兼容标识 `~/.d-toc` 与 `d-toc.solution-trail` 暂时保持不变。
 
 当前架构：`toc-thinking` 会把 **What to change?** 阶段路由到 12 阶段现状分析路径。案例真相仍然以 `~/.d-toc/` 下的 Markdown 为主，`toc-diagram` 只写带 schema 版本的 `data.json`，固定的全局 viewer 按需渲染这些 JSON 数据。
 
@@ -13,15 +13,15 @@ D-TOC Kit 用来帮助 Agent 持续拷问项目细节、沉淀当前真相、分
 Codex 风格 skill 目录可手动安装：
 
 ```bash
-git clone https://github.com/Dimon94/d-toc-kit.git
+git clone https://github.com/Dimon94/toc-skills.git
 mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills"
-cp -R d-toc-kit/skills/toc-* "${CODEX_HOME:-$HOME/.codex}/skills/"
+cp -R toc-skills/skills/toc-* "${CODEX_HOME:-$HOME/.codex}/skills/"
 ```
 
 如果你的 skill 安装器支持 GitHub 仓库：
 
 ```bash
-npx skills@latest add Dimon94/d-toc-kit
+npx skills@latest add Dimon94/toc-skills
 ```
 
 ## 使用
@@ -150,7 +150,7 @@ npm test
 
 ## 版本与发布
 
-D-TOC Kit 使用语义化版本和 Keep a Changelog。`package.json` 记录当前已发布版本，[CHANGELOG.md](CHANGELOG.md) 记录已发布和待发布变更，版本标签会触发 GitHub Release。
+TOC Skills 使用语义化版本和 Keep a Changelog。`package.json` 记录当前已发布版本，[CHANGELOG.md](CHANGELOG.md) 记录已发布和待发布变更，版本标签会触发 GitHub Release。
 
 维护者应在引入可观察变更的同时，把变更写入 `Unreleased`。完整的版本提升命令和发布步骤见 [RELEASING.md](RELEASING.md)。
 

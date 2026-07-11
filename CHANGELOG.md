@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to D-TOC Kit are recorded here.
+All notable changes to TOC Skills are recorded here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Add user-visible changes to `Unreleased` in the same change that introduces them.
 
@@ -23,6 +23,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- Renamed the project and repository from `d-toc-kit` / D-TOC Kit to `toc-skills` / TOC Skills while preserving the existing `~/.d-toc` runtime and `d-toc.solution-trail` schema identifiers for compatibility.
 - Simplified case truth to `PROJECT.md`, `ACTIVE_CASE`, one active `CASE.md`, decision records, and JSON-backed views.
 - Made `toc-thinking` the only reasoning router and kept diagram generation separate from analysis.
 - Replaced stored standalone HTML outputs with viewer-rendered JSON snapshots.
@@ -36,6 +37,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
-- Initial public D-TOC Kit repository with composable TOC Thinking Processes skills, documentation, validation, and MIT licensing.
+- Initial public TOC Skills repository with composable TOC Thinking Processes skills, documentation, validation, and MIT licensing.
 
 `0.1.0` predates automated Git tags and GitHub Releases. Tagged releases begin with the next version.

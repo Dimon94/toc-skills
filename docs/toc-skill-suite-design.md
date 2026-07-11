@@ -3,7 +3,7 @@
 Status: draft
 Date: 2026-07-05
 
-This design freezes the current D-TOC Kit shape: a small Codex skill suite for TOC / TP clear thinking. The suite collects facts, challenges assumptions, keeps one searchable case truth file, uses temporary diagrams to clarify questions, and writes one project-level current-state map only when the active case is ready to move from diagnosis to constraint-solution discussion.
+This design freezes the current TOC Skills shape: a small Codex skill suite for TOC / TP clear thinking. The suite collects facts, challenges assumptions, keeps one searchable case truth file, uses temporary diagrams to clarify questions, and writes one project-level current-state map only when the active case is ready to move from diagnosis to constraint-solution discussion.
 
 Primary source calibration lives in [research-toc-thinking-processes.md](./research-toc-thinking-processes.md). Diagram readiness calibration lives in [research-toc-diagram-readiness-gates.md](./research-toc-diagram-readiness-gates.md). Problem definition, cloud validation, logic mode, and reservation ordering live in [toc-suite/LOGIC_CHECKS.md](./toc-suite/LOGIC_CHECKS.md).
 
