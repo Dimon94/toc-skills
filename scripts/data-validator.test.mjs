@@ -583,6 +583,52 @@ test("rejects missing top-level core with a stable code", () => {
   const legacyWithoutRail = readJson(legacyFixturePath);
   delete legacyWithoutRail.rail;
   expectErrorCode(legacyWithoutRail, ERROR_CODES.MISSING_CORE);
+
+  const candidateWithoutRouteCore = readJson(singleCandidateFixturePath);
+  for (const field of [
+    "cloud",
+    "branches",
+    "assumptions",
+    "challenges",
+    "evidence",
+  ]) {
+    delete candidateWithoutRouteCore[field];
+  }
+  expectErrorCode(candidateWithoutRouteCore, ERROR_CODES.MISSING_CORE);
+});
+
+test("returns structured results for shallow malformed solution trails", () => {
+  for (const fixturePath of [
+    solutionFixturePath,
+    routeChallengeFixturePath,
+    singleCandidateFixturePath,
+    composedCandidateFixturePath,
+  ]) {
+    const fixture = readJson(fixturePath);
+    const mutationPaths = Object.keys(fixture).map((key) => [key]);
+
+    for (const [key, value] of Object.entries(fixture)) {
+      if (value && typeof value === "object" && !Array.isArray(value)) {
+        mutationPaths.push(...Object.keys(value).map((nested) => [key, nested]));
+      }
+      if (Array.isArray(value) && value[0] && typeof value[0] === "object") {
+        mutationPaths.push(
+          ...Object.keys(value[0]).map((nested) => [key, 0, nested]),
+        );
+      }
+    }
+
+    for (const mutationPath of mutationPaths) {
+      const invalid = clone(fixture);
+      let target = invalid;
+      for (const segment of mutationPath.slice(0, -1)) target = target[segment];
+      delete target[mutationPath.at(-1)];
+      assert.doesNotThrow(
+        () => validateData(invalid),
+        `${path.basename(fixturePath)}:${mutationPath.join(".")}`,
+      );
+    }
+  }
 });
 
 test("rejects blocked-trail semantic contradictions", () => {

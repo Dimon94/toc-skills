@@ -364,7 +364,7 @@ function validateRouteChallenge(data) {
       );
     }
     const branch = branches.get(assumption.branchRef);
-    if (!branch || !branch.assumptionRefs.includes(assumption.id)) {
+    if (!branch || !branch.assumptionRefs?.includes(assumption.id)) {
       errors.push(
         error(
           ERROR_CODES.REFERENCE_INTEGRITY,
@@ -434,7 +434,7 @@ function validateRouteChallenge(data) {
   for (const challenge of data.challenges) {
     const branch = branches.get(challenge.branchRef);
     const assumption = assumptions.get(challenge.assumptionRef);
-    if (!branch || !branch.challengeRefs.includes(challenge.id)) {
+    if (!branch || !branch.challengeRefs?.includes(challenge.id)) {
       errors.push(
         error(
           ERROR_CODES.REFERENCE_INTEGRITY,
@@ -443,7 +443,7 @@ function validateRouteChallenge(data) {
         ),
       );
     }
-    if (!assumption || !assumption.challengeRefs.includes(challenge.id)) {
+    if (!assumption || !assumption.challengeRefs?.includes(challenge.id)) {
       errors.push(
         error(
           ERROR_CODES.REFERENCE_INTEGRITY,
@@ -537,7 +537,7 @@ function validateRouteChallenge(data) {
       );
     }
     const branch = branches.get(item.branchRef);
-    if (!branch || !branch.evidenceRefs.includes(item.id)) {
+    if (!branch || !branch.evidenceRefs?.includes(item.id)) {
       errors.push(
         error(
           ERROR_CODES.BRANCH_EVIDENCE_ISOLATION,
@@ -565,7 +565,7 @@ function validateRouteChallenge(data) {
     }
     for (const ref of item.challengeRefs ?? []) {
       const challenge = challenges.get(ref);
-      if (!challenge || !challenge.evidenceRefs.includes(item.id)) {
+      if (!challenge || !challenge.evidenceRefs?.includes(item.id)) {
         errors.push(
           error(
             ERROR_CODES.REFERENCE_INTEGRITY,
@@ -580,7 +580,7 @@ function validateRouteChallenge(data) {
   const selected = data.branches.filter((branch) => branch.status === "selected");
   function citesChallengeEvidence(branch) {
     const challengeEvidenceRefs = new Set(
-      branch.challengeRefs.flatMap(
+      (branch.challengeRefs ?? []).flatMap(
         (ref) => challenges.get(ref)?.evidenceRefs ?? [],
       ),
     );
@@ -606,9 +606,9 @@ function validateRouteChallenge(data) {
       branch.selectionBasis?.kind !== "strongest_scope_matched_challenge"
       || !Array.isArray(branch.selectionBasis.evidenceRefs)
       || branch.selectionBasis.evidenceRefs.length === 0
-      || branch.selectionBasis.evidenceRefs.some((ref) => !branch.evidenceRefs.includes(ref))
+      || branch.selectionBasis.evidenceRefs.some((ref) => !branch.evidenceRefs?.includes(ref))
       || !citesChallengeEvidence(branch)
-      || branch.parallelWith.length !== 0
+      || branch.parallelWith?.length !== 0
     ) {
       errors.push(
         error(
@@ -625,7 +625,7 @@ function validateRouteChallenge(data) {
         branch.selectionBasis?.kind !== "evidence_equivalent"
         || !Array.isArray(branch.selectionBasis.evidenceRefs)
         || branch.selectionBasis.evidenceRefs.length === 0
-        || branch.selectionBasis.evidenceRefs.some((ref) => !branch.evidenceRefs.includes(ref))
+        || branch.selectionBasis.evidenceRefs.some((ref) => !branch.evidenceRefs?.includes(ref))
         || !citesChallengeEvidence(branch)
         || !sameMembers(branch.parallelWith, [other.id])
       ) {
@@ -1174,7 +1174,7 @@ function validateCandidatePackages(data) {
       for (const ref of packageRefs) {
         const candidate = candidates.get(ref);
         const memberBranches = new Set(
-          candidate.composition.memberRefs.map(
+          (candidate.composition?.memberRefs ?? []).map(
             (memberRef) => injections.get(memberRef)?.branchRef,
           ),
         );
@@ -1195,7 +1195,7 @@ function validateCandidatePackages(data) {
               || !memberBranches.has(item.branchRef);
           })
           || candidate.evidenceRefs.some((evidenceRef) => seenEvidence.has(evidenceRef))
-          || candidate.coverageRefs.some((coverageRef) => seenCoverage.has(coverageRef))
+          || candidate.coverageRefs?.some((coverageRef) => seenCoverage.has(coverageRef))
         ) {
           errors.push(
             error(
@@ -1218,7 +1218,7 @@ function validateCandidatePackages(data) {
             !Array.isArray(candidate.disposition.evidenceRefs)
             || candidate.disposition.evidenceRefs.length === 0
             || candidate.disposition.evidenceRefs.some(
-              (evidenceRef) => !candidate.evidenceRefs.includes(evidenceRef),
+              (evidenceRef) => !candidate.evidenceRefs?.includes(evidenceRef),
             )
           ))
         ) {
@@ -1262,7 +1262,7 @@ function validateCandidatePackages(data) {
         || !hasText(branch.disposition?.basis)
         || branch.disposition?.kind !== expectedKind
         || !Array.isArray(dispositionEvidenceRefs)
-        || dispositionEvidenceRefs.some((ref) => !branch.evidenceRefs.includes(ref))
+        || dispositionEvidenceRefs.some((ref) => !branch.evidenceRefs?.includes(ref))
         || (branch.disposition.status === "retained_for_validation"
           && dispositionEvidenceRefs.length === 0)
       ) {
@@ -1436,7 +1436,7 @@ function validateSolutionTrail(data) {
     "challenges",
     "evidence",
   ].some((field) => field in data);
-  if (hasRouteChallenge) {
+  if (hasCandidate || hasRouteChallenge) {
     const routeFailure = validateRouteChallenge(data);
     if (routeFailure) return routeFailure;
   }
