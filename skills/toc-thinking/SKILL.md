@@ -17,7 +17,7 @@ The loop's job is to walk the user to a systemic root cause they can read and tr
 3. If `Project status` or `Project stage` is unknown, resolve it evidence-first from `CASE.md`, session context, and project files. Ask the user only for the part evidence cannot settle, before conflict, bottleneck, or root-cause questions.
 4. Apply the Project Entry Protocol before deeper diagnosis when the case is new or missing a usable project snapshot.
 5. Pick exactly one main move from the routing table and load only that skill; every other row stays closed this turn.
-6. Resolve open questions evidence-first through `toc-grill`; report what evidence settled as verified, with sources, instead of asking about it.
+6. Resolve open questions evidence-first through `toc-grill`, which owns the evidence ladder, source recording, and question shape.
 7. Update `CASE.md` `Current`, including `Project status` and `Project stage` when learned, then end with exactly one option-backed question through `toc-grill` and stop.
 
 ## Project Entry Protocol
@@ -28,13 +28,13 @@ First-use route:
 
 1. Read project evidence first: `CASE.md`, session context, README/docs, config, package files, issue notes, logs, and cheap safe checks.
 2. Build a project snapshot through `toc-intake`: project description, personal goal, project goal, project stage, current reality, main bad results, evidence sources, flow boundary, and conflict signal.
-3. Ask the user only for the highest-value missing snapshot field. Do not ask for facts already found in files.
+3. Ask the user only for the highest-value missing snapshot field.
 4. Once the snapshot has a goal and at least one current bad result, continue to UDE collection and cleanup.
 
 Resume route:
 
 1. Read `ACTIVE_CASE`, then `CASE.md Current`, `Logic Under Test`, and `Open Questions`; do not restart the entry interview.
-2. Refresh reachable evidence from project files and safe checks; record any settled answer with its source.
+2. Refresh reachable evidence from project files and safe checks.
 3. Route by the current blocker: missing snapshot field -> `toc-intake`; unclear bad result -> `toc-intake`; candidate cause -> `toc-ece`; partial chain -> `toc-crt`; named bottleneck -> `toc-constraint`; conflict signal -> `toc-cloud`.
 4. Ask one question only for the next blocker that evidence cannot settle.
 
@@ -65,7 +65,7 @@ While the question is `what-to-change`, the suite runs a 12-stage current-realit
 3. **Convergence and loops** (stages 7-10): upward to negative result, downward to root causes, fill placeholders, mark vicious loops.
 4. **Verification and handoff** (stages 11-12): CLR logic checks, `data.json` readiness.
 
-The router maps each turn's read of `CASE.md` `Current` to the next stage that still needs work, then loads only the one skill that owns that stage. Each mixed stage (UDE detection, easy causal connection, placeholders, convergence, CLR checks) runs the evidence ladder first and only falls through to `toc-grill` when evidence is exhausted. `toc-grill` then asks exactly one option-backed question and stops.
+The router maps each turn's read of `CASE.md` `Current` to the next stage that still needs work, then loads only the one skill that owns that stage. Each mixed stage (UDE detection, easy causal connection, placeholders, convergence, CLR checks) resolves its blocker through `toc-grill`: evidence-first, then exactly one option-backed question, then stop.
 
 ## Route Plan
 
@@ -87,7 +87,7 @@ After a semantic `CLD` is defined, keep all four route branches visible and rout
 
 Within injection work, keep composition explicit and flat. Route single, AND, OR, and isolated alternative-package updates to `toc-injection`; do not let the router infer member roles, merge B/C coverage, borrow evidence across packages, or advance a passing candidate into later validation.
 
-After every considered branch and package has a disposition, at least one retained package independently passes, the retained path has no open blocker, and one concrete effect or negative-branch question is recorded, the router may mechanically record `decision_ready`. Package status remains `candidate`; effect and negative-branch validation remain `not_completed`. Evidence-equivalent priority, viable-candidate preference, and authority to enter another stage remain human judgments. Ask one explicit HITL commitment question through `toc-grill` and stop. Without that separate commitment, do not start effect validation, negative-branch validation, FRT, NBR, or implementation planning.
+When case truth meets the `toc-case-state` conditions for a `decision_ready` conflict trail, the router may mechanically record that status; every package stays `candidate` and both validations stay `not_completed` per `toc-injection`. Evidence-equivalent priority, viable-candidate preference, and authority to enter another stage remain human judgments: ask one explicit HITL commitment question through `toc-grill` and stop. Without that separate commitment, do not start effect validation, negative-branch validation, FRT, NBR, or implementation planning.
 
 ## Output
 

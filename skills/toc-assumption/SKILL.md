@@ -44,8 +44,7 @@ Direct back-reference updates and a resulting blocked trail status are mechanica
 - If an injection is proposed, require `breaks_assumption: ASMxxx`.
 - If an assumption is invalidated, list the logic edges and diagrams affected.
 - Prefer one sharp assumption over a paragraph of explanation.
-- `unsupported` or `inconclusive` challenge evidence never authorizes an assumption break.
-- Only a scope-matched `scope_limited` or `invalidated` challenge may record an authorized establishable break.
+- Break authorization follows the Assumption and Challenge Contract in [FOUR_ROUTES.md](FOUR_ROUTES.md); this file never restates it.
 - Keep the conflict trail `blocked` when no break is authorized or when later candidate work has not occurred.
 
 ## Output Shape

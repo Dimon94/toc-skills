@@ -51,7 +51,6 @@ To expand beyond the single path:
 ## Rules
 
 - Require every injection to name the assumption it breaks; otherwise return one validation question instead of an injection.
-- Treat expected effects as predicted-effect checks, not proof that the injection is a solution.
 - Preserve the legacy candidate-injection path when no solution-trail objects exist.
 - `INJ` and `CND` status remain `candidate`, even when the candidate win-win gate is `pass`.
 - Effect validation and negative-branch validation remain `not_completed`; expected and predicted effects are not proof.
@@ -66,7 +65,7 @@ To expand beyond the single path:
 - Do not claim validated, final, proven, or implemented solution status.
 - Preserve route/challenge truth; this skill consumes it and does not redefine it.
 - Do not build FRT, NBR, PRT, or Transition Tree here.
-- A complete candidate trail may support `decision_ready`, but every injection/package stays `candidate`, both validations stay `not_completed`, and a separate explicit human commitment is still required before any later validation or implementation planning.
+- A complete candidate trail may support `decision_ready`, but that never lifts the candidate boundary above: a separate explicit human commitment is still required before any later validation or implementation planning.
 
 ## Output Shape
 
