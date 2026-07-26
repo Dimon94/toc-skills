@@ -49,6 +49,7 @@
 | Skill 形态（D-09） | 三个 Studio Skill 是一等 TOC 技能：正规 SKILL.md 进 `skills/`、保留 `toc-*` 名随 CLI 安装；derived-from 内容哈希 pin 防漂移；Studio 经构建时 codegen 消费签入产物 | `adr/0010`、[#44](https://github.com/Dimon94/toc-skills/issues/44) |
 | 摘要维护（D-08） | `summary` 由专职 Summarizer 在图谱版本变化（commit 与 revert）后异步全量再生成，绝不增量改写；6.1 装配常驻 `initial_problem`；`activeFrontier` 每轮可变维持契约现状 | `adr/0011`、[#45](https://github.com/Dimon94/toc-skills/issues/45) |
 | 暂停提案的超时与恢复（D-11） | 无业务超时不配 retention，永存 + 惰性降级；重挂载与恢复唯一权威为 GraphProposal 行，`listSuspendedRuns` 出用户路径；裁决与 resume 解耦，`AGENT_RESUME_*` 全族降级为新轮续话，`runId`+`toolCallId` 一次性消耗，状态机零新增 | `adr/0012`、[#52](https://github.com/Dimon94/toc-skills/issues/52) |
+| 第三键措辞（D-04） | 「稍后再看」：时间轴措辞与"有一处不对"的态度轴分流；教练暂存后明确承认再转向（「这条我记下了，先看其他线索」量级）；后果小字归 S15 实现自由 | `adr/0013`、[#49](https://github.com/Dimon94/toc-skills/issues/49) |
 
 ## 待定决策
 
@@ -59,11 +60,6 @@
 **候选**：教练先跑一段 30 秒示范案例；或给 3～5 个典型问题模板选。
 **倾向**：先做模板，成本低且可度量。示范案例留到有真实流失数据之后。
 **何时必须定**：M5 之前。
-
-### [D-04 · 提案卡第三个按钮的措辞](https://github.com/Dimon94/toc-skills/issues/49)
-**挡住什么**：不挡代码，挡语义。"暂时保留"与"有一处不对"在用户心里区分不出来。
-**倾向**："稍后再看"，并要求教练在暂存后明确说一句"这条我记下了，先看其他线索"，同时 Inspector 出现待定关系列表以防遗忘。
-**何时必须定**：M3 做卡片时。
 
 ### [D-05 · 教学时机的判据](https://github.com/Dimon94/toc-skills/issues/46)
 **挡住什么**：`toc-learning-coach` 的触发条件。PRD 只说"适当时机"，无法测试。

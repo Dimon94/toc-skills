@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>D-04 第三键措辞 · Issue #49 Disposable Prototype</title>
+  <!--
+    THROWAWAY DECISION PROTOTYPE — issue #49 only. Do not ship or wire into viewer/index.html.
+    Question: 提案确认卡的第三个按钮怎么措辞，使它与"有一处不对"在用户心里能区分开？
+    Plan: 四个措辞候选（A 暂时保留=对照 / B 稍后再看=票面倾向 / C 先聊别的 / D 先记下，回头再看），
+          渲染在同一张真实提案卡上（GRAPH-PATCH-PROTOCOL.md 第 4 节的 payload 原文），?variant=A|B|C|D 切换。
+          三条出边的后果都可点击体验；右栏"路牌测试"按候选计分，测量措辞的分流准确率。
+    Run: open prototypes/issue-49-third-button-wording.html
+         （或 python3 -m http.server 4173 --directory prototypes）
+  -->
+  <style>
+    :root {
+      --ink: #13231e;
+      --muted: #64716c;
+      --paper: #f7f5ef;
+      --panel: #fffefb;
+      --line: #dcded7;
+      --green: #0e7c66;
+      --green-soft: #e5f4ef;
+      --amber: #b65f00;
+      --amber-soft: #fff2dc;
+      --red: #a33a36;
+      --red-soft: #fae9e6;
+      --blue: #315e88;
+      --blue-soft: #eaf1f8;
+      --violet: #684d92;
+      --violet-soft: #f0eafa;
+      --shadow: 0 18px 50px rgba(36, 45, 41, .10);
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    button:focus-visible { outline: 3px solid rgba(49, 94, 136, .35); outline-offset: 2px; }
+    .hidden { display: none !important; }
+    .mono { font-family: "SFMono-Regular", Consolas, monospace; }
+    .tiny { font-size: .72rem; line-height: 1.45; }
+    .small { font-size: .84rem; line-height: 1.5; }
+    .muted { color: var(--muted); }
+
+    header.top {
+      max-width: 1180px; margin: 26px auto 0; padding: 0 20px;
+    }
+    .badge {
+      display: inline-flex; gap: 6px; align-items: center;
+      background: var(--red-soft); color: var(--red); border: 1px solid #ebb3ac;
+      border-radius: 999px; padding: 4px 10px; font-size: .7rem; font-weight: 800; letter-spacing: .06em;
+    }
+    header.top h1 { margin: 10px 0 4px; font-size: 1.25rem; }
+    header.top p.q { margin: 0; max-width: 760px; }
+
+    main {
+      max-width: 1180px; margin: 20px auto 140px; padding: 0 20px;
+      display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr); gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+
+    /* ── 左栏：对话场景 ─────────────────────────────── */
+    .scene {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+      box-shadow: var(--shadow); padding: 18px 18px 22px; display: grid; gap: 12px;
+    }
+    .scene-title { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+    .msg { display: grid; gap: 4px; max-width: 88%; }
+    .msg .who { font-size: .68rem; font-weight: 800; letter-spacing: .08em; color: var(--muted); }
+    .msg .bubble {
+      border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: .88rem; line-height: 1.6;
+      background: #fff;
+    }
+    .msg.user { justify-self: end; text-align: left; }
+    .msg.user .who { text-align: right; }
+    .msg.user .bubble { background: var(--blue-soft); border-color: #c6d6e6; }
+    .msg.coach .bubble { background: #fff; }
+    .msg .src { font-size: .66rem; color: var(--muted); text-align: right; }
+
+    /* ── 提案卡 ────────────────────────────────────── */
+    .card {
+      border: 1.5px solid #b9c9c0; border-radius: 14px; background: #fcfffd;
+      padding: 14px 14px 12px; display: grid; gap: 10px; position: relative;
+    }
+    .card[data-state="committed"] { border-color: #a9d8ca; background: var(--green-soft); }
+    .card[data-state="needs_clarification"] { border-color: #efc98a; background: var(--amber-soft); }
+    .card[data-state="deferred"] { border-color: #c6d6e6; background: var(--blue-soft); opacity: .92; }
+    .card[data-state="rejected"] { border-color: #ebb3ac; background: var(--red-soft); opacity: .92; }
+    .card .state-pill {
+      position: absolute; top: -11px; right: 14px; border-radius: 999px; border: 1px solid var(--line);
+      background: #fff; padding: 3px 10px; font-size: .68rem; font-weight: 800;
+    }
+    .card h3 { margin: 0; font-size: 1rem; }
+    .card .ask { font-size: .84rem; color: var(--muted); }
+    .node {
+      display: flex; gap: 8px; align-items: flex-start; border: 1px solid var(--line);
+      background: #fff; border-radius: 10px; padding: 8px 10px;
+    }
+    .node .type {
+      flex: none; font-size: .66rem; font-weight: 800; border-radius: 6px; padding: 3px 6px; margin-top: 1px;
+    }
+    .type.observation { background: var(--blue-soft); color: var(--blue); }
+    .type.intermediate { background: var(--violet-soft); color: var(--violet); }
+    .type.ude { background: var(--red-soft); color: var(--red); }
+    .node .txt { font-size: .86rem; line-height: 1.5; }
+    .node .srcchip, .edge .srcchip {
+      margin-left: auto; flex: none; font-size: .64rem; color: var(--muted);
+      border: 1px dashed var(--line); border-radius: 6px; padding: 2px 6px; white-space: nowrap;
+    }
+    .arrow { text-align: center; color: var(--muted); font-size: .8rem; line-height: 1; }
+    .edge {
+      display: grid; gap: 6px; border: 1px solid var(--line); background: #fff;
+      border-radius: 10px; padding: 8px 10px; font-size: .8rem;
+    }
+    .edge .rel { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .edge .st { font-size: .66rem; font-weight: 800; border-radius: 6px; padding: 2px 6px; }
+    .st.proposed { background: var(--blue-soft); color: var(--blue); }
+    .st.conditional { background: var(--amber-soft); color: var(--amber); }
+    .assump {
+      border-left: 3px solid var(--amber); background: var(--amber-soft);
+      border-radius: 0 8px 8px 0; padding: 6px 9px; font-size: .76rem; line-height: 1.55;
+    }
+    .openq { font-size: .78rem; color: var(--muted); }
+
+    .btnrow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 2px; }
+    .btnrow .b { display: grid; gap: 5px; }
+    .btnrow button {
+      border-radius: 10px; padding: 10px 8px; font-weight: 750; font-size: .9rem; border: 1.5px solid transparent;
+    }
+    .btnrow .micro { font-size: .68rem; color: var(--muted); text-align: center; line-height: 1.4; }
+    #btnCommit button { background: var(--green); border-color: var(--green); color: #fff; }
+    #btnClarify button { background: #fff; border-color: #e0b978; color: var(--amber); }
+    #btnThird button { background: #f2f3f0; border-color: var(--line); color: #46534e; }
+    .card .footnote { font-size: .7rem; color: var(--muted); }
+    .card .footnote a { color: var(--muted); }
+
+    .picker { display: flex; flex-wrap: wrap; gap: 6px; }
+    .picker button {
+      border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 10px; font-size: .74rem;
+    }
+    .aftermath {
+      border-top: 1px dashed var(--line); padding-top: 8px; display: grid; gap: 6px; font-size: .78rem;
+    }
+
+    /* ── 右栏 ─────────────────────────────────────── */
+    .rail { display: grid; gap: 16px; }
+    .panel {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    box-shadow: var(--shadow); padding: 14px 14px 16px; display: grid; gap: 10px;
+    }
+    .panel h2 { margin: 0; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .kv { display: flex; justify-content: space-between; gap: 8px; font-size: .8rem; }
+    .pending-item {
+      border: 1px solid #c6d6e6; background: var(--blue-soft); border-radius: 10px; padding: 8px 10px;
+      display: grid; gap: 6px; font-size: .78rem;
+    }
+    .pending-item .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .pending-item button {
+      border: 1px solid #c6d6e6; background: #fff; border-radius: 8px; padding: 3px 9px; font-size: .72rem;
+    }
+    .empty { font-size: .76rem; color: var(--muted); border: 1px dashed var(--line); border-radius: 10px; padding: 10px; text-align: center; }
+
+    .quiz-item { display: grid; gap: 7px; border-top: 1px dashed var(--line); padding-top: 10px; }
+    .quiz-item .qq { font-size: .8rem; line-height: 1.5; }
+    .quiz-item .opts { display: grid; gap: 5px; }
+    .quiz-item .opts button {
+      border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 6px 9px; font-size: .76rem; text-align: left;
+    }
+    .quiz-item .opts button[data-mark="ok"] { border-color: #a9d8ca; background: var(--green-soft); color: var(--green); font-weight: 700; }
+    .quiz-item .opts button[data-mark="no"] { border-color: #ebb3ac; background: var(--red-soft); color: var(--red); }
+    .quiz-item .verdict { font-size: .72rem; line-height: 1.5; }
+    .tally { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tally .pill {
+      border: 1px solid var(--line); border-radius: 999px; background: #fff;
+      padding: 3px 9px; font-size: .72rem; font-weight: 750;
+    }
+    .tally .pill.now { border-color: var(--blue); color: var(--blue); background: var(--blue-soft); }
+    .crib { font-size: .74rem; line-height: 1.7; }
+    .crib b { color: var(--ink); }
+
+    /* ── 浮动切换条 ───────────────────────────────── */
+    .switcher {
+      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 10px; z-index: 50;
+      background: #1d2a25; color: #f3f5f2; border-radius: 999px; padding: 8px 12px;
+      box-shadow: 0 14px 40px rgba(20, 28, 24, .35); font-size: .8rem; max-width: calc(100vw - 24px);
+    }
+    .switcher button {
+      background: #31413a; color: inherit; border: 0; border-radius: 999px;
+      width: 30px; height: 30px; font-size: .9rem; flex: none;
+    }
+    .switcher .lab { font-weight: 800; white-space: nowrap; }
+    .switcher .axis { color: #a9b8b1; font-size: .7rem; white-space: nowrap; }
+    .switcher .sep { width: 1px; height: 18px; background: #46564f; flex: none; }
+    .switcher label { display: flex; align-items: center; gap: 5px; font-size: .72rem; color: #cdd7d2; white-space: nowrap; cursor: pointer; }
+    .switcher .reset { background: none; width: auto; padding: 0 4px; font-size: .72rem; color: #cdd7d2; text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+<header class="top">
+  <span class="badge">THROWAWAY · ISSUE #49 · 用后即弃</span>
+  <h1>D-04 · 提案卡第三个按钮的措辞</h1>
+  <p class="q small muted">三条出边在状态机里通向完全不同的地方：<b>有一处不对 → 必须走修订</b>，<b>第三键 → 暂存、可召回</b>。
+    问题：第三键怎么措辞，用户才不会把"我不完全同意"随机点进两条路？<br>
+    用底部切换条逐个候选比对（←/→ 键可切换）；三个按钮都能点，后果真实展开；右栏"路牌测试"给每个候选打分。</p>
+</header>
+
+<main>
+  <!-- ── 左：真实对话场景 + 提案卡 ── -->
+  <section class="scene" aria-label="对话场景">
+    <div class="scene-title">
+      <strong class="small">案例 · 项目为什么总是延期</strong>
+      <span class="tiny muted">payload 原文：GRAPH-PATCH-PROTOCOL.md 第 4 节</span>
+    </div>
+
+    <div class="msg coach"><span class="who">教练</span>
+      <div class="bubble">你刚才说交付又延了两周。最近三次延期，各自发生了什么？</div></div>
+    <div class="msg user"><span class="who">你</span>
+      <div class="bubble">三次都是快到节点才发现来不及。上一次直接延了两周。</div>
+      <span class="src mono">msg_096</span></div>
+    <div class="msg user"><span class="who">你</span>
+      <div class="bubble">中间评审会上需求又改了——开发做到一半，说要换交互方案。</div>
+      <span class="src mono">msg_101</span></div>
+    <div class="msg coach"><span class="who">教练</span>
+      <div class="bubble">改动之后，已经写完的那部分怎么办了？</div></div>
+    <div class="msg user"><span class="who">你</span>
+      <div class="bubble">只能返工。做过的图和逻辑推倒重来，人还是那几个人。</div>
+      <span class="src mono">msg_104</span></div>
+    <div class="msg coach"><span class="who">教练</span>
+      <div class="bubble">这听起来是一条重要的因果关系，我整理一下让你确认。</div></div>
+
+    <!-- 提案确认卡 -->
+    <div class="card" id="card" data-state="proposed">
+      <span class="state-pill mono" id="statePill">proposed</span>
+      <h3>需求变化如何造成项目延期</h3>
+      <div class="ask">你看一下，我目前理解的因果逻辑是不是这样？</div>
+
+      <div class="node"><span class="type observation">观察</span>
+        <span class="txt">需求在开发工作开始后发生变化</span>
+        <span class="srcchip mono" title="「中间评审会上需求又改了——开发做到一半，说要换交互方案。」">msg_101</span></div>
+      <div class="arrow">↓ 导致 <span class="st proposed mono">proposed</span></div>
+      <div class="node"><span class="type intermediate">中间效果</span>
+        <span class="txt">已完成工作需要返工</span>
+        <span class="srcchip mono" title="「只能返工。做过的图和逻辑推倒重来，人还是那几个人。」">msg_104</span></div>
+      <div class="arrow">↓ 导致 <span class="st conditional mono">conditional</span></div>
+      <div class="node"><span class="type ude">不良效果</span>
+        <span class="txt">项目交付发生延期</span>
+        <span class="srcchip mono" title="「三次都是快到节点才发现来不及。上一次直接延了两周。」">msg_096</span></div>
+
+      <div class="assump">⚠ 第二条边依赖假设（未验证）：<b>返工占用了关键路径上的研发资源</b><br>
+        <span class="muted">验证问题：返工的人是不是同时也在做关键路径上的任务？</span></div>
+      <div class="openq">还没回答的问题：没有需求变化时，项目是否仍然经常延期？</div>
+
+      <div class="btnrow" id="btnrow">
+        <div class="b" id="btnCommit">
+          <button type="button" data-act="commit">确认写入</button>
+          <span class="micro" data-micro>写入现状图</span>
+        </div>
+        <div class="b" id="btnClarify">
+          <button type="button" data-act="clarify">有一处不对</button>
+          <span class="micro" data-micro>教练会问一个澄清问题</span>
+        </div>
+        <div class="b" id="btnThird">
+          <button type="button" data-act="defer" id="thirdBtn">稍后再看</button>
+          <span class="micro" data-micro>不写入 · 进待定列表 · 之后可召回</span>
+        </div>
+      </div>
+
+      <div class="aftermath hidden" id="aftermath"></div>
+
+      <div class="footnote">「整条都不对」不设按钮——直接对教练说即可
+        （<a href="#" id="rejectDemo">模拟一句整条否定</a>；proposed → rejected，终态，不再召回）。</div>
+    </div>
+
+    <div id="chatTail" style="display:grid;gap:12px;"></div>
+  </section>
+
+  <!-- ── 右：Inspector + 路牌测试 + 状态机便签 ── -->
+  <aside class="rail">
+    <section class="panel" aria-label="Inspector">
+      <h2>Inspector</h2>
+      <div class="kv"><span class="muted">正式图谱</span><span class="mono" id="graphCount">节点 5 · 边 4</span></div>
+      <div class="kv"><span class="muted">待定关系</span><span class="mono" id="pendingCount">0</span></div>
+      <div id="pendingList"><div class="empty" id="pendingEmpty">暂无待定关系</div></div>
+    </section>
+
+    <section class="panel" aria-label="路牌测试">
+      <h2>路牌测试 · 这个心情你按哪个键？</h2>
+      <p class="tiny muted" style="margin:0">按当前候选的三个按钮作答；换候选重测，比较分流准确率。Q3/Q4 是灰区探针。
+        <a href="#" id="requizBtn">重测本候选</a></p>
+      <div class="tally" id="tally"></div>
+      <div id="quiz"></div>
+    </section>
+
+    <section class="panel" aria-label="状态机便签">
+      <h2>状态机便签</h2>
+      <div class="crib">
+        proposed ── <b>确认写入</b> → committed（终态，撤销走 revert）<br>
+        proposed ── <b>有一处不对</b> → needs_clarification → revised → 新版本卡<br>
+        proposed ── <b>第三键</b> → deferred ⇄ 证据出现后召回回 proposed<br>
+        proposed ── 对话中整条否定 → rejected（终态，不再召回）<br>
+        <span class="muted">错的措辞不挡代码，挡语义：用户会走错分支。（issue #49）</span>
+      </div>
+    </section>
+  </aside>
+</main>
+
+<!-- ── 浮动切换条 ── -->
+<nav class="switcher" aria-label="措辞候选切换">
+  <button type="button" id="prevBtn" aria-label="上一个候选">←</button>
+  <span class="lab" id="swLabel">B — 稍后再看</span>
+  <span class="axis" id="swAxis">时间轴 · 当前倾向</span>
+  <button type="button" id="nextBtn" aria-label="下一个候选">→</button>
+  <span class="sep"></span>
+  <label><input type="checkbox" id="microToggle" checked> 后果小字</label>
+  <span class="sep"></span>
+  <button type="button" class="reset" id="resetBtn">重置场景</button>
+</nav>
+
+<script>
+// ─────────────────────────────────────────────────────────────
+// 候选表：只变第三键的措辞。三键后果、教练暂存话术、Inspector 行为
+// 全部恒定（票面已倾向的配套），使被测变量只剩措辞本身。
+// ─────────────────────────────────────────────────────────────
+const CANDIDATES = {
+  A: { label: '暂时保留',        axis: '对照组 · 票面判为易混' },
+  B: { label: '稍后再看',        axis: '时间轴 · 当前倾向' },
+  C: { label: '先聊别的',        axis: '注意力轴 · 贴教练动作' },
+  D: { label: '先记下，回头再看', axis: '保管 + 时间轴 · 最长' },
+};
+const ORDER = ['A', 'B', 'C', 'D'];
+
+const COACH_AFTER_DEFER =
+  '这条我记下了，先看其他线索。你刚才说评审会上经常当场改结论——那个会上发生了什么？';
+
+const CLARIFY_TARGETS = [
+  { id: 'n1', name: '节点「需求在开发开始后变化」', q: '这句是描述不准，还是压根不是这么回事？' },
+  { id: 'n2', name: '节点「已完成工作需要返工」', q: '返工这件事本身有出入，还是程度被我说重了？' },
+  { id: 'n3', name: '节点「项目交付发生延期」', q: '延期这个结果哪里跟你的情况对不上？' },
+  { id: 'e1', name: '边「需求变化 → 返工」', q: '这条是不成立，还是中间还隔着别的环节？' },
+  { id: 'e2', name: '边「返工 → 交付延期」', q: '这条是不成立，还是方向其实反了？' },
+];
+
+// 路牌测试：intended 1=确认写入 2=有一处不对 3=第三键
+const QUIZ = [
+  { q: 'Q1 · 这条链就是我的现实，没毛病。', intended: 1,
+    why: '没有异议也无需暂存 → 确认写入，原子写入现状图。' },
+  { q: 'Q2 · 第二条边反了：不是返工拖慢交付，是赶交付才造成返工。', intended: 2,
+    why: '指得出哪一处 → 有一处不对，教练只问一个澄清问题，然后修订。' },
+  { q: 'Q3 · 对不对我说不好，现在更想先聊供应商那条线。', intended: 3,
+    why: '不裁决、先挪开注意力 → 第三键：不写入、进待定列表、之后可召回。' },
+  { q: 'Q4 · 隐约觉得别扭，说不清哪里，想让教练帮我抠一抠。', intended: 2,
+    why: '灰区探针：想现在抠清楚 → 有一处不对。澄清问题正是帮你把别扭说清的路径；第三键是"现在不处理"。' },
+];
+
+const state = {
+  variant: 'B',
+  micro: true,
+  card: 'proposed',
+  pending: false,
+  quiz: {},           // variant -> [answer|null × 4]
+};
+for (const k of ORDER) state.quiz[k] = [null, null, null, null];
+
+const $ = (id) => document.getElementById(id);
+const card = $('card'), aftermath = $('aftermath'), chatTail = $('chatTail');
+
+function labelOf(v) { return CANDIDATES[v].label; }
+
+// ── 渲染 ────────────────────────────────────────────────────
+function render() {
+  const c = CANDIDATES[state.variant];
+  $('thirdBtn').textContent = c.label;
+  $('swLabel').textContent = state.variant + ' — ' + c.label;
+  $('swAxis').textContent = c.axis;
+  document.querySelectorAll('[data-micro]').forEach(el => el.classList.toggle('hidden', !state.micro));
+  card.dataset.state = state.card;
+  $('statePill').textContent = state.card;
+  const buttonsOn = state.card === 'proposed';
+  document.querySelectorAll('#btnrow button').forEach(b => b.disabled = !buttonsOn);
+  $('btnrow').style.opacity = buttonsOn ? 1 : .45;
+
+  $('pendingCount').textContent = state.pending ? '1' : '0';
+  $('pendingEmpty').classList.toggle('hidden', state.pending);
+  let item = $('pendingItem');
+  if (state.pending && !item) {
+    item = document.createElement('div');
+    item.className = 'pending-item'; item.id = 'pendingItem';
+    item.innerHTML = '<div class="row"><b>需求变化如何造成项目延期</b>' +
+      '<button type="button" id="recallBtn">召回</button></div>' +
+      '<span class="muted tiny">按「' + labelOf(state.variant) + '」暂存 · 证据出现后教练会带它回来（deferred → proposed）</span>';
+    $('pendingList').appendChild(item);
+    $('recallBtn').addEventListener('click', recall);
+  } else if (!state.pending && item) item.remove();
+
+  renderQuiz();
+  renderTally();
+  const params = new URLSearchParams(location.search);
+  params.set('variant', state.variant);
+  state.micro ? params.delete('m') : params.set('m', '0');
+  history.replaceState(null, '', '?' + params.toString());
+}
+
+function coachSay(html) {
+  const div = document.createElement('div');
+  div.className = 'msg coach';
+  div.innerHTML = '<span class="who">教练</span><div class="bubble">' + html + '</div>';
+  chatTail.appendChild(div);
+  div.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function userSay(html) {
+  const div = document.createElement('div');
+  div.className = 'msg user';
+  div.innerHTML = '<span class="who">你</span><div class="bubble">' + html + '</div>';
+  chatTail.appendChild(div);
+}
+
+// ── 三条出边 + 对话否定 ─────────────────────────────────────
+function doCommit() {
+  state.card = 'committed';
+  aftermath.classList.remove('hidden');
+  aftermath.innerHTML = '<b style="color:var(--green)">已写入 · commit c_101</b>' +
+    '<span class="muted tiny">id 映射：temp_1→n_006 · temp_2→n_007 · temp_3→n_008 · 撤销走 revert</span>';
+  $('graphCount').textContent = '节点 8 · 边 6（+3 / +2）';
+  coachSay('已写入现状图。顺带说个概念：你刚才做的这一步，TOC 里叫<b>效果—原因—效果</b>——先认下因果，再用那个未验证的假设去现实里检验它。');
+  render();
+}
+
+function doClarify() {
+  state.card = 'needs_clarification';
+  aftermath.classList.remove('hidden');
+  aftermath.innerHTML = '<b style="color:var(--amber)">哪一处不对？</b><div class="picker" id="picker"></div>';
+  const picker = aftermath.querySelector('#picker');
+  CLARIFY_TARGETS.forEach(t => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = t.name;
+    b.addEventListener('click', () => {
+      aftermath.innerHTML = '<span class="tiny muted">已记录 user_feedback：' + t.name +
+        ' · 原提案将定格为 revised，新版本卡替换这张（你视角里同一张卡在演进）</span>';
+      coachSay(t.q);
+    });
+    picker.appendChild(b);
+  });
+  render();
+}
+
+function doDefer() {
+  state.card = 'deferred';
+  state.pending = true;
+  aftermath.classList.remove('hidden');
+  aftermath.innerHTML = '<span class="tiny muted">未写入图谱 · 已进入右侧待定关系列表 · 证据出现后可召回</span>';
+  coachSay(COACH_AFTER_DEFER);
+  render();
+}
+
+function recall() {
+  state.card = 'proposed';
+  state.pending = false;
+  aftermath.classList.add('hidden');
+  coachSay('我们之前记下的这条，现在有了新线索，再看一眼？（deferred → proposed，卡片重新呈现）');
+  render();
+}
+
+function doReject(e) {
+  e.preventDefault();
+  if (state.card !== 'proposed') return;
+  state.card = 'rejected';
+  state.pending = false;
+  userSay('这整条都不是我的情况。');
+  coachSay('明白，这条我整个撤回，不再提它。我们重新来——你觉得延期更像是从哪里开始的？');
+  aftermath.classList.remove('hidden');
+  aftermath.innerHTML = '<span class="tiny muted">rejected 终态 · 未写入 · 不再自动召回</span>';
+  render();
+}
+
+function resetScene() {
+  state.card = 'proposed';
+  state.pending = false;
+  aftermath.classList.add('hidden');
+  aftermath.innerHTML = '';
+  chatTail.innerHTML = '';
+  $('graphCount').textContent = '节点 5 · 边 4';
+  render();
+}
+
+// ── 路牌测试 ────────────────────────────────────────────────
+function renderQuiz() {
+  const quiz = $('quiz');
+  quiz.innerHTML = '';
+  const answers = state.quiz[state.variant];
+  QUIZ.forEach((item, i) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'quiz-item';
+    const opts = [
+      { n: 1, label: '确认写入' },
+      { n: 2, label: '有一处不对' },
+      { n: 3, label: labelOf(state.variant) },
+    ];
+    wrap.innerHTML = '<div class="qq">' + item.q + '</div><div class="opts"></div><div class="verdict"></div>';
+    const optsEl = wrap.querySelector('.opts');
+    const verdictEl = wrap.querySelector('.verdict');
+    opts.forEach(o => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = o.label;
+      if (answers[i] !== null) {
+        b.disabled = true;
+        if (o.n === answers[i]) b.dataset.mark = (answers[i] === item.intended) ? 'ok' : 'no';
+        if (answers[i] !== item.intended && o.n === item.intended) b.dataset.mark = 'ok';
+      }
+      b.addEventListener('click', () => {
+        answers[i] = o.n;
+        render();
+      });
+      optsEl.appendChild(b);
+    });
+    if (answers[i] !== null) {
+      const hit = answers[i] === item.intended;
+      verdictEl.innerHTML = (hit ? '✓ 走对了。' : '✗ 走岔了。') + ' <span class="muted">' + item.why + '</span>';
+      verdictEl.style.color = hit ? 'var(--green)' : 'var(--red)';
+    }
+    quiz.appendChild(wrap);
+  });
+}
+
+function renderTally() {
+  const tally = $('tally');
+  tally.innerHTML = '';
+  ORDER.forEach(v => {
+    const answers = state.quiz[v];
+    const done = answers.filter(a => a !== null).length;
+    const hits = answers.filter((a, i) => a === QUIZ[i].intended).length;
+    const pill = document.createElement('span');
+    pill.className = 'pill' + (v === state.variant ? ' now' : '');
+    pill.textContent = v + ' ' + labelOf(v) + '：' + (done ? hits + '/' + done : '未测');
+    tally.appendChild(pill);
+  });
+}
+
+// ── 切换与快捷键 ────────────────────────────────────────────
+function shift(delta) {
+  const i = ORDER.indexOf(state.variant);
+  state.variant = ORDER[(i + delta + ORDER.length) % ORDER.length];
+  resetScene();
+}
+$('prevBtn').addEventListener('click', () => shift(-1));
+$('nextBtn').addEventListener('click', () => shift(1));
+$('microToggle').addEventListener('change', (e) => { state.micro = e.target.checked; render(); });
+$('resetBtn').addEventListener('click', resetScene);
+$('requizBtn').addEventListener('click', (e) => {
+  e.preventDefault();
+  state.quiz[state.variant] = [null, null, null, null];
+  render();
+});
+$('rejectDemo').addEventListener('click', doReject);
+document.querySelector('#btnCommit button').addEventListener('click', doCommit);
+document.querySelector('#btnClarify button').addEventListener('click', doClarify);
+document.querySelector('#btnThird button').addEventListener('click', doDefer);
+document.addEventListener('keydown', (e) => {
+  const t = e.target;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+  if (e.key === 'ArrowLeft') shift(-1);
+  if (e.key === 'ArrowRight') shift(1);
+});
+
+// ── 启动 ────────────────────────────────────────────────────
+const boot = new URLSearchParams(location.search);
+const v = (boot.get('variant') || 'B').toUpperCase();
+if (ORDER.includes(v)) state.variant = v;
+state.micro = boot.get('m') !== '0';
+$('microToggle').checked = state.micro;
+render();
+</script>
+</body>
+</html>
