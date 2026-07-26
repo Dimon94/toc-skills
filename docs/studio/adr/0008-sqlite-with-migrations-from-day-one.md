@@ -9,4 +9,6 @@ Rejected:
 - 直接上 PostgreSQL：省掉未来一次迁移，代价是 MVP 阶段每个开发环境都要跑一个数据库服务，而当前没有任何一条需求依赖 PG 的能力。
 - 用 JSON 文件持久化：最简单，但 Commit 的原子性无从保证，INV-09 直接失效。
 
-Affects: `apps/server/src/repositories`, migration 目录, `packages/domain`。
+2026-07-26 加注（D-10，[#51](https://github.com/Dimon94/toc-skills/issues/51) 裁定 4）：底座迁移后本决策完好——模板同为 Drizzle + SQLite/LibSQL，无需改判。落位补两条。其一，Studio 表独立成 `schema.studio.sqlite.ts`：模板的 `schema.sqlite.ts` 已 23K、18 张表，追加 8 张会撞单文件约束；由 `schema.ts` 一并 `export *`，跨文件外键直接 `import { user }`。其二，只维护 SQLite 方言，不写 pg/mysql：三方言同步是模板作者面向多部署环境买家的需求，Studio MVP 是 `DATABASE_PROVIDER=sqlite` 的本地单用户，从未被执行的重复方言是纯负债；将来真上 PG 时表结构已被真实用例定型，一次性补一份比现在起同步 N 次便宜。
+
+Affects: `apps/studio`（`schema.studio.sqlite.ts` 与 migration 目录）, `packages/domain`。

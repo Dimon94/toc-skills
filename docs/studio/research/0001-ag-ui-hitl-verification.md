@@ -2,6 +2,8 @@
 
 > 2026-07-26 | 判定 [WAYFINDER-MAP.md](../WAYFINDER-MAP.md) 的 D-01 | 结论：**可用，无需退路**
 
+> **2026-07-26 注（D-10，[#51](https://github.com/Dimon94/toc-skills/issues/51)）**：本文的 Agent 层结论——暂停/恢复语义、`runId` + `toolCallId` 相关键、存储为前置条件——继续成立并被沿用。适配器与浏览器层的表述（`@ag-ui/mastra`、`registerCopilotKit`）随底座迁移作废：Agent—UI 协议已改判为 AI SDK 5 + `@mastra/ai-sdk`（`../adr/0002` 重写版），浏览器层验证点转移到 `data-workflow` part，落在 BACKLOG 新 S05。以下正文保持验证当时的原貌，作为证据记录。
+
 ## 为什么要验这一条
 
 提案确认卡的整条链路依赖一个语义：前端工具未返回裁决前，Agent **真的暂停**。若框架做不到，卡片就只能靠前端拦截一条普通消息来假装暂停，而 Agent 实际已经跑完——"用户显式确认后系统才提交"这一核心承诺随之失效。`adr/0004` 的地基就建在这条语义上，所以它必须在写业务代码之前被证实，而不是在 M3 才发现。
@@ -28,7 +30,7 @@ node             22.22.0
 - `@mastra/agui@1.0.8` 的 peer 要求 `@mastra/core >=0.10.7 <0.12.0`。当前 core 是 1.52.1，它落后整条主版本线，`npm i` 直接 ERESOLVE 失败。**已停止跟进，不可用。**
 - `@ag-ui/mastra@1.1.1` 的 peer 是 `@mastra/core >=1.29.0 <2.0.0`、`@copilotkit/runtime ^1.60.1`，与当前版本线兼容。**这是唯一选项。**
 
-结论：`adr/0002` 中的适配器指向 `@ag-ui/mastra`，不是 `@mastra/agui`。
+结论（验证时点写入 `adr/0002`，后随 D-10 作废，见文首注）：适配器指向 `@ag-ui/mastra`，不是 `@mastra/agui`。
 
 ## 验证方法
 
@@ -85,7 +87,7 @@ threadId, resourceId, outputWriter, flushMessages
 
 ## 尚未验证
 
-本次只验到 Mastra Agent 层的暂停/恢复。以下留待 S04/S05：
+本次只验到 Mastra Agent 层的暂停/恢复。以下三条在验证时点留待 S04/S05；D-10 后语境已换（见文首注），验证点现落在新 S05 的 `data-workflow` 链路上：
 
 - `registerCopilotKit` 把该暂停映射为 AG-UI `Interrupt` 后，浏览器端能否正确渲染并回传（适配器类型中有 `suspendToInterrupt` 与 `emitInterruptOutcome`，但未实测）
 - CopilotKit Headless 侧前端工具的实际渲染

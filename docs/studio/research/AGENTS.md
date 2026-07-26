@@ -8,6 +8,6 @@
 
 ## 成员清单
 
-0001-ag-ui-hitl-verification.md: 判定 D-01。实测 `@mastra/core` 1.52.1 + `@ag-ui/mastra` 1.1.1 的工具 suspend/resume：Agent 确实在前端裁决前暂停（模型仅调用一次、`status="suspended"`），`resumeStream` 能带裁决结果恢复。三个落到设计上的结果：暂停载荷只需带 proposalId、恢复依赖持久化的 `runId`+`toolCallId`、存储是暂停语义的前置条件而非迁移便利。同时淘汰 `@mastra/agui`（peer 落后整条主版本线）。
+0001-ag-ui-hitl-verification.md: 判定 D-01。实测 `@mastra/core` 1.52.1 + `@ag-ui/mastra` 1.1.1 的工具 suspend/resume：Agent 确实在前端裁决前暂停（模型仅调用一次、`status="suspended"`），`resumeStream` 能带裁决结果恢复。三个落到设计上的结果：暂停载荷只需带 proposalId、恢复依赖持久化的 `runId`+`toolCallId`、存储是暂停语义的前置条件而非迁移便利。适配器结论（`@ag-ui/mastra` 唯一可用）已随 D-10 作废——协议改判为 AI SDK 5 + `@mastra/ai-sdk`（`../adr/0002` 重写版），Agent 层证据仍被沿用；文首有注。
 
 [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md

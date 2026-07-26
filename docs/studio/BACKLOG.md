@@ -2,7 +2,7 @@
 
 > 派生自 `docs/PRD.md` 第 24～26 节 | 决策在 [WAYFINDER-MAP.md](./WAYFINDER-MAP.md)，本文件只管任务
 
-编号沿用 PRD 24 节的 S01～S20，另加 S00：PRD 的清单假设从空仓库开始，且把技术验证隐含在脚手架里。S00 把 D-01 单独提出来前置，因为它是唯一可能推翻既有 ADR 的项——脚手架搭在一个未验证的协议上，返工范围是整个前端。
+编号沿用 PRD 24 节的 S01～S20，另加 S00：PRD 的清单假设从空仓库开始，且把技术验证隐含在脚手架里。S00 把 D-01 单独提出来前置，因为它是唯一可能推翻既有 ADR 的项——脚手架搭在一个未验证的协议上，返工范围是整个前端。2026-07-26 底座迁移（D-10，[#51](https://github.com/Dimon94/toc-skills/issues/51)）后，S04 与 S05 就地换轨：原"workspace 脚手架 + 打通 CopilotKit"作废，编号保留、内容改为模板落位与 AI SDK 5 打通。
 
 ## Definition of Ready
 
@@ -25,11 +25,11 @@
 
 ### S00 · 验证 HITL 暂停与恢复（判定原 D-01）
 
-已完成，结论可用，无需退路。实测确认 Agent 在工具 `suspend()` 后真的停住（桩模型仅被调用一次、`status="suspended"`、发出 `tool-call-suspended`），`resumeStream` 能带用户裁决继续。适配器定为 `@ag-ui/mastra`——另一候选 `@mastra/agui` 的 peer 落后整条 core 主版本线，已不可用。
+已完成，结论可用，无需退路。实测确认 Agent 在工具 `suspend()` 后真的停住（桩模型仅被调用一次、`status="suspended"`、发出 `tool-call-suspended`），`resumeStream` 能带用户裁决继续。当时的适配器结论（`@ag-ui/mastra` 唯一可用）已随 D-10 底座迁移作废，Agent—UI 协议改判为 AI SDK 5 + `@mastra/ai-sdk`（`adr/0002` 重写版）；Agent 层证据不受影响。
 
 三项结论已回流到契约：提案暂停载荷只需带 proposalId；`graph_proposals` 增列 `agent_run_id` 与 `agent_tool_call_id`（恢复的相关键，原契约漏了）；持久化存储是暂停语义的前置条件，不是迁移便利。
 
-**未验证、留给 S05 的部分**：`registerCopilotKit` 把该暂停映射为 AG-UI `Interrupt` 后浏览器端的渲染与回传，以及并发暂停的隔离。适配器类型里有 `suspendToInterrupt`、`emitInterruptOutcome`，但未实测——S00 只证明了 Agent 层，没证明浏览器层。
+**未验证、留给 S05 的部分**：`@mastra/ai-sdk` 把该暂停映射为 `data-workflow` part（`status === "suspended"`）后浏览器端的卡片渲染、带 `resumeData` 的恢复回传，以及并发暂停的隔离——S00 只证明了 Agent 层，没证明浏览器层。
 
 ## M1 · Walking Skeleton
 
@@ -37,10 +37,10 @@
 
 | # | 任务 | 依赖 | 验收 |
 |---|---|---|---|
-| S04 | 搭 workspace 脚手架 | S00 | `apps/web` + `apps/server` + `packages/domain` 可同时启动；`validate-skills.mjs` 的 `isSkippablePath` 纳入新目录后 `npm test` 仍全绿 |
-| S05 | 打通 Mastra ↔ CopilotKit | S04 | 浏览器可见流式回复，可取消 |
+| S04 | 模板落位 `apps/studio` | S00 | my-shipany-two 模板整体迁入并挂 workspace；hoisting 后 turbopack 解析（`outputFileTracingRoot`）与 `postinstall: fumadocs-mdx` 实测通过；开发环境种子账号可登录（better-auth）；`validate-skills.mjs` 的 `isSkippablePath` 纳入新目录后 `npm test` 仍全绿；旧 `apps/web`、`apps/server` 移除 |
+| S05 | 打通 Mastra ↔ AI SDK 5 chat | S04 | `@mastra/ai-sdk` 接入模板 chat：浏览器可见流式回复，可取消；`data-workflow`（`status === "suspended"`）卡片渲染与 `resumeData` 恢复回传实测（S00 留下的浏览器层验证点），并发暂停隔离有结论；模板 `chat`/`chat_message` 与 Studio `messages` 表的关系界定并记录 |
 | S06 | 实现 domain Zod Schema | S01 S02 | 十条不变量各有对应测试；错误码集中一处 |
-| S07 | 建库与 migration | S06 D-02 | Drizzle migration 可重复执行；cases/messages 表就绪并带归属列 |
+| S07 | 建库与 migration | S06 | Drizzle migration 可重复执行；Studio 表落 `schema.studio.sqlite.ts`（`adr/0008` 加注）；cases/messages 表就绪并带 `user_id` 归属列（级联删除，`adr/0009`） |
 | S08 | 案例创建与恢复 | S07 | FR-01：刷新后消息、图谱、状态不丢 |
 | S09 | 教练基础策略 | S03 S05 | 一轮一个主要问句；`coachAction` 随事件流发出 |
 
@@ -114,8 +114,9 @@ S06 ──► S14 ──► S15 ──► S16 ──► S17 ──► S18 ──
 
 | 决策 | 阻塞任务 | 必须定的时点 |
 |---|---|---|
-| ~~D-01 AG-UI 中断恢复~~ | ~~S00~~ | 已定：实测可用（`research/0001`） |
-| D-02 用户身份 | S07 | 建表前 |
+| ~~D-01 AG-UI 中断恢复~~ | ~~S00~~ | 已定：Agent 层实测可用（`research/0001`；适配器结论随 D-10 改判） |
+| ~~D-02 用户身份~~ | ~~S07~~ | 已定：better-auth 强制登录（`adr/0009`） |
+| D-11 提案暂停超时与恢复 | `AGENT-TURN-CONTRACT.md` 第 10 节补全、S24 | M2 |
 | D-09 Skill 形态 | S10 S11 | 写第一个 Skill 前 |
 | D-08 摘要维护 | S12 | M2 |
 | D-06 近重复阈值 | S14 | M3 |

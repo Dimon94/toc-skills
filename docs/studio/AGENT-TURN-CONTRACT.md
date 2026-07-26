@@ -226,12 +226,14 @@ search_deferred_proposals   召回暂存提案
 ```text
 Agent 调 stage_logic_chain_proposal
   → 服务端校验、持久化
-  → AG-UI 发起前端 Tool review_logic_chain
-  → Chat 渲染卡片，Agent 暂停
-  → 用户确认 / 质疑 / 暂存
+  → Agent 暂停，暂停以 data-workflow part（status === "suspended"）流到前端
+  → Chat 在该 part 上渲染卡片
+  → 用户确认 / 质疑 / 暂存（sendMessage 携带对应 resumeData）
   → 确定性服务处理结果
   → Agent 恢复，收到裁决结果作为 Tool Result
 ```
+
+（协议为 AI SDK 5 + `@mastra/ai-sdk`，见 `adr/0002` 重写版。暂停是数据级信号而非协议级中断；其超时、存活期与刷新后重挂载的语义待 D-11 · [#52](https://github.com/Dimon94/toc-skills/issues/52) 补全本节。）
 
 Agent 恢复后收到的是**裁决结果**，不是用户的原话加自由发挥。三个分支的后续动作已定：确认 → `teach_concept`；质疑 → 只问一个澄清问题，不为原提案辩护；暂存 → 承认并转向其他线索，不追问。
 

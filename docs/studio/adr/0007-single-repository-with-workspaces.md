@@ -6,15 +6,16 @@ PRD 第 18 节建议新建 `Dimon94/toc-studio`,理由是分发形态、安装�
 
 而合在一个仓库有一条硬理由:PRD 18.2 自己承认分仓后"早期可以人工同步最小 Skill"。**那就是双份真相。** Studio 的 `toc-discovery` / `toc-causal-reasoning` 是从 `toc-grill`、`toc-ece`、`toc-intake`、`toc-reservation` 提炼的,两个仓库各存一份靠人工对齐,意味着因果验证规则会在几个月内静默漂移,且漂移不会立刻暴露。单仓库让 `skills/` 保持方法论的唯一真相,`apps/` 只做消费;GEB 的 L1/L2/L3 也随之覆盖 Web 代码,不必在两处各维护一套分形文档。
 
-结构:
+结构（2026-07-26 随 D-10 [#51](https://github.com/Dimon94/toc-skills/issues/51) 裁定 2 修订）:
 
 ```text
 skills/          TOC 方法论唯一真相(现有 14 个 + Studio 新增)
-apps/web         React + Vite,AG-UI 客户端
-apps/server      Bun + Hono + Mastra
+apps/studio      Next.js 16 单体(my-shipany-two 模板整体落位):better-auth + admin 后台 + Drizzle + AI SDK 5 chat,Mastra 跑在 Route Handler
 packages/domain  Zod Schema 唯一真相
 docs/studio/     M0 契约
 ```
+
+底座以模板整体进入 `apps/studio`,技能包(`skills/` `viewer/` `scripts/` `docs/`)原位不动,仍是仓库身份;原 `apps/web`(Vite)与 `apps/server`(Hono)脚手架废弃,物理移除随迁移任务执行。否决了另两种进入方式:模板占仓库根、技能包降级为子目录——让工具服务于底座,方向反了;拆仓库——即本 ADR 的 Rejected 第一条,方法论双份真相以另一种形式重现。已知未验证风险留给迁移任务:npm workspaces 把模板 150+ 依赖 hoist 到根 `node_modules` 后 Next turbopack 的解析(monorepo 通常需 `outputFileTracingRoot`),以及根 install 时模板 `postinstall: fumadocs-mdx` 会执行。
 
 需要动三处现有设施,均为加法,不改既有行为:`validate-skills.mjs` 的 `isSkippablePath` 纳入 `apps/`、`packages/`(该校验器递归扫全仓库并对每个文件套禁用模式);`expectedSkills` 硬编码清单纳入 Studio 新技能——这条约束是收益而非负担,它逼新技能进入同一套质量门;`npm test` 拆为 `test:skills` 与 `test:studio`,CI 并列执行。
 

@@ -222,12 +222,13 @@ Keep the map aligned with the terrain, or the terrain will be lost.
 
 # toc-skills - TOC 思维流程技能包 + TOC Studio 教练工作台
 
-Markdown Skill 契约 + Node 22 原生类型剥离 + Zod 4 + React 19 + Vite 8 + Hono 4 + Mastra 1 + AG-UI + SQLite/LibSQL
+Markdown Skill 契约 + Node 22 原生类型剥离 + Zod 4 + Next.js 16 + React 19 + better-auth + Drizzle + AI SDK 5 + Mastra 1 + SQLite/LibSQL（D-10 定案；旧 Vite/Hono 脚手架废弃，物理移除随迁移任务）
 
 一个仓库承载两个产品，边界靠**分发方式**划清：技能包的安装只拷 `skills/toc-*`（见 README），因此 Studio 的 `apps/` 与 `packages/` 不进入任何技能包用户的安装内容。合仓的理由是方法论只能有一份——Studio 的 Skill 从 `skills/` 提炼，分仓会让 TOC 推理规则出现两份人工同步的副本（见 `docs/studio/adr/0007`）。
 
 <directory>
 skills/ - TOC 方法论唯一真相，14 个 Skill 各自独立可达，由 toc-thinking 单点路由；`validate-skills.mjs` 硬编码清单断言其完整性，增删必须同步该清单
+apps/ - Studio 宿主；D-10 后由 studio/(Next.js 16 单体, my-shipany-two 模板) 承载，现存 web/(Vite) 与 server/(Hono) 为废弃脚手架，移除随迁移任务
 docs/ - 研究、ADR、案例与 Studio 契约 (4 子目录: adr/ 技能包决策, studio/ Studio 的 M0 冻结契约与验证记录, toc-cases/ 真实案例, toc-suite/ 逻辑门与测试场景)
 packages/ - Studio 跨端共享真相 (1 子目录: domain/ 领域 Schema、状态机、校验、错误码)
 scripts/ - 校验与发布工具链，validate-skills.mjs 递归扫全仓库拒绝本地路径泄漏，version.mjs 强制 SemVer 与 CHANGELOG 一致
