@@ -41,7 +41,7 @@
 | S05 | 打通 Mastra ↔ AI SDK 5 chat | S04 | `@mastra/ai-sdk` 接入模板 chat：浏览器可见流式回复，可取消；`data-workflow`（`status === "suspended"`）卡片渲染与 `resumeData` 恢复回传实测（S00 留下的浏览器层验证点），并发暂停隔离有结论；模板 `chat`/`chat_message` 与 Studio `messages` 表的关系界定并记录 |
 | S06 | 实现 domain Zod Schema | S01 S02 | 十条不变量各有对应测试；错误码集中一处 |
 | S07 | 建库与 migration | S06 | Drizzle migration 可重复执行；Studio 表落 `schema.studio.sqlite.ts`（`adr/0008` 加注）；cases/messages 表就绪并带 `user_id` 归属列（级联删除，`adr/0009`） |
-| S08 | 案例创建与恢复 | S07 | FR-01：刷新后消息、图谱、状态不丢 |
+| S08 | 案例创建与恢复 | S07 | FR-01：刷新后消息、图谱、状态不丢；含 `proposed` 提案卡按 GraphProposal 行重挂载，不依赖 run 存活（D-11，`adr/0012`） |
 | S09 | 教练基础策略 | S03 S05 | 一轮一个主要问句；`coachAction` 随事件流发出 |
 
 S04 的验收里那句 `npm test` 全绿不是形式：该校验器递归扫全仓库并对每个文件套禁用模式（`validate-skills.mjs:467`），新目录若不纳入跳过清单会直接让 CI 红。
@@ -67,7 +67,7 @@ D-09 已定（`adr/0010`）：三个 Skill 是一等 TOC 技能——正规 SKIL
 |---|---|---|---|
 | S14 | `stage_logic_chain_proposal` | S06 S11 D-06 | S1～S9 校验齐全；失败返回可行动错误码，不弹卡片 |
 | S15 | `LogicChainProposalCard` | S05 S14 D-04 | 卡片内容按 proposalId 从服务端取，不经 LLM 复述 |
-| S16 | 确认/质疑/暂存流转 | S14 S15 | 状态机三分支；质疑走 parent 链而非新建重复提案 |
+| S16 | 确认/质疑/暂存流转 | S14 S15 | 状态机三分支；质疑走 parent 链而非新建重复提案；裁决与 resume 解耦——确定性处理成功后 `AGENT_RESUME_*` 全族降级为新轮续话，不回滚裁决（`adr/0012`） |
 | S17 | 确定性 Graph Commit | S16 D-07 | 单事务；`proposal_id` UNIQUE 挡住双击；C1～C5 齐全 |
 
 S17 是 INV-01 的落地点。验收必须包含一条负向测试：**不存在第二条写入正式图谱的代码路径**——GraphService 除 `commitProposal` 外不导出任何写方法。
@@ -116,7 +116,7 @@ S06 ──► S14 ──► S15 ──► S16 ──► S17 ──► S18 ──
 |---|---|---|
 | ~~D-01 AG-UI 中断恢复~~ | ~~S00~~ | 已定：Agent 层实测可用（`research/0001`；适配器结论随 D-10 改判） |
 | ~~D-02 用户身份~~ | ~~S07~~ | 已定：better-auth 强制登录（`adr/0009`） |
-| D-11 提案暂停超时与恢复 | `AGENT-TURN-CONTRACT.md` 第 10 节补全、S24 | M2 |
+| ~~D-11 提案暂停超时与恢复~~ | ~~`AGENT-TURN-CONTRACT.md` 第 10 节补全、S24~~ | 已定：提案永不过期，恢复降级为新轮续话（`adr/0012`） |
 | ~~D-09 Skill 形态~~ | ~~S10 S11~~ | 已定：一等 TOC 技能 + codegen 签入（`adr/0010`） |
 | ~~D-08 摘要维护~~ | ~~S12~~ | 已定：图谱版本变化后全量再生成（`adr/0011`） |
 | D-06 近重复阈值 | S14 | M3 |

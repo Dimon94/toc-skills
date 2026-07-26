@@ -48,6 +48,7 @@
 | Context 规划 | MVP 用规则不用 LLM，四套装配 | `AGENT-TURN-CONTRACT.md` 6 |
 | Skill 形态（D-09） | 三个 Studio Skill 是一等 TOC 技能：正规 SKILL.md 进 `skills/`、保留 `toc-*` 名随 CLI 安装；derived-from 内容哈希 pin 防漂移；Studio 经构建时 codegen 消费签入产物 | `adr/0010`、[#44](https://github.com/Dimon94/toc-skills/issues/44) |
 | 摘要维护（D-08） | `summary` 由专职 Summarizer 在图谱版本变化（commit 与 revert）后异步全量再生成，绝不增量改写；6.1 装配常驻 `initial_problem`；`activeFrontier` 每轮可变维持契约现状 | `adr/0011`、[#45](https://github.com/Dimon94/toc-skills/issues/45) |
+| 暂停提案的超时与恢复（D-11） | 无业务超时不配 retention，永存 + 惰性降级；重挂载与恢复唯一权威为 GraphProposal 行，`listSuspendedRuns` 出用户路径；裁决与 resume 解耦，`AGENT_RESUME_*` 全族降级为新轮续话，`runId`+`toolCallId` 一次性消耗，状态机零新增 | `adr/0012`、[#52](https://github.com/Dimon94/toc-skills/issues/52) |
 
 ## 待定决策
 
@@ -80,12 +81,6 @@
 **倾向**：拒绝提交，但教练必须把"这里似乎构成一个循环"作为发现讲给用户，并作为下一轮的话题。渲染循环留到 V1。
 **何时必须定**：M3。
 
-### [D-11 · 提案暂停的超时与恢复语义](https://github.com/Dimon94/toc-skills/issues/52)
-**挡住什么**：`AGENT-TURN-CONTRACT.md` 第 10 节的补全。D-10 改用 AI SDK 后，暂停从协议级 Interrupt 降为 `data-workflow` part 的数据级信号——前端不接，Agent 只是停着等。不定 suspended run 的存活期、刷新后凭 `runId` + `toolCallId` 重挂载提案卡、超时后提案落什么状态这三件事，FR-01 对"正处于提案中"的案例就是空话。
-**已知机制**：相关键持久化已定（`research/0001`）；恢复入口在 `DefaultChatTransport.prepareSendMessagesRequest`。未知的是 Mastra suspended run 跨进程重启的存活语义，可先派生一次小型 research 实测再裁决。
-**何时必须定**：M2（补 `AGENT-TURN-CONTRACT.md` 时）。
-**出身**：自雾区"错误恢复的具体行为"析出的第一片；提交失败本地保留、断线重连、渲染失败仍留在雾中。
-
 ## 尚未规格化
 
 这些已知需要，但还没到必须定的时候，登记以防遗忘：
@@ -98,6 +93,7 @@
 - Observability 的具体指标落点（PRD 第 28 节列了指标，未定采集方式）
 - 浏览器层 HITL 未验证：`@mastra/ai-sdk` 把 Agent 暂停映射为 `data-workflow` part（`status === "suspended"`）后的卡片渲染、`prepareSendMessagesRequest` 带 `runId` + `resumeData` 的恢复回传、并发暂停的隔离。`research/0001` 只验到 Agent 层；验证点已落 BACKLOG 新 S05
 - 模板既有 chat 资产与 Studio 的关系：`chat`/`chat_message` 表、`blocks/chat/` 组件与 Studio 的 `messages` 表（`DOMAIN-MODEL.md` 3.2 已冻结形状）如何界定——复用、并存还是独立建表；界定项已挂在 BACKLOG 新 S05 验收
+- 提案悬置期间的继续对话：用户绕开待裁决卡片继续聊时，`PlannedContext` 是否携带该提案、教练如何引导回卡片（S9 挡新提案故机制上安全，纯交互设计，近 D-04 的领地）。D-11 裁定悬置无限期（`adr/0012`）后此情形成为常态而非边角，析出防遗忘
 
 ## 明确不做
 
