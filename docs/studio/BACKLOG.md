@@ -52,12 +52,12 @@ S04 的验收里那句 `npm test` 全绿不是形式：该校验器递归扫全�
 
 | # | 任务 | 依赖 | 验收 |
 |---|---|---|---|
-| S10 | `toc-discovery` | S09 D-09 | 输出符合 `DiscoveryOutput`；候选假设三段齐全 |
-| S11 | `toc-causal-reasoning` | S09 D-09 | 事实/解读/假设三分类；能指出逻辑缺口与方向疑点 |
+| S10 | `toc-discovery` | S09 | `skills/toc-discovery/SKILL.md` 为唯一真相（`adr/0010`）：harness 中立、derived-from 哈希 pin 过 validator、codegen 产物签入且 CI 干净检查就位；输出符合 `DiscoveryOutput`；候选假设三段齐全 |
+| S11 | `toc-causal-reasoning` | S09 S10 | `skills/toc-causal-reasoning/SKILL.md` 为唯一真相，复用 S10 落地的机械；事实/解读/假设三分类；能指出逻辑缺口与方向疑点 |
 | S12 | Context Planner | S08 D-08 | 四套装配各有测试；Agent 拿不到规划外的上下文 |
 | S13 | Coach Action Trace | S09 | `coach.action.selected`、`skill.loaded` 可观测 |
 
-D-09 卡住 S10 与 S11：三个 Skill 以什么形态与现有 14 个 `SKILL.md` 共存尚未定。定错会重新引入方法论双份真相，也就废掉 `adr/0007` 的核心理由。
+D-09 已定（`adr/0010`）：三个 Skill 是一等 TOC 技能——正规 SKILL.md 进 `skills/` 并入 `expectedSkills`，正文 harness 中立，derived-from 内容哈希 pin 由 validator 强制，Studio 经构建时 codegen 消费签入产物。共享机械（codegen 脚本、validator 新规则、CI 干净检查）随 S10 首次落地，故 S11 依赖 S10；技能写成可独立使用的 agent 技能后，CLI 直测是 M2 的免费测试通道——SKILL.md 写完当天即可在 Claude Code 里验教练方法论，不等 UI。
 
 ## M3 · 语义提案与确认
 
@@ -117,7 +117,7 @@ S06 ──► S14 ──► S15 ──► S16 ──► S17 ──► S18 ──
 | ~~D-01 AG-UI 中断恢复~~ | ~~S00~~ | 已定：Agent 层实测可用（`research/0001`；适配器结论随 D-10 改判） |
 | ~~D-02 用户身份~~ | ~~S07~~ | 已定：better-auth 强制登录（`adr/0009`） |
 | D-11 提案暂停超时与恢复 | `AGENT-TURN-CONTRACT.md` 第 10 节补全、S24 | M2 |
-| D-09 Skill 形态 | S10 S11 | 写第一个 Skill 前 |
+| ~~D-09 Skill 形态~~ | ~~S10 S11~~ | 已定：一等 TOC 技能 + codegen 签入（`adr/0010`） |
 | D-08 摘要维护 | S12 | M2 |
 | D-06 近重复阈值 | S14 | M3 |
 | D-04 按钮措辞 | S15 | M3 |

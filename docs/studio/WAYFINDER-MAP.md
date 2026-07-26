@@ -46,6 +46,7 @@
 | 置信度表达 | 只用语义状态，不用数字百分比 | `adr/0004` |
 | 删除语义 | 只有 retired，无物理删除 | `adr/0004` |
 | Context 规划 | MVP 用规则不用 LLM，四套装配 | `AGENT-TURN-CONTRACT.md` 6 |
+| Skill 形态（D-09） | 三个 Studio Skill 是一等 TOC 技能：正规 SKILL.md 进 `skills/`、保留 `toc-*` 名随 CLI 安装；derived-from 内容哈希 pin 防漂移；Studio 经构建时 codegen 消费签入产物 | `adr/0010`、[#44](https://github.com/Dimon94/toc-skills/issues/44) |
 
 ## 待定决策
 
@@ -82,12 +83,6 @@
 **挡住什么**：Context Planner 的普通对话装配依赖 `case.summary`，但没人定义它由谁写、多久更新一次。若每轮都让 LLM 重写，成本与漂移都不可控。
 **倾向**：每次 commit 后由教练更新一次，非每轮。
 **何时必须定**：M2 做 Context Planner 时。
-
-### [D-09 · 三个 Skill 以什么形态存在于 skills/](https://github.com/Dimon94/toc-skills/issues/44)
-**挡住什么**：`validate-skills.mjs` 的 `expectedSkills` 清单，以及"方法论唯一真相"这一承诺的落地方式。Studio 的 Skill 是 TypeScript 模块，现有 14 个是 `SKILL.md`——两者如何共存需要定形。
-**候选**：Studio Skill 只写薄 TS 壳，正文引用 `skills/toc-*/SKILL.md` 的内容；或新建 `skills/studio-*` 与现有并列。
-**D-10 连带**（票内已留注）：Next bundler 边界下 Route Handler 读仓库根 `skills/*.md` 需 `outputFileTracingIncludes` 显式声明，给"薄壳引用正文"这条路加了工程成本。
-**何时必须定**：M2 写第一个 Skill 之前。这是 `adr/0007` 承诺的兑现点，定错就会重新出现双份真相。
 
 ### [D-11 · 提案暂停的超时与恢复语义](https://github.com/Dimon94/toc-skills/issues/52)
 **挡住什么**：`AGENT-TURN-CONTRACT.md` 第 10 节的补全。D-10 改用 AI SDK 后，暂停从协议级 Interrupt 降为 `data-workflow` part 的数据级信号——前端不接，Agent 只是停着等。不定 suspended run 的存活期、刷新后凭 `runId` + `toolCallId` 重挂载提案卡、超时后提案落什么状态这三件事，FR-01 对"正处于提案中"的案例就是空话。
