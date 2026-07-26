@@ -34,9 +34,9 @@ export const caseSchema = z.object({
   /** 用户最初的问题原文，只写一次。后来的重新表述是新 Message，不回填这里。 */
   initialProblem: text,
   status: caseStatusSchema,
-  /** 教练维护的摘要，供 Context Planner 装配普通对话上下文。 */
+  /** 案例摘要：图谱版本变化后由专职 Summarizer 全量再生成，轮内不改写（adr/0011）。 */
   summary: z.string().default(""),
-  /** 一句话：当前最值得推进的问题。不是待办列表。 */
+  /** 一句话：当前最值得推进的问题，每轮可经 frontierUpdate 更新。不是待办列表。 */
   activeFrontier: z.string().default(""),
   ownerId: id,
   createdAt: z.date(),

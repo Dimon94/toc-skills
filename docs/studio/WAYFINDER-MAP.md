@@ -47,6 +47,7 @@
 | 删除语义 | 只有 retired，无物理删除 | `adr/0004` |
 | Context 规划 | MVP 用规则不用 LLM，四套装配 | `AGENT-TURN-CONTRACT.md` 6 |
 | Skill 形态（D-09） | 三个 Studio Skill 是一等 TOC 技能：正规 SKILL.md 进 `skills/`、保留 `toc-*` 名随 CLI 安装；derived-from 内容哈希 pin 防漂移；Studio 经构建时 codegen 消费签入产物 | `adr/0010`、[#44](https://github.com/Dimon94/toc-skills/issues/44) |
+| 摘要维护（D-08） | `summary` 由专职 Summarizer 在图谱版本变化（commit 与 revert）后异步全量再生成，绝不增量改写；6.1 装配常驻 `initial_problem`；`activeFrontier` 每轮可变维持契约现状 | `adr/0011`、[#45](https://github.com/Dimon94/toc-skills/issues/45) |
 
 ## 待定决策
 
@@ -79,11 +80,6 @@
 **倾向**：拒绝提交，但教练必须把"这里似乎构成一个循环"作为发现讲给用户，并作为下一轮的话题。渲染循环留到 V1。
 **何时必须定**：M3。
 
-### [D-08 · 案例摘要谁来维护、何时更新](https://github.com/Dimon94/toc-skills/issues/45)
-**挡住什么**：Context Planner 的普通对话装配依赖 `case.summary`，但没人定义它由谁写、多久更新一次。若每轮都让 LLM 重写，成本与漂移都不可控。
-**倾向**：每次 commit 后由教练更新一次，非每轮。
-**何时必须定**：M2 做 Context Planner 时。
-
 ### [D-11 · 提案暂停的超时与恢复语义](https://github.com/Dimon94/toc-skills/issues/52)
 **挡住什么**：`AGENT-TURN-CONTRACT.md` 第 10 节的补全。D-10 改用 AI SDK 后，暂停从协议级 Interrupt 降为 `data-workflow` part 的数据级信号——前端不接，Agent 只是停着等。不定 suspended run 的存活期、刷新后凭 `runId` + `toolCallId` 重挂载提案卡、超时后提案落什么状态这三件事，FR-01 对"正处于提案中"的案例就是空话。
 **已知机制**：相关键持久化已定（`research/0001`）；恢复入口在 `DefaultChatTransport.prepareSendMessagesRequest`。未知的是 Mastra suspended run 跨进程重启的存活语义，可先派生一次小型 research 实测再裁决。
@@ -94,7 +90,7 @@
 
 这些已知需要，但还没到必须定的时候，登记以防遗忘：
 
-- 错误恢复的具体行为：Agent 调用超时重试、提案提交失败的本地保留、Chat 断线重连、图谱渲染失败（PRD 提了"错误恢复"但无设计）。提案暂停的超时与恢复已析出为 D-11，不再属于此项
+- 错误恢复的具体行为：Agent 调用超时重试、提案提交失败的本地保留、Chat 断线重连、图谱渲染失败、Summarizer 再生成失败后的摘要陈旧（`adr/0011` 新引入的失败面）（PRD 提了"错误恢复"但无设计）。提案暂停的超时与恢复已析出为 D-11，不再属于此项
 - Markdown / JSON 导出的确切格式（FR-15）
 - 知识点索引的呈现（FR-17）
 - MVP 终点的用户感知：教练如何宣布"可以停在这里"，避免用户等待一个不会到来的根因结论

@@ -112,8 +112,12 @@ MVP 用规则，不用 LLM 规划。规则可测试、可解释、成本为零�
 ### 6.1 普通对话
 
 ```text
-案例摘要 + 最近 5 轮消息 + active_frontier + 一个未解决的主要问题
+initial_problem + 案例摘要 + 最近 5 轮消息 + active_frontier + 一个未解决的主要问题
 ```
+
+`initial_problem` 常驻装配（`adr/0011`）：新案例的摘要是空串，首个 commit 前若对话超过 5 轮，开场陈述会滑出消息窗口——这一列只写一次、永不改写，带上它是零成本的结构性堵洞。
+
+案例摘要不在对话轮内维护：图谱版本每次变化（commit 与 revert）后，服务端异步触发专职 Summarizer 从底稿（`initial_problem` + 已 commit 图谱 + 消息史）全量再生成，提示词分图谱摘要与背景事实两节，绝不增量改写——漂移不复利（`adr/0011`）。因此本契约的输出没有 `summaryUpdate` 字段。
 
 ### 6.2 用户选中节点
 
@@ -184,7 +188,7 @@ type AgentTurnResult = {
   graphProposal?: { proposalId: string }     // stage 成功后由服务端回填
   teachingMoment?: { conceptId: string; shortExplanation: string; practicePrompt?: string }
   nextQuestion?: string
-  frontierUpdate?: string                    // 更新 case.active_frontier
+  frontierUpdate?: string                    // 更新 case.active_frontier，每轮可变（adr/0011）
 }
 ```
 

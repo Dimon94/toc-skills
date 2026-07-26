@@ -4,7 +4,7 @@
 
 TOC Studio 的架构决策记录。体例沿用仓库根的 `docs/adr/`：密集散文陈述决策与理由，`Rejected` 段落列出被否方案及其代价，末尾标注影响范围。编号自成空间，与根 `docs/adr/` 的 0001–0005 无关。
 
-十份决策构成一条推理链：0001 选定 Runtime，0002 选定 Agent 与 UI 之间的协议，0003 选定图谱渲染层并锁定单向数据流，0004 确立正式图谱的唯一写入路径，0005 说明为何真相必须是结构化图谱而非 Markdown（0004 的必要条件），0006 收敛 Agent 与 Skill 的数量与边界，0007 划定仓库边界并推翻 PRD 的分仓建议，0008 决定从第一天起使用版本化 migration，0009 把身份交给底座的 better-auth 并以强制登录换归属完整，0010 把 0006 的三个 Skill 落成一等 TOC 技能、以哈希血统与构建时 codegen 兑现 0007 的唯一真相承诺。2026-07-26 的底座迁移（D-10，#51）修订了 0001/0007/0008、整篇重写了 0002——重写版保留了原方案立论被反转的过程，这是本编号空间唯一一次改判既有决策。
+十一份决策构成一条推理链：0001 选定 Runtime，0002 选定 Agent 与 UI 之间的协议，0003 选定图谱渲染层并锁定单向数据流，0004 确立正式图谱的唯一写入路径，0005 说明为何真相必须是结构化图谱而非 Markdown（0004 的必要条件），0006 收敛 Agent 与 Skill 的数量与边界，0007 划定仓库边界并推翻 PRD 的分仓建议，0008 决定从第一天起使用版本化 migration，0009 把身份交给底座的 better-auth 并以强制登录换归属完整，0010 把 0006 的三个 Skill 落成一等 TOC 技能、以哈希血统与构建时 codegen 兑现 0007 的唯一真相承诺，0011 让案例摘要随图谱版本全量再生成——0005 投影哲学在教练工作记忆上的延伸，以再生成代替增量改写杀死漂移复利。2026-07-26 的底座迁移（D-10，#51）修订了 0001/0007/0008、整篇重写了 0002——重写版保留了原方案立论被反转的过程，这是本编号空间唯一一次改判既有决策。
 
 ## 成员清单
 
@@ -18,5 +18,6 @@ TOC Studio 的架构决策记录。体例沿用仓库根的 `docs/adr/`：密集
 0008-sqlite-with-migrations-from-day-one.md: SQLite/LibSQL + Drizzle，M0 起即版本化 migration，保住真实案例数据；D-10 加注 Studio 表独立 `schema.studio.sqlite.ts`、只维护 SQLite 方言。
 0009-better-auth-required-login.md: better-auth 会话强制登录承载身份；owner 列级联删除，列表按 userId 过滤，越权单资源 404 不泄露存在性。
 0010-studio-skills-are-first-class-toc-skills.md: 三个 Studio Skill 以正规 SKILL.md 进 `skills/` 并保留 `toc-*` 名随 CLI 安装（D-09，#44）；derived-from 内容哈希 pin 防静默漂移，Studio 经签入的 codegen 产物消费正文，TS 侧零方法论语句。
+0011-summary-regenerated-on-graph-change.md: `case.summary` 由专职 Summarizer 在图谱版本变化（commit 与 revert）后异步全量再生成，绝不增量改写（D-08，#45）；6.1 装配常驻 `initial_problem` 堵首个 commit 前的空窗；`activeFrontier` 每轮可变维持契约现状。
 
 [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md

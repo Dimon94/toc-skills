@@ -35,12 +35,14 @@ id                案例标识
 title             用户给的名字
 initial_problem   用户最初的问题原文，永不改写
 status            active | paused | completed
-summary           教练维护的案例摘要，供 Context Planner 使用
-active_frontier   一句话，当前最值得推进的问题
+summary           案例摘要，图谱版本变化后由 Summarizer 全量再生成（adr/0011）
+active_frontier   一句话，当前最值得推进的问题，每轮可变
 created_at / updated_at
 ```
 
 `initial_problem` 只写一次。用户后来的重新表述是新的 Message，不回填这里——否则会丢失"问题本身如何演变"这一诊断信息。
+
+`summary` 不在对话轮内维护：图谱版本每次变化（commit 与 revert）后，专职 Summarizer 从 `initial_problem` + 已 commit 图谱 + 消息史全量再生成，绝不增量改写，漂移不复利。`active_frontier` 则每轮可变，由 `AgentTurnResult.frontierUpdate` 承载——一句话无状态重生成，无可累积之物（`adr/0011`）。
 
 ### 3.2 Message
 
