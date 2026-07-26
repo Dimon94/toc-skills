@@ -1,0 +1,19 @@
+# docs/studio/
+
+> L2 | 父级: ../../AGENTS.md
+
+TOC Studio 的 M0 契约冻结区。Studio 是本仓库内的 Web 产品（`apps/web` + `apps/server`），与 `skills/` 同仓共存：`skills/` 保持 TOC 方法论的唯一真相，Studio 只做消费，不复制方法论（见 `adr/0007`）。安装技能包只拷 `skills/toc-*`，因此 Studio 的存在不影响技能包用户。本目录参与 `validate-skills.mjs` 的全仓禁用模式扫描，但不参与技能清单断言。
+
+四份契约的依赖方向是单向的，读的顺序即依赖顺序：领域模型定义术语与不变量，Patch 协议规定唯一写入路径，Turn Contract 规定教练每轮的输入输出，Wayfinder 与 Backlog 把前三者拆成可执行的决策与任务。`adr/` 记录决定，`research/` 记录支撑这些决定的实测证据。
+
+## 成员清单
+
+DOMAIN-MODEL.md: 术语、实体、状态机、十条不变量，是 `packages/domain` 的规格来源；INV-01（正式图谱只有一条写入路径）是全部设计的地基。
+GRAPH-PATCH-PROTOCOL.md: Proposal payload 形状、stage/commit 两阶段校验清单、commit 事务步骤与 revert 规则、统一错误码。
+AGENT-TURN-CONTRACT.md: 一轮的输入输出类型、13 个 Coach Action、四个决策关口、提案触发判据、Context Planner 四套装配规则、三个 Skill 的结构化接口、Agent 仅四个只读/提案 Tool。
+WAYFINDER-MAP.md: 目的地、已定决策、待定决策（D-xx）、尚未规格化的部分、明确不做的部分。管决策，不管代码任务。
+BACKLOG.md: 20 个初始 Issue 的范围、验收条件与依赖图，对齐 PRD 的 DoR/DoD。
+research/: 技术验证记录，每份判定一个 D-xx，含实测版本与原始输出；ADR 记录决定，这里记录证据。
+adr/: 八份架构决策记录，自成编号空间（仓库根的 `docs/adr/` 已占用 0001–0005，那是技能包自己的决策空间）。
+
+[PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md

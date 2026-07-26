@@ -340,10 +340,19 @@ function assertEqualArray(actual, expected, label) {
   }
 }
 
+// Build artifacts and lockfiles are generated, not authored: scanning them for
+// authored-content anchors yields only noise. Studio sources under apps/ and
+// packages/ stay in the scan on purpose - a local absolute path must not leak
+// into committed app code either.
+const generatedDirs = new Set(["dist", "build", "coverage", ".vite", ".turbo"]);
+
 function isSkippablePath(fullPath) {
   const rel = path.relative(root, fullPath);
   if (rel.startsWith(`docs${path.sep}adr${path.sep}`)) return true;
   if (rel.startsWith(`docs${path.sep}toc-cases${path.sep}`)) return true;
+  const segments = rel.split(path.sep);
+  if (segments.some((segment) => generatedDirs.has(segment))) return true;
+  if (segments.at(-1) === "package-lock.json") return true;
   return false;
 }
 

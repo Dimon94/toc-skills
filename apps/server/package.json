@@ -1,0 +1,17 @@
+{
+  "name": "@toc-studio/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TOC Studio 服务端：Hono 路由 + 领域服务 + Agent Runtime 挂载点。",
+  "scripts": {
+    "dev": "node --experimental-strip-types --watch src/index.ts",
+    "start": "node --experimental-strip-types src/index.ts",
+    "test": "node --experimental-strip-types --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "2.0.12",
+    "@toc-studio/domain": "*",
+    "hono": "4.12.32"
+  }
+}

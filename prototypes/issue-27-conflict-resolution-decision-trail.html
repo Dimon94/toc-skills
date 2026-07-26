@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>D-TOC 冲突解决决策轨迹 · Issue #27 Disposable Prototype</title>
+  <!--
+    THROWAWAY DECISION PROTOTYPE — issue #27 only. Do not ship or wire into viewer/index.html.
+    Question: 哪种交互序列能完整展示冲突解决 trail，同时绝不把 candidate 误示为 proof？
+    Three structural variants, switchable via ?variant=A|B|C.
+    Run: python3 -m http.server 4173 --directory prototypes
+  -->
+  <style>
+    :root {
+      --ink: #13231e;
+      --muted: #64716c;
+      --paper: #f7f5ef;
+      --panel: #fffefb;
+      --line: #dcded7;
+      --green: #0e7c66;
+      --green-soft: #e5f4ef;
+      --amber: #b65f00;
+      --amber-soft: #fff2dc;
+      --red: #a33a36;
+      --red-soft: #fae9e6;
+      --blue: #315e88;
+      --blue-soft: #eaf1f8;
+      --violet: #684d92;
+      --violet-soft: #f0eafa;
+      --shadow: 0 18px 50px rgba(36, 45, 41, .10);
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--paper); color: var(--ink); }
+    button, select { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, select:focus-visible, [tabindex]:focus-visible {
+      outline: 3px solid rgba(49, 94, 136, .35);
+      outline-offset: 2px;
+    }
+    .hidden { display: none !important; }
+    .mono { font-family: "SFMono-Regular", Consolas, monospace; }
+    .eyebrow { color: var(--muted); font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .tiny { font-size: .72rem; line-height: 1.45; }
+    .small { font-size: .84rem; line-height: 1.5; }
+    .muted { color: var(--muted); }
+    .stack { display: grid; gap: 12px; }
+    .row { display: flex; align-items: center; gap: 10px; }
+    .spread { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .wrap { flex-wrap: wrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line);
+      border-radius: 999px; padding: 5px 9px; background: #fff; font-size: .72rem; font-weight: 750;
+    }
+    .pill.pass { color: var(--green); border-color: #a9d8ca; background: var(--green-soft); }
+    .pill.warn { color: var(--amber); border-color: #efc98a; background: var(--amber-soft); }
+    .pill.fail { color: var(--red); border-color: #ebb3ac; background: var(--red-soft); }
+    .pill.info { color: var(--blue); border-color: #b9cde0; background: var(--blue-soft); }
+    .pill.violet { color: var(--violet); border-color: #cdbce3; background: var(--violet-soft); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 4px 18px rgba(32, 45, 39, .04); }
+    .card-pad { padding: 18px; }
+    .status-ribbon {
+      position: sticky; top: 0; z-index: 40; display: grid; grid-template-columns: auto 1fr auto;
+      align-items: center; gap: 14px; min-height: 58px; padding: 10px 24px;
+      color: #5d3000; background: rgba(255, 242, 220, .96); border-bottom: 1px solid #e6bd77;
+      backdrop-filter: blur(14px);
+    }
+    .status-ribbon strong { font-size: .82rem; }
+    .status-ribbon .boundary { text-align: right; }
+    .page { max-width: 1400px; margin: 0 auto; padding: 24px 28px 110px; }
+    .page-header { margin-bottom: 22px; }
+    .page-header h1 { margin: 5px 0 4px; font-family: Georgia, "Noto Serif SC", serif; font-size: clamp(1.7rem, 3vw, 2.75rem); font-weight: 520; letter-spacing: -.025em; }
+    .page-header p { max-width: 820px; margin: 0; color: var(--muted); line-height: 1.6; }
+
+    .prototype-switcher {
+      position: fixed; z-index: 100; bottom: 18px; left: 50%; transform: translateX(-50%);
+      display: grid; grid-template-columns: 42px minmax(210px, auto) 42px; align-items: center;
+      padding: 6px; color: #f9faf9; background: #17251f; border: 1px solid rgba(255,255,255,.15);
+      border-radius: 999px; box-shadow: 0 16px 44px rgba(15, 25, 21, .34);
+    }
+    .prototype-switcher button { height: 38px; border: 0; border-radius: 50%; color: #fff; background: transparent; cursor: pointer; font-size: 1.2rem; }
+    .prototype-switcher button:hover { background: rgba(255,255,255,.12); }
+    .prototype-label { padding: 0 10px; text-align: center; font-size: .78rem; }
+    .prototype-label strong { display: block; }
+    .prototype-label span { color: #a9b9b1; font-size: .65rem; }
+
+    .cloud-mini { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; align-items: center; }
+    .cloud-node { position: relative; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: #fff; text-align: center; }
+    .cloud-node strong { display: block; font-size: .78rem; }
+    .cloud-node span { display: block; margin-top: 3px; color: var(--muted); font-size: .71rem; }
+    .cloud-node.a { grid-column: 2; }
+    .cloud-node.b { grid-column: 1; grid-row: 2; }
+    .cloud-node.c { grid-column: 3; grid-row: 2; }
+    .cloud-node.d { grid-column: 1; grid-row: 3; border-color: #91b9d7; background: var(--blue-soft); }
+    .cloud-node.dp { grid-column: 3; grid-row: 3; border-color: #c2adde; background: var(--violet-soft); }
+    .cloud-conflict { grid-column: 2; grid-row: 3; color: var(--red); text-align: center; font-size: .73rem; font-weight: 800; }
+    .checklist { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .checklist li { display: grid; grid-template-columns: 18px 1fr; gap: 8px; align-items: start; color: var(--muted); font-size: .78rem; line-height: 1.45; }
+    .checklist .check { color: var(--green); font-weight: 900; }
+    .checklist .open { color: var(--amber); font-weight: 900; }
+
+    .route-button {
+      width: 100%; border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: #fff; text-align: left; cursor: pointer;
+    }
+    .route-button:hover { border-color: #96a8a0; }
+    .route-button.active { color: #064c3f; border-color: #6db7a4; background: var(--green-soft); box-shadow: inset 4px 0 var(--green); }
+    .route-button strong, .route-button span { display: block; }
+    .route-button span { margin-top: 4px; color: var(--muted); font-size: .7rem; line-height: 1.35; }
+    .route-button.active span { color: #3c7064; }
+    .route-score { float: right; color: var(--green); font: 700 .68rem "SFMono-Regular", monospace; }
+    .route-score.pending { color: var(--muted); }
+
+    .group-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .group-tabs button { border: 1px solid var(--line); border-radius: 999px; padding: 7px 11px; background: #fff; cursor: pointer; font-size: .72rem; font-weight: 750; }
+    .group-tabs button.active { color: #fff; border-color: #17251f; background: #17251f; }
+    .coverage-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .coverage { padding: 13px; border: 1px solid #a9d8ca; border-radius: 14px; background: var(--green-soft); }
+    .coverage h4 { margin: 0 0 5px; color: #0b5e4d; font-size: .78rem; }
+    .coverage p { margin: 0; color: #3d6f64; font-size: .72rem; line-height: 1.45; }
+    .evidence-block { padding: 13px; border-left: 3px solid var(--blue); background: var(--blue-soft); border-radius: 0 12px 12px 0; }
+    .evidence-block strong { display: block; color: #234d74; font-size: .74rem; }
+    .evidence-block p { margin: 5px 0 0; color: #486983; font-size: .75rem; line-height: 1.5; }
+    .exception { padding: 12px; border: 1px dashed #d19d4c; border-radius: 12px; background: var(--amber-soft); }
+    .exception strong { color: #7d4300; font-size: .72rem; }
+    .exception p { margin: 4px 0 0; color: #8a5b27; font-size: .73rem; line-height: 1.45; }
+    .gate { border: 1px solid #d6a864; background: linear-gradient(135deg, #fff8ea, #fffdf8); }
+    .gate h3 { margin: 0; font-family: Georgia, serif; font-weight: 550; }
+    .gate-row { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 9px 0; border-top: 1px solid #ebddc7; font-size: .76rem; }
+    .gate-row:first-of-type { margin-top: 10px; }
+    .next-boundary { padding: 16px; color: #54356f; border: 1px solid #cbb6dd; border-radius: 16px; background: linear-gradient(135deg, var(--violet-soft), #fff); }
+    .next-boundary h4 { margin: 0 0 5px; font-family: Georgia, serif; }
+    .next-boundary p { margin: 0; font-size: .75rem; line-height: 1.5; }
+
+    /* Variant A — sequence-led */
+    .a-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr) 300px; gap: 18px; align-items: start; }
+    .step-rail { position: sticky; top: 76px; padding: 10px; }
+    .step-rail button { display: grid; grid-template-columns: 27px 1fr; gap: 9px; align-items: center; width: 100%; padding: 9px; border: 0; border-radius: 11px; background: transparent; text-align: left; cursor: pointer; }
+    .step-rail button:hover { background: #f3f3ed; }
+    .step-rail button.active { color: #075846; background: var(--green-soft); }
+    .step-index { display: grid; place-items: center; width: 25px; height: 25px; border: 1px solid var(--line); border-radius: 50%; background: #fff; font: 750 .68rem "SFMono-Regular", monospace; }
+    .step-rail button.done .step-index { color: #fff; border-color: var(--green); background: var(--green); }
+    .step-copy strong, .step-copy span { display: block; }
+    .step-copy strong { font-size: .75rem; }
+    .step-copy span { color: var(--muted); font-size: .62rem; }
+    .a-main { min-height: 660px; padding: 22px; }
+    .a-main h2 { margin: 5px 0 6px; font-family: Georgia, serif; font-size: 1.6rem; font-weight: 550; }
+    .a-inspector { position: sticky; top: 76px; padding: 17px; }
+    .a-inspector h3 { margin: 4px 0 12px; font-family: Georgia, serif; font-size: 1rem; }
+    .sequence-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+    .quiet-button, .primary-button { border: 1px solid var(--line); border-radius: 10px; padding: 9px 13px; background: #fff; cursor: pointer; font-size: .74rem; font-weight: 750; }
+    .primary-button { color: #fff; border-color: var(--green); background: var(--green); }
+
+    /* Variant B — route comparison workbench */
+    .b-layout { display: grid; grid-template-columns: minmax(260px, .8fr) minmax(520px, 1.55fr); gap: 18px; align-items: start; }
+    .route-matrix { padding: 16px; }
+    .route-matrix .route-button { margin-top: 9px; }
+    .trace-board { padding: 20px; overflow: hidden; }
+    .trace-line { display: grid; grid-template-columns: repeat(5, minmax(125px, 1fr)); gap: 10px; align-items: stretch; overflow-x: auto; padding: 5px 0 12px; }
+    .trace-stage { position: relative; min-height: 170px; padding: 13px; border: 1px solid var(--line); border-radius: 15px; background: #fff; }
+    .trace-stage:not(:last-child)::after { content: "→"; position: absolute; z-index: 3; right: -16px; top: 50%; transform: translateY(-50%); color: #89958f; font-weight: 900; }
+    .trace-stage h3 { margin: 6px 0 8px; font-size: .79rem; }
+    .trace-stage p { margin: 0; color: var(--muted); font-size: .7rem; line-height: 1.45; }
+    .trace-stage.candidate { border-color: #e1b268; background: #fffaf1; }
+    .trace-stage.boundary { border-style: dashed; border-color: #a98bc5; background: #fbf8ff; }
+    .b-lower { display: grid; grid-template-columns: 1.1fr .9fr; gap: 14px; margin-top: 14px; }
+
+    /* Variant C — audit dossier */
+    .c-layout { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 18px; align-items: start; }
+    .dossier { overflow: hidden; }
+    .dossier-cover { padding: 26px; color: #f9fbfa; background: #173129; }
+    .dossier-cover h2 { margin: 7px 0 6px; font-family: Georgia, serif; font-weight: 500; font-size: 1.9rem; }
+    .dossier-cover p { max-width: 730px; margin: 0; color: #bfcfc8; font-size: .8rem; line-height: 1.55; }
+    details { border-top: 1px solid var(--line); background: #fff; }
+    details[open] { background: #fffefb; }
+    summary { display: grid; grid-template-columns: 35px 1fr auto; align-items: center; gap: 12px; padding: 16px 20px; cursor: pointer; list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    summary:hover { background: #f7f7f2; }
+    .section-number { color: var(--muted); font: 750 .72rem "SFMono-Regular", monospace; }
+    .section-title strong, .section-title span { display: block; }
+    .section-title strong { font-size: .84rem; }
+    .section-title span { margin-top: 3px; color: var(--muted); font-size: .68rem; }
+    .detail-body { padding: 0 20px 20px 67px; }
+    .audit-side { position: sticky; top: 76px; display: grid; gap: 13px; }
+    .audit-side .card { padding: 16px; }
+    .audit-side h3 { margin: 4px 0 10px; font-family: Georgia, serif; font-size: 1rem; }
+
+    @media (max-width: 1060px) {
+      .a-layout { grid-template-columns: 180px minmax(0, 1fr); }
+      .a-inspector { position: static; grid-column: 1 / -1; }
+      .b-layout, .c-layout { grid-template-columns: 1fr; }
+      .audit-side { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .status-ribbon { grid-template-columns: 1fr auto; padding: 9px 14px; }
+      .status-ribbon .status-copy { grid-column: 1 / -1; grid-row: 2; }
+      .status-ribbon .boundary { grid-column: 2; grid-row: 1; }
+      .page { padding: 18px 14px 108px; }
+      .page-header h1 { font-size: 1.65rem; }
+      .a-layout { display: block; }
+      .step-rail { position: static; display: flex; overflow-x: auto; margin-bottom: 12px; padding: 7px; }
+      .step-rail button { min-width: 138px; }
+      .step-copy span { display: none; }
+      .a-main { min-height: auto; padding: 16px; }
+      .a-inspector { margin-top: 12px; }
+      .coverage-grid, .b-lower, .audit-side { grid-template-columns: 1fr; }
+      .cloud-mini { gap: 7px; }
+      .cloud-node { padding: 9px 6px; }
+      .trace-line { grid-template-columns: repeat(5, 158px); }
+      .route-matrix { padding: 12px; }
+      .trace-board { padding: 14px; }
+      .detail-body { padding: 0 14px 16px; }
+      summary { grid-template-columns: 25px 1fr; padding: 14px; }
+      summary > .pill { grid-column: 2; justify-self: start; }
+      .prototype-switcher { bottom: 10px; width: calc(100% - 20px); grid-template-columns: 42px 1fr 42px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="status-ribbon" aria-label="候选状态警示">
+    <span class="pill warn"><span class="dot"></span>Status: candidate</span>
+    <strong class="status-copy">候选门禁通过 ≠ 方案已验证。效果验证与负面分支验证均未完成。</strong>
+    <span class="boundary tiny"><b>下一边界</b><br>FRT effect + NBR</span>
+  </header>
+
+  <main class="page">
+    <header class="page-header spread wrap">
+      <div>
+        <span class="eyebrow">Disposable prototype · Issue #27</span>
+        <h1>冲突解决决策轨迹</h1>
+        <p>从已验证 cloud 出发，看清四路线如何由证据收敛为候选包；所有画面只读展示 CASE.md 的语义投影，不创建 validity，也不替代后续验证。</p>
+      </div>
+      <div class="row wrap" aria-label="全局状态">
+        <span class="pill pass">Cloud · defined</span>
+        <span class="pill info">Trail · decision_ready</span>
+        <span class="pill warn">CND001 · retained_for_validation</span>
+      </div>
+    </header>
+
+    <section id="variant-root" aria-live="polite"></section>
+  </main>
+
+  <nav class="prototype-switcher" aria-label="原型方案切换器">
+    <button type="button" id="prev-variant" aria-label="上一个方案">←</button>
+    <div class="prototype-label"><strong id="variant-label"></strong><span>← → 切换 · URL 可分享</span></div>
+    <button type="button" id="next-variant" aria-label="下一个方案">→</button>
+  </nav>
+
+  <script>
+    const variants = {
+      A: { name: 'Guided trail · 逐步读回' },
+      B: { name: 'Route workbench · 证据选路' },
+      C: { name: 'Audit dossier · 审阅档案' }
+    };
+
+    const routes = [
+      { id: 'change', name: 'Change++', target: 'D → C cross-pressure', score: 'strongest', note: '增加条件，使 D 保住 B 并覆盖 C', status: 'selected' },
+      { id: 'nochange', name: 'No Change++', target: "D′ → B cross-pressure", score: 'insufficient', note: "当前没有 D′ 可覆盖 B 的可迁移证据", status: 'explored' },
+      { id: 'when', name: 'When + When Not', target: "D ↔ D′ mutual exclusion", score: 'scope gap', note: '切换条件仍有适用范围缺口', status: 'explored' },
+      { id: 'another', name: 'Another Change', target: 'joint-needs barrier', score: 'unexamined', note: '尚无具体 N 与分别覆盖 B/C 的机制', status: 'unexamined' }
+    ];
+
+    const steps = [
+      { id: 'cloud', name: 'Validated cloud', short: '前置门禁' },
+      { id: 'routes', name: 'Four routes', short: '证据选路' },
+      { id: 'assumption', name: 'Assumption', short: '读回与存在性' },
+      { id: 'challenge', name: 'Challenge', short: '反证与例外' },
+      { id: 'candidate', name: 'Candidate group', short: '显式组合' },
+      { id: 'coverage', name: 'B / C coverage', short: '双边机制' },
+      { id: 'boundary', name: 'Next boundary', short: '验证而非实施' }
+    ];
+
+    let state = {
+      variant: getVariant(),
+      step: 'cloud',
+      route: 'change',
+      group: 'single'
+    };
+
+    function getVariant() {
+      const value = new URLSearchParams(location.search).get('variant');
+      return variants[value] ? value : 'A';
+    }
+
+    function setVariant(key) {
+      state.variant = key;
+      const url = new URL(location.href);
+      url.searchParams.set('variant', key);
+      history.replaceState({}, '', url);
+      render();
+    }
+
+    function cycleVariant(delta) {
+      const keys = Object.keys(variants);
+      const next = (keys.indexOf(state.variant) + delta + keys.length) % keys.length;
+      setVariant(keys[next]);
+    }
+
+    function selectRoute(id) { state.route = id; render(); }
+    function selectGroup(id) { state.group = id; render(); }
+    function selectStep(id) { state.step = id; render(); }
+
+    function routeButtons() {
+      return routes.map(route => `
+        <button type="button" class="route-button ${state.route === route.id ? 'active' : ''}" data-route="${route.id}" aria-pressed="${state.route === route.id}">
+          <span class="route-score ${route.score === 'strongest' ? '' : 'pending'}">${route.score}</span>
+          <strong>${route.name}</strong><span>${route.target}<br>${route.note}</span>
+        </button>`).join('');
+    }
+
+    function cloudView(compact = false) {
+      return `<div class="stack">
+        <div class="spread wrap"><span class="pill pass">CLD001 · defined</span><span class="tiny muted">scope: 当前交付团队 · Q3</span></div>
+        <div class="cloud-mini" ${compact ? 'style="max-width:540px"' : ''}>
+          <div class="cloud-node a"><strong>A · 目标</strong><span>稳定兑现客户承诺</span></div>
+          <div class="cloud-node b"><strong>B · 需求</strong><span>快速响应高价值变更</span></div>
+          <div class="cloud-node c"><strong>C · 需求</strong><span>保护已承诺交付流</span></div>
+          <div class="cloud-node d"><strong>D · 行动</strong><span>允许紧急插单</span></div>
+          <div class="cloud-conflict">D ⟂ D′<br>双向互斥已检查</div>
+          <div class="cloud-node dp"><strong>D′ · 行动</strong><span>冻结迭代范围</span></div>
+        </div>
+        <ul class="checklist">
+          <li><span class="check">✓</span><span>Entity 与 necessity read-back 通过；edge assumptions 可解析。</span></li>
+          <li><span class="check">✓</span><span>Mutual exclusion 与 cross-pressure 均已检查。</span></li>
+          <li><span class="check">✓</span><span>这证明 cloud 已定义，不证明任何候选 solution。</span></li>
+        </ul>
+      </div>`;
+    }
+
+    function assumptionView() {
+      const route = routes.find(item => item.id === state.route);
+      return `<div class="stack">
+        <div class="spread wrap"><span class="pill info">BRN001 · ${route.status}</span><span class="pill ${route.id === 'change' ? 'pass' : 'warn'}">${route.name}</span></div>
+        <div class="card card-pad">
+          <span class="eyebrow">ASM014 · conflict assumption</span>
+          <h3 style="margin:7px 0 4px">${route.id === 'change' ? '紧急插单一旦进入迭代，就必然打断所有已承诺工作。' : route.note}</h3>
+          <p class="small muted" style="margin:0">路线读回：如果采取 D，同时“插单必须全量打断当前流”成立，那么 C 无法得到保障。</p>
+        </div>
+        <div class="coverage-grid">
+          <div class="card card-pad"><span class="eyebrow">Clarity</span><p class="small"><b>pass</b> · 单一 claim，主体、条件与结果明确；无隐藏因果链。</p></div>
+          <div class="card card-pad"><span class="eyebrow">Existence</span><p class="small"><b>pass</b> · F021/F024 证明当前规则确实全量抢占，但适用范围可被检查。</p></div>
+        </div>
+      </div>`;
+    }
+
+    function challengeView() {
+      return `<div class="stack">
+        <div class="evidence-block"><strong>CHL006 · falsify-first check · executed</strong><p>对比 6 次紧急插单：其中 2 次通过容量保护 lane 处理，未打断已承诺工作。Evidence: F031, QTE018。</p></div>
+        <div class="exception"><strong>Exception · scope-limited</strong><p>仅当插单 ≤ 20% 可用容量、具备明确退出条件且不占用发布冻结窗口时成立。外部类比未被计入。</p></div>
+        <div class="card card-pad">
+          <div class="spread wrap"><span class="pill pass">Outcome · scope_limited</span><span class="pill info">Transferability · pass</span></div>
+          <p class="small"><b>可建立的 break：</b>为高价值插单设置 20% 保护 lane，并在容量耗尽时切回冻结规则。</p>
+          <p class="tiny muted">“没有找到反例”不能授权 Inject；这里的授权来自当前 scope 内的可追溯反例与可建立条件。</p>
+        </div>
+      </div>`;
+    }
+
+    function groupTabs() {
+      const labels = { single: 'single', and: 'AND', or: 'OR', alternatives: 'alternatives' };
+      return `<div class="group-tabs" role="tablist" aria-label="候选组合类型">${Object.entries(labels).map(([id, label]) => `<button type="button" role="tab" data-group="${id}" class="${state.group === id ? 'active' : ''}" aria-selected="${state.group === id}">${label}</button>`).join('')}</div>`;
+    }
+
+    function groupView() {
+      const content = {
+        single: { id: 'CND001', title: '一个原子改变独立完成 break 与 B/C coverage', members: 'INJ008 · breaks_assumption:ASM014；supports_coverage:COV011,COV012', proof: '恰好一个 member；包级 B/C coverage 均可解析。', gate: 'pass' },
+        and: { id: 'CND002', title: '两个改变共同构成最小必要组合', members: 'INJ008 · breaks ASM014；INJ009 · enables_member:INJ008', proof: '移除 INJ008 失去 assumption break；移除 INJ009 失去保护 lane capacity。', gate: 'pass' },
+        or: { id: 'CND003', title: '同一角色的两个可替代改变', members: 'INJ010 或 INJ011；每个 member 都独立覆盖 B 与 C', proof: '不能把“一个只覆盖 B + 一个只覆盖 C”伪装成 OR。', gate: 'pass' },
+        alternatives: { id: 'ALT001', title: '两个独立 gate 的候选包进行比较', members: 'CND001（Change++）／CND004（When+When Not）', proof: '不合并 evidence，不汇总 coverage；每个 package 独立 pass 或 fail。', gate: 'compared' }
+      }[state.group];
+      return `<div class="stack">
+        ${groupTabs()}
+        <div class="card card-pad">
+          <div class="spread wrap"><span class="eyebrow">${content.id}</span><span class="pill warn">Status · candidate</span></div>
+          <h3 style="margin:8px 0 6px">${content.title}</h3>
+          <p class="small"><b>Members / roles：</b>${content.members}</p>
+          <p class="small muted"><b>Group proof：</b>${content.proof}</p>
+          <div class="row wrap"><span class="pill pass">Gate · ${content.gate}</span><span class="pill info">flat operator</span><span class="pill info">refs resolved</span></div>
+        </div>
+        <p class="tiny muted">切换上方类型是在检查数据表达能力；不会改变 CASE.md，也不会把某一组自动设为最终选择。</p>
+      </div>`;
+    }
+
+    function coverageView() {
+      return `<div class="stack">
+        <div class="coverage-grid">
+          <article class="coverage"><h4>COV011 · Need B coverage</h4><p><b>机制：</b>保护 lane 让高价值变更在上限内快速进入。<br><b>Provider：</b>INJ008<br><b>Condition：</b>≤ 20% capacity<br><b>Evidence：</b>F031, F034<br><b>Predicted effect：</b>响应时间下降（未验证）</p></article>
+          <article class="coverage"><h4>COV012 · Need C coverage</h4><p><b>机制：</b>容量上限与退出条件阻止已承诺流被打断。<br><b>Provider：</b>INJ008<br><b>Condition：</b>冻结窗口禁入<br><b>Evidence：</b>F024, F031<br><b>Predicted effect：</b>承诺命中率不下降（未验证）</p></article>
+        </div>
+        <div class="card card-pad"><span class="eyebrow">Support assumptions</span><p class="small">ASM019 / ASM020 · clarity: pass · existence: pass · evidence refs resolved</p><p class="tiny muted">B 与 C 必须分开检查；一段笼统的“兼顾 B/C”文字不能通过。</p></div>
+      </div>`;
+    }
+
+    function gateView() {
+      return `<div class="stack">
+        <div class="card card-pad gate">
+          <div class="spread wrap"><div><span class="eyebrow">Candidate-only gate</span><h3>CND001 · pass</h3></div><span class="pill warn">candidate</span></div>
+          <div class="gate-row"><span>Defined cloud + selected route</span><b style="color:var(--green)">pass</b></div>
+          <div class="gate-row"><span>Challenge evidence + named assumption break</span><b style="color:var(--green)">pass</b></div>
+          <div class="gate-row"><span>Explicit group + member roles</span><b style="color:var(--green)">pass</b></div>
+          <div class="gate-row"><span>Independent B coverage / C coverage</span><b style="color:var(--green)">pass</b></div>
+          <div class="gate-row"><span>Feasibility + expected effects + feared negative branch</span><b style="color:var(--green)">pass</b></div>
+          <div class="gate-row"><span>Effect validation / negative-branch validation</span><b style="color:var(--amber)">not completed</b></div>
+        </div>
+        <div class="next-boundary"><h4>下一验证问题 · Q027</h4><p>在两个迭代内，20% 保护 lane 是否能把紧急变更响应中位数降到 2 天以内，同时让承诺命中率不低于 90%，且不诱发普通工作被错误标记为紧急？</p></div>
+        <p class="tiny muted"><b>HITL boundary：</b>用户只是在下一回合确认“进入 / 延后 / 回看”该验证边界；确认本身不运行 FRT、NBR、实施规划、/to-spec、/to-tickets 或 /implement。</p>
+      </div>`;
+    }
+
+    function contentForStep(step) {
+      if (step === 'cloud') return cloudView();
+      if (step === 'routes') return `<div class="stack"><p class="small muted">比较四个攻击面。当前推荐只来自 scope-matched challenge evidence；点击路线读回该分支。</p>${routeButtons()}<div class="exception"><strong>Bounded parallel</strong><p>仅在至少两条路线独立达到门槛且证据并列、冲突或显示 joint maintenance 时开放；分支不得共享 evidence pool。</p></div></div>`;
+      if (step === 'assumption') return assumptionView();
+      if (step === 'challenge') return challengeView();
+      if (step === 'candidate') return groupView();
+      if (step === 'coverage') return coverageView();
+      return gateView();
+    }
+
+    function evidenceInspector() {
+      return `<aside class="a-inspector card">
+        <span class="eyebrow">Persistent read-back</span><h3>CASE.md IDs，而不是 UI 推断</h3>
+        <ul class="checklist">
+          <li><span class="check">✓</span><span>CLD001 / BRN001 / ASM014 / CHL006</span></li>
+          <li><span class="check">✓</span><span>INJ008 / CND001 / COV011 / COV012</span></li>
+          <li><span class="check">✓</span><span>QTE018 / F031 / F034</span></li>
+          <li><span class="open">!</span><span>Effect validation: not_completed</span></li>
+          <li><span class="open">!</span><span>Negative branch: not_completed</span></li>
+        </ul>
+        <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+        <p class="tiny muted">Viewer 只投影语义对象与引用。没有来源 ID 的“已验证”状态必须 fail closed。</p>
+      </aside>`;
+    }
+
+    function renderA() {
+      const index = steps.findIndex(item => item.id === state.step);
+      const step = steps[index];
+      return `<div class="a-layout">
+        <nav class="step-rail card" aria-label="决策轨迹步骤">${steps.map((item, i) => `<button type="button" data-step="${item.id}" class="${i < index ? 'done' : ''} ${item.id === state.step ? 'active' : ''}" aria-current="${item.id === state.step ? 'step' : 'false'}"><span class="step-index">${i < index ? '✓' : i + 1}</span><span class="step-copy"><strong>${item.name}</strong><span>${item.short}</span></span></button>`).join('')}</nav>
+        <article class="a-main card">
+          <span class="eyebrow">Step ${index + 1} / ${steps.length}</span><h2>${step.name}</h2>
+          <p class="small muted" style="margin-top:0">${step.short} · 每次只展开一个 main move，但保留前后可审计路径。</p>
+          ${contentForStep(state.step)}
+          <div class="sequence-actions"><button type="button" class="quiet-button" data-step-nav="-1" ${index === 0 ? 'disabled' : ''}>上一步</button><button type="button" class="primary-button" data-step-nav="1" ${index === steps.length - 1 ? 'disabled' : ''}>下一步</button></div>
+        </article>
+        ${evidenceInspector()}
+      </div>`;
+    }
+
+    function renderB() {
+      const route = routes.find(item => item.id === state.route);
+      return `<div class="b-layout">
+        <aside class="route-matrix card"><div class="spread"><div><span class="eyebrow">Route recommendation</span><h2 style="font:550 1.3rem Georgia;margin:5px 0">先选攻击面</h2></div><span class="pill pass">evidence-led</span></div><p class="tiny muted">点击任何路线查看它的 trail。弱路线仍显示 disposition，不会静默消失。</p>${routeButtons()}</aside>
+        <section class="trace-board card">
+          <div class="spread wrap"><div><span class="eyebrow">Selected trace · BRN001</span><h2 style="font:550 1.45rem Georgia;margin:5px 0">${route.name} · ${route.target}</h2></div><span class="pill ${route.id === 'change' ? 'pass' : 'warn'}">${route.score}</span></div>
+          <div class="trace-line" aria-label="选中路线的证据链">
+            <article class="trace-stage"><span class="eyebrow">1 · Cloud</span><h3>CLD001 · defined</h3><p>A/B/C/D/D′、necessity、mutual exclusion 与 cross-pressure 已检查。</p></article>
+            <article class="trace-stage"><span class="eyebrow">2 · Assumption</span><h3>ASM014 · challenged</h3><p>“插单必然全量打断当前流。” Clarity / Existence 均 pass。</p></article>
+            <article class="trace-stage"><span class="eyebrow">3 · Evidence</span><h3>CHL006 · scope_limited</h3><p>F031 + QTE018；例外仅适用于 ≤20% 容量与明确退出条件。</p></article>
+            <article class="trace-stage candidate"><span class="eyebrow">4 · Candidate</span><h3>CND001 · gate pass</h3><p>Status 仍为 candidate。点击下方检查 group 与 B/C coverage。</p></article>
+            <article class="trace-stage boundary"><span class="eyebrow">5 · Boundary</span><h3>Q027 · not started</h3><p>FRT effect + NBR；需要下一回合 HITL commitment。</p></article>
+          </div>
+          <div class="b-lower"><div class="card card-pad">${groupView()}</div><div class="stack">${coverageView()}${gateView()}</div></div>
+        </section>
+      </div>`;
+    }
+
+    function renderC() {
+      return `<div class="c-layout">
+        <article class="dossier card">
+          <header class="dossier-cover"><span class="eyebrow" style="color:#9fb8ae">Solution trail · d-toc.solution-trail / 1.0</span><h2>CASE-2026-07 · Conflict dossier</h2><p>这是 Markdown truth 的审阅投影：按对象边界逐节展开；任何 pass 都限定在本节门禁，不会跨越到效果或负面分支验证。</p></header>
+          ${dossierSection('01', 'Validated cloud', 'CLD001 · defined · 前置门禁通过', 'pass', cloudView(true), true)}
+          ${dossierSection('02', 'Four-route disposition', '每条路线都有 target、status 与证据强度', 'info', `<div class="stack">${routeButtons()}<div class="exception"><strong>Exceptions stay scoped</strong><p>例外附属于 CHL，不是漂浮的“反例卡片”；跨行业材料只有 transferability pass 后才能成为 evidence。</p></div></div>`, true)}
+          ${dossierSection('03', 'Assumption read-back', 'ASM014 · clarity/existence pass', 'pass', assumptionView(), false)}
+          ${dossierSection('04', 'Challenge evidence', 'CHL006 · executed · scope_limited', 'pass', challengeView(), true)}
+          ${dossierSection('05', 'Candidate packages', 'CND / ALT · candidate-only', 'warn', groupView(), true)}
+          ${dossierSection('06', 'Independent B / C coverage', 'COV011 + COV012 · structural pass', 'pass', coverageView(), false)}
+          ${dossierSection('07', 'Gate & next validation boundary', 'decision_ready ≠ validated', 'warn', gateView(), true)}
+        </article>
+        <aside class="audit-side">
+          <div class="card"><span class="eyebrow">Audit legend</span><h3>状态不会偷换语义</h3><ul class="checklist"><li><span class="check">✓</span><span><b>defined / pass</b> 只作用于命名门禁</span></li><li><span class="open">!</span><span><b>candidate</b> 永不升级为 solution</span></li><li><span class="open">!</span><span><b>decision_ready</b> 只表示可进入下一验证边界</span></li></ul></div>
+          <div class="card"><span class="eyebrow">Composition explorer</span><h3>检查四类候选关系</h3>${groupTabs()}<p class="tiny muted">选择会更新第 05 节，不改写 case state。</p></div>
+          <div class="card"><span class="eyebrow">Mobile behavior</span><h3>窄屏变成线性审阅</h3><p class="tiny muted">双栏退化为单栏；route 与 group 可逐项点开；全局 candidate 警示保持 sticky，避免截图或局部阅读丢失边界。</p></div>
+        </aside>
+      </div>`;
+    }
+
+    function dossierSection(number, title, subtitle, tone, body, open) {
+      return `<details ${open ? 'open' : ''}><summary><span class="section-number">${number}</span><span class="section-title"><strong>${title}</strong><span>${subtitle}</span></span><span class="pill ${tone}">${tone === 'warn' ? 'boundary' : tone}</span></summary><div class="detail-body">${body}</div></details>`;
+    }
+
+    function render() {
+      document.getElementById('variant-label').textContent = `${state.variant} — ${variants[state.variant].name}`;
+      const root = document.getElementById('variant-root');
+      root.innerHTML = state.variant === 'A' ? renderA() : state.variant === 'B' ? renderB() : renderC();
+      bindDynamicControls();
+    }
+
+    function bindDynamicControls() {
+      document.querySelectorAll('[data-route]').forEach(button => button.addEventListener('click', () => selectRoute(button.dataset.route)));
+      document.querySelectorAll('[data-group]').forEach(button => button.addEventListener('click', () => selectGroup(button.dataset.group)));
+      document.querySelectorAll('[data-step]').forEach(button => button.addEventListener('click', () => selectStep(button.dataset.step)));
+      document.querySelectorAll('[data-step-nav]').forEach(button => button.addEventListener('click', () => {
+        const index = steps.findIndex(item => item.id === state.step);
+        const next = Math.max(0, Math.min(steps.length - 1, index + Number(button.dataset.stepNav)));
+        selectStep(steps[next].id);
+      }));
+    }
+
+    document.getElementById('prev-variant').addEventListener('click', () => cycleVariant(-1));
+    document.getElementById('next-variant').addEventListener('click', () => cycleVariant(1));
+    window.addEventListener('popstate', () => { state.variant = getVariant(); render(); });
+    window.addEventListener('keydown', event => {
+      const target = event.target;
+      if (target.matches('input, textarea, select, [contenteditable="true"]')) return;
+      if (event.key === 'ArrowLeft') cycleVariant(-1);
+      if (event.key === 'ArrowRight') cycleVariant(1);
+    });
+    render();
+  </script>
+</body>
+</html>

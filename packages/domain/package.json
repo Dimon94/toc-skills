@@ -1,0 +1,16 @@
+{
+  "name": "@toc-studio/domain",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TOC Studio 领域 Schema 唯一真相：术语、状态机、不变量、错误码。",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "node --experimental-strip-types --test test/*.test.ts"
+  },
+  "dependencies": {
+    "zod": "4.4.3"
+  }
+}
